@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 {
-    public class ShaderIntDrawer: BuiltinTypeDrawer
+    public class ShaderIntDrawer: FieldRowLockableElement
     {
         private readonly MaterialEditor _materialEditor;
         private MaterialProperty _property;
@@ -29,12 +29,23 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _field.RegisterValueChangedCallback(OnFieldChanged);
 
             Add(_field);
+
+            SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
+            LockButton.clicked += OnLockButtonClicked;
+        }
+
+        private void OnLockButtonClicked()
+        {
+            if(_property != null)
+            {
+                SetLockButton(Utils.ToggleLockedProperty(_materialEditor, _property));
+            }
         }
 
         private void OnFieldChanged(ChangeEvent<int> evt)
         {
-            MaterialProperty property = MaterialEditor.GetMaterialProperty(_materialEditor.targets, _name);
-            if (property == null)
+            _property = MaterialEditor.GetMaterialProperty(_materialEditor.targets, _name);
+            if (_property == null)
             {
 #if SAINTSFIELD_DEBUG
                 Debug.LogWarning($"Material Property {_name} is null, skip");
@@ -42,7 +53,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                 return;
             }
 
-            _property = property;
             int newValue = evt.newValue;
             if (newValue == _property.intValue)
             {
@@ -55,12 +65,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _materialEditor.PropertiesChanged();
         }
 
-        public void UpdateMixedValueContent(bool showMixedValue)
-        {
-            _field.showMixedValue = showMixedValue;
-        }
-
-
         public override void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)
         {
             if (!propsLookup.TryGetValue(_name, out _property))
@@ -70,6 +74,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             _field.SetValueWithoutNotify(_property.intValue);
             _field.showMixedValue = _property.hasMixedValue;
+
+            SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
         }
 
         public override void SetLabel(string xml)

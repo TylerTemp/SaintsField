@@ -19,13 +19,13 @@ Material:
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
-  m_LockedProperties:
+  m_LockedProperties: _BaseMap
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
         m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
+        m_Scale: {x: 1.17, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NoTilingMap:
         m_Texture: {fileID: 0}
@@ -52,19 +52,22 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints:
-    - _IntValue: 6
+    - _IntValue: 9
+    - _IntValue2: 9
     m_Floats:
     - _AfterHeader: 1
     - _DrawerValue: 0.25
     - _FloatValue: 1.5
-    - _NoteAndDrawer: 3
-    - _TwoNotes: 2
     - _GammaFloat: 1
     - _HiddenValue: 0
+    - _NoteAndDrawer: 3
     - _RangeValue: 2.5
+    - _TwoNotes: 2
     m_Colors:
-    - _ColorValue: {r: 0.2, g: 0.6, b: 1, a: 1}
+    - _ColorValue: {r: 0.4, g: 0.09803922, b: 1, a: 1}
+    - _ColorValue2: {r: 0.39999998, g: 0.09999997, b: 1, a: 1}
     - _HdrColor: {r: 1, g: 1, b: 1, a: 1}
+    - _IntValue: {r: 0.19999996, g: 0.6, b: 1, a: 1}
     - _PerRenderer: {r: 1, g: 1, b: 1, a: 1}
     - _Vec2Value: {r: 1, g: 2, b: 0, a: 0}
     - _Vec3Value: {r: 1, g: 2, b: 3, a: 0}

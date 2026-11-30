@@ -1,0 +1,46 @@
+:root {
+    flex-direction: row;
+}
+
+.lock-button {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+
+    /* no solid background, no chrome */
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    border-width: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.lock-button-off {
+    opacity: 0;
+}
+
+.lock-button-off:hover {
+    /*background-color: rgba(0, 0, 0, 0);*/
+    opacity: 0.4;
+}
+
+/*.lock-button:active,*/
+/*.lock-button:hover:active,*/
+/*.lock-button:focus,*/
+/*.lock-button:disabled {*/
+/*    background-color: rgba(0, 0, 0, 0);*/
+/*}*/
+
+.lock-icon {
+    --unity-image: resource('d_HierarchyLock');
+    width: 16px;
+    height: 16px;
+}
+
+.content {
+    flex-grow: 1;
+    flex-shrink: 1;
+}

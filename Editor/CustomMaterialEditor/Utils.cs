@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using System.Reflection;
 using SaintsField.Editor.Utils;
 using UnityEditor;
@@ -127,6 +128,41 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     stack.RemoveAt(stack.Count - 1);
                 }
             }
+        }
+
+        public static bool IsLockedProperty(MaterialEditor editor, MaterialProperty property)
+        {
+            int id = Shader.PropertyToID(property.name);
+
+            // ReSharper disable once LoopCanBeConvertedToQuery
+            foreach (Material mat in property.targets.Cast<Material>())
+            {
+                if (mat == null)
+                {
+                    continue;
+                }
+                bool locked = mat.IsPropertyLocked(id);
+                return locked;
+            }
+
+            return false;
+        }
+
+        public static bool ToggleLockedProperty(MaterialEditor editor, MaterialProperty property)
+        {
+            int id = Shader.PropertyToID(property.name);
+
+            bool toValue = !IsLockedProperty(editor, property);
+            foreach (Material mat in property.targets.Cast<Material>())
+            {
+                if (mat == null)
+                {
+                    continue;
+                }
+                mat.SetPropertyLock(id, toValue);
+            }
+
+            return toValue;
         }
     }
 }

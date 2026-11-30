@@ -23,11 +23,13 @@ namespace SaintsField.Editor.CustomMaterialEditor
         private readonly HashSet<BuiltinDrawer> _syncs = new HashSet<BuiltinDrawer>();
         private string _allFieldId = "";
 
+        // private VisualElement _root;
         private VisualElement _fieldsContainer;
 
         public override VisualElement CreateInspectorGUI()
         {
             VisualElement root = new VisualElement();
+            // _root = root;
             _fieldsContainer = new VisualElement();
             root.Add(_fieldsContainer);
 
@@ -55,6 +57,18 @@ namespace SaintsField.Editor.CustomMaterialEditor
             root.schedule.Execute(Tick).Every(500);
 
             return root;
+        }
+
+        public override void OnEnable()
+        {
+            base.OnEnable();
+            // Debug.Log(_allFieldId);
+            // Debug.Log(_fieldsContainer?.childCount);
+            // Debug.Log($"_root={_root}");
+            if (!string.IsNullOrEmpty(_allFieldId) && _fieldsContainer == null)
+            {
+                _allFieldId = "";
+            }
         }
 
         private (bool rebuild, IReadOnlyList<MaterialProperty> properties) RefreshFieldsContainer()
@@ -158,6 +172,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
         private void Tick()
         {
+            // Debug.Log("Tick!");
             if (targets == null || targets.Length == 0 || _syncs.Count == 0)
             {
                 return;
@@ -194,13 +209,10 @@ namespace SaintsField.Editor.CustomMaterialEditor
         {
 
             (IReadOnlyList<DecoratorInfo> decoratorInfos, Type drawerType) = TryResolveDrawers(attributes, prop.name);
-            // bool resolved = TryResolveDrawers(shader, prop.name,
-            //     out List<MaterialPropertyDrawer> decorators, out MaterialPropertyDrawer drawer);
-            // Debug.Log(drawerType);
 
             if (drawerType != null)
             {
-                return MakeIMGUIFallbackField(prop.name, prop.displayName);
+                return new FallbackIMGUIDrawer(this, prop);
             }
 
             VisualElement fieldElement = MakeFieldOnly(prop, prop.name, prop.displayName);
@@ -230,31 +242,21 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 }
                 case ShaderPropertyType.Float:
                 {
-                    FloatField field = new FloatField(displayName) { value = prop.floatValue };
-                    field.RegisterValueChangedCallback(evt =>
-                        ApplyValue(propName, displayName, live => live.floatValue = evt.newValue));
-                    return field;
+                    ShaderFloatDrawer result = new ShaderFloatDrawer(this, prop);
+                    _syncs.Add(result);
+                    return result;
                 }
                 case ShaderPropertyType.Range:
                 {
-                    Slider field = new Slider(displayName, prop.rangeLimits.x, prop.rangeLimits.y)
-                    {
-                        value = prop.floatValue,
-                    };
-                    field.RegisterValueChangedCallback(evt =>
-                        ApplyValue(propName, displayName, live => live.floatValue = evt.newValue));
-                    return field;
+                    ShaderRangeDrawer result = new ShaderRangeDrawer(this, prop);
+                    _syncs.Add(result);
+                    return result;
                 }
                 case ShaderPropertyType.Color:
                 {
-                    ColorField field = new ColorField(displayName)
-                    {
-                        value = prop.colorValue,
-                        hdr = (prop.propertyFlags & ShaderPropertyFlags.HDR) != 0,
-                    };
-                    field.RegisterValueChangedCallback(evt =>
-                        ApplyValue(propName, displayName, live => live.colorValue = evt.newValue));
-                    return field;
+                    ShaderColorDrawer result = new ShaderColorDrawer(this, prop);
+                    _syncs.Add(result);
+                    return result;
                 }
                 case ShaderPropertyType.Vector:
                 {
@@ -266,7 +268,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 // case ShaderPropertyType.Texture:
                 //     return MakeTextureDemoField(propName, displayName);
                 default:
-                    return MakeIMGUIFallbackField(propName, displayName);
+                    return new FallbackIMGUIDrawer(this, prop);
             }
         }
 
@@ -305,24 +307,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
         }
 
         private static readonly Regex ShaderAttributeRegex = new Regex(@"(\w+)\s*\((.*)\)");
-
-        // public static IEnumerable<(string attrName, string attrArgs)> GetShaderPropertyAttributes(
-        //     Shader shader, int propertyIndex, string propName)
-        // {
-        //
-        //     if (attributes == null)
-        //     {
-        //         yield break;
-        //     }
-        //
-        //     foreach (string attribute in attributes)
-        //     {
-        //         Match match = ShaderAttributeRegex.Match(attribute);
-        //         yield return match.Success
-        //             ? (match.Groups[1].Value, match.Groups[2].Value.Trim())
-        //             : (attribute, string.Empty);
-        //     }
-        // }
 
         private readonly struct DecoratorInfo
         {
@@ -451,26 +435,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 EditorGUIUtility.fieldWidth = oldFieldWidth;
             });
             return container;
-        }
-
-        private VisualElement MakeIMGUIFallbackField(string propName, string displayName)
-        {
-            return new IMGUIContainer(() =>
-            {
-                MaterialProperty live = GetMaterialProperty(targets, propName);
-                if (live == null)
-                {
-                    return;
-                }
-
-                SetDefaultGUIWidths();
-                EditorGUI.BeginChangeCheck();
-                ShaderProperty(live, displayName);
-                if (EditorGUI.EndChangeCheck())
-                {
-                    PropertiesChanged();
-                }
-            });
         }
     }
 }
