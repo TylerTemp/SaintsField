@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
+using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -116,6 +117,38 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
                 if(element != null)
                 {
+                    #region native right click context menu
+
+                    string propName = prop.name;
+                    element.AddManipulator(new ContextualMenuManipulator(evt =>
+                    {
+                        MaterialProperty live = GetMaterialProperty(targets, propName);
+                        if (live == null)
+                        {
+                            return;
+                        }
+
+                        using (new EventCurrentScoop(evt.imguiEvent))
+                        using (new GUIEnabledScoop(element.enabledInHierarchy))
+                        {
+                            try
+                            {
+                                Utils.PopulateMaterialPropertyMenu(evt, live);
+                            }
+#pragma warning disable CS0168 // Variable is declared but never used
+                            catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
+                            {
+                                // ignored
+#if SAINTSFIELD_DEBUG
+                                Debug.LogException(e);
+#endif
+                            }
+                        }
+                    }));
+
+                    #endregion
+
                     _fieldsContainer.Add(element);
                 }
             }

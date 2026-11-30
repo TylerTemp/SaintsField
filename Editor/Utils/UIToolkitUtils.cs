@@ -2521,7 +2521,7 @@ namespace SaintsField.Editor.Utils
                 System.Text.RegularExpressions.RegexOptions.IgnorePatternWhitespace);
 
         // Internal class for converting Unity's legacy GenericMenu to UI Toolkit's DropdownMenu
-        private static class GenericMenuDynamicConverter
+        internal static class GenericMenuDynamicConverter
         {
             // Reflection targets inside GenericMenu and its nested MenuItem class
             private static readonly PropertyInfo ItemsProperty;

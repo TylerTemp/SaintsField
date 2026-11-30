@@ -1,7 +1,132 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using SaintsField.Editor.Utils;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
+
 namespace SaintsField.Editor.CustomMaterialEditor
 {
     public static class Utils
     {
+        #region MaterialProperty internals
 
+        private static readonly Type PropertyDataType =
+            typeof(MaterialProperty).GetNestedType("PropertyData", BindingFlags.NonPublic);
+        private static readonly FieldInfo StackField =
+            typeof(MaterialProperty).GetField("s_PropertyStack", BindingFlags.NonPublic | BindingFlags.Static);
+        private static readonly FieldInfo CopyPasteCacheField =
+            typeof(MaterialProperty).GetField("s_CopyPasteCache", BindingFlags.NonPublic | BindingFlags.Static);
+        private static readonly MethodInfo MergeStackMethod =
+            PropertyDataType?.GetMethod("MergeStack", BindingFlags.NonPublic | BindingFlags.Static);
+        private static readonly MethodInfo DoRegularMenuMethod =
+            PropertyDataType?.GetMethod("DoRegularMenu", BindingFlags.NonPublic | BindingFlags.Static);
+        private static readonly MethodInfo DoLockPropertiesMenuMethod =
+            PropertyDataType?.GetMethod("DoLockPropertiesMenu", BindingFlags.NonPublic | BindingFlags.Static);
+        private static readonly MethodInfo GotoLockOriginMethod =
+            PropertyDataType?.GetMethod("GotoLockOriginAction", BindingFlags.NonPublic | BindingFlags.Static);
+        private static readonly MethodInfo InitMethod =
+            PropertyDataType?.GetMethod("Init", BindingFlags.Public | BindingFlags.Instance);
+
+        private const BindingFlags DataFieldFlags =
+            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+
+        private static readonly FieldInfo DataPropertyField = PropertyDataType?.GetField("property", DataFieldFlags);
+        private static readonly FieldInfo DataSerializedPropertyField = PropertyDataType?.GetField("serializedProperty", DataFieldFlags);
+        private static readonly FieldInfo DataTargetsField = PropertyDataType?.GetField("targets", DataFieldFlags);
+        private static readonly FieldInfo DataStartYField = PropertyDataType?.GetField("startY", DataFieldFlags);
+        private static readonly FieldInfo DataPositionField = PropertyDataType?.GetField("position", DataFieldFlags);
+        private static readonly FieldInfo DataAllowLockingField = PropertyDataType?.GetField("allowLocking", DataFieldFlags);
+
+        private static readonly bool Ready =
+            PropertyDataType != null
+            && StackField != null
+            && CopyPasteCacheField != null
+            && MergeStackMethod != null
+            && DoRegularMenuMethod != null
+            && DoLockPropertiesMenuMethod != null
+            && GotoLockOriginMethod != null
+            && InitMethod != null
+            && DataPropertyField != null
+            && DataSerializedPropertyField != null
+            && DataTargetsField != null
+            && DataStartYField != null
+            && DataPositionField != null
+            && DataAllowLockingField != null;
+
+        #endregion
+
+
+        public static void PopulateMaterialPropertyMenu(ContextualMenuPopulateEvent evt, MaterialProperty prop, bool lockMenusOnly = false)
+        {
+            if (!Ready)
+            {
+                return;
+            }
+
+            IList stack = (IList)StackField.GetValue(null);
+
+            // push a fake PropertyData so MergeStack/Do*Menu see our property
+            #region PropertyData
+            object data = Activator.CreateInstance(PropertyDataType);
+            DataPropertyField.SetValue(data, prop);
+            // MaterialSerializedProperty.None
+            DataSerializedPropertyField.SetValue(data, Enum.ToObject(DataSerializedPropertyField.FieldType, 0));
+            DataTargetsField.SetValue(data, prop.targets);
+            DataStartYField.SetValue(data, -1f);
+            DataPositionField.SetValue(data, Rect.zero);
+            InitMethod.Invoke(data, null);  // boxed struct: mutation sticks
+            stack.Add(data);
+            #endregion
+
+            try
+            {
+                object[] mergeArgs = { false, false, false };
+                MergeStackMethod.Invoke(null, mergeArgs);
+                bool lockedInChildren = (bool)mergeArgs[0];
+                bool lockedByAncestor = (bool)mergeArgs[1];
+                bool overriden = (bool)mergeArgs[2];
+
+                Object[] targets = prop.targets;
+                bool allowLocking = (bool)DataAllowLockingField.GetValue(data);
+
+                GenericMenu menu = new GenericMenu();
+                if (lockedByAncestor)
+                {
+                    if (targets.Length != 1)
+                    {
+                        return;
+                    }
+
+                    menu.AddItem(new GUIContent("See lock origin"), false,
+                        () => GotoLockOriginMethod.Invoke(null, new object[] { targets }));
+                }
+                else if (GUI.enabled)
+                {
+                    CopyPasteCacheField.SetValue(null, prop);  // gates Copy/Paste inside DoRegularMenu
+                    if (!lockMenusOnly)
+                    {
+                        DoRegularMenuMethod.Invoke(null, new object[] { menu, overriden, targets });
+                    }
+
+                    DoLockPropertiesMenuMethod.Invoke(null,
+                        new object[] { menu, !lockedInChildren, targets, allowLocking });
+                }
+
+                if (menu.GetItemCount() > 0)
+                {
+                    UIToolkitUtils.GenericMenuDynamicConverter.ConvertGenericMenuToDropdownMenu(menu, evt.menu);
+                }
+            }
+            finally
+            {
+                if (stack.Count > 0)
+                {
+                    stack.RemoveAt(stack.Count - 1);
+                }
+            }
+        }
     }
 }

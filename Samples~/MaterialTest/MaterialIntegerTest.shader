@@ -12,6 +12,7 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        _FloatValue ("Float (Float)", Float) = 1.5
 //        _RangeValue ("Range (Range)", Range(0, 10)) = 2.5
         _IntValue ("Int (Int)", Integer) = 4
+        _IntValue2 ("Int2", Integer) = 9
         // falls to MakeIMGUIFallbackField: a texture carries the
         // tiling/offset sub-UI, which has no UI Toolkit equivalent.
         // named _BaseMap so the URP Unlit FallBack actually samples it.
