@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -19,8 +20,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
     [CanEditMultipleObjects]
     public class SaintsMaterialEditor: MaterialEditor
     {
-#if UNITY_2021_3_OR_NEWER && !SAINTSFIELD_UI_TOOLKIT_DISABLE
-
         private readonly HashSet<BuiltinDrawer> _syncs = new HashSet<BuiltinDrawer>();
         private string _allFieldId = "";
 
@@ -473,6 +472,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 }
             });
         }
-#endif
     }
 }
+#endif
