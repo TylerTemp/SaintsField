@@ -1,0 +1,104 @@
+:root {
+    --sf-preview-size: 64px;
+    --sf-label-padding-top: 2px;
+}
+
+.shader-texture-field {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.main-row {
+    flex-direction: row;
+    align-items: flex-start;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.field-column {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.texture-row {
+    flex-direction: row;
+    align-items: flex-start;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.property-label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    padding-top: var(--sf-label-padding-top);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.preview-container {
+    width: var(--sf-preview-size);
+    height: var(--sf-preview-size);
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-left: 4px;
+    margin-bottom: 2px;
+}
+
+.preview {
+    width: 100%;
+    height: 100%;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.scale-offset-container {
+    flex-direction: row;
+    align-items: flex-start;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.scale-offset-lock {
+    flex-grow: 0;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.scale-offset-fields {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-left: 12px;
+}
+
+.scale-offset-field {
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.normal-fix-container {
+    flex-direction: row;
+    align-items: center;
+    display: none;
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+}
+
+.normal-fix-help {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 0;
+}
+
+.normal-fix-button {
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-left: 2px;
+}

@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UIElements;
+
+namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
+{
+    public class ShaderVector2Drawer: BuiltinTypeDrawer
+    {
+        private readonly MaterialEditor _materialEditor;
+        private MaterialProperty _property;
+        private readonly string _name;
+        private readonly Vector2Field _field;
+
+        private readonly FieldRowLockableElement _lock;
+        public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
+
+        public ShaderVector2Drawer(MaterialEditor editor, MaterialProperty property)
+        {
+            _materialEditor = editor;
+            _property = property;
+            _name = property.name;
+
+            _field = new Vector2Field(property.displayName)
+            {
+                value = property.vectorValue,
+                style =
+                {
+                    marginRight = 0,
+                    flexGrow = 1,
+                },
+            };
+            _field.AddToClassList(Vector2Field.alignedFieldUssClassName);
+            _field.RegisterValueChangedCallback(OnFieldChanged);
+
+            style.flexDirection = FlexDirection.Row;
+
+            _lock = new FieldRowLockableElement();
+            Add(_lock);
+            Add(_field);
+
+            _lock.SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
+            _lock.LockButton.clicked += OnLockButtonClicked;
+        }
+
+        private void OnLockButtonClicked()
+        {
+            if(_property != null)
+            {
+                _lock.SetLockButton(Utils.ToggleLockedProperty(_materialEditor, _property));
+            }
+        }
+
+        private void OnFieldChanged(ChangeEvent<Vector2> evt)
+        {
+            _property = MaterialEditor.GetMaterialProperty(_materialEditor.targets, _name);
+            if (_property == null)
+            {
+#if SAINTSFIELD_DEBUG
+                Debug.LogWarning($"Material Property {_name} is null, skip");
+#endif
+                return;
+            }
+
+            // Unity's `MaterialEditor.VectorPropertyInternal` zero-fills the unused `z`/`w` for a `Vector, 2` property
+            Vector4 newValue = new Vector4(evt.newValue.x, evt.newValue.y, 0f, 0f);
+            if (newValue == _property.vectorValue)
+            {
+                return;
+            }
+
+            _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
+            _property.vectorValue = newValue;
+            OnValueChanged.Invoke(evt.previousValue, evt.newValue);
+            _materialEditor.PropertiesChanged();
+        }
+
+        public override void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)
+        {
+            if (!propsLookup.TryGetValue(_name, out _property))
+            {
+                return;
+            }
+
+            _field.SetValueWithoutNotify(_property.vectorValue);
+            _field.showMixedValue = _property.hasMixedValue;
+
+            _lock.SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
+        }
+
+        public override void SetLabel(string xml)
+        {
+
+        }
+    }
+}

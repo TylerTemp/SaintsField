@@ -1,0 +1,15 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <Style src="project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/UIToolkit/PreviewObjectElement/PreviewObjectElementStyle.uss?fileID=7433441132597879392&amp;guid=05a6c497b9e823c40915546a44c6586b&amp;type=3#PreviewObjectElementStyle"/>
+    <ui:VisualElement name="textContainer" picking-mode="Ignore" class="textContainer">
+        <ui:Label text="None" name="textTitle" picking-mode="Ignore" class="textTitle"/>
+        <ui:Label text="(Texture)" name="textType" picking-mode="Ignore" class="textType"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="backgroundImageContainer" picking-mode="Ignore" class="backgroundImageContainer">
+        <ui:Image name="backgroundImage" picking-mode="Ignore" class="backgroundImage"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="bottomLine" class="bottomLine">
+        <ui:Label text="Object Name Gose Here" name="objectName" class="objectName"/>
+        <ui:VisualElement name="bottomCornerIcon" picking-mode="Ignore" class="bottomCornerIcon"/>
+    </ui:VisualElement>
+    <uie:ObjectField class="objectOverlay null"/>
+</ui:UXML>

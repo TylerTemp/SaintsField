@@ -1,0 +1,27 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/UIToolkit/ShaderTextureField/ShaderTextureField.uss?fileID=7433441132597879392&amp;guid=3d7f1a9c4b2e46d0a15c8e9b7f2d43aa&amp;type=3#ShaderTextureField"/>
+    <ui:VisualElement name="shader-texture-field" class="shader-texture-field">
+        <ui:VisualElement name="main-row" class="main-row">
+            <ui:VisualElement name="field-column" class="field-column">
+                <ui:VisualElement name="texture-row" class="texture-row">
+                    <SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.FieldRowLockableElement name="texture-lock"/>
+                    <ui:Label name="property-label" picking-mode="Ignore" class="property-label"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="scale-offset-container" class="scale-offset-container">
+                    <SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.FieldRowLockableElement name="scale-offset-lock" class="scale-offset-lock"/>
+                    <ui:VisualElement name="scale-offset-fields" class="scale-offset-fields">
+                        <uie:Vector2Field name="tiling-field" label="Tiling" class="scale-offset-field"/>
+                        <uie:Vector2Field name="offset-field" label="Offset" class="scale-offset-field"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="preview-container" class="preview-container">
+                <SaintsField.Editor.UIToolkitElements.PreviewObjElement.PreviewUnityObjectElement name="preview" class="preview"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="normal-fix-container" class="normal-fix-container">
+            <ui:HelpBox name="normal-fix-help" text="This texture is not marked as a normal map" message-type="Warning" class="normal-fix-help"/>
+            <ui:Button name="normal-fix-button" text="Fix Now" class="normal-fix-button"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

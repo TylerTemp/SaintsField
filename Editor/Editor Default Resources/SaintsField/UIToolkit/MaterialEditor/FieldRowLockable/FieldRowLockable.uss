@@ -1,5 +1,7 @@
 :root {
     flex-direction: row;
+    flex-grow: 0;
+    flex-shrink: 0;
 }
 
 .lock-button {
@@ -38,9 +40,4 @@
     --unity-image: resource('d_HierarchyLock');
     width: 16px;
     height: 16px;
-}
-
-.content {
-    flex-grow: 1;
-    flex-shrink: 1;
 }

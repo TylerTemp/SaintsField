@@ -6,13 +6,14 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 {
-    public class ShaderRangeDrawer: FieldRowLockableElement
+    public class ShaderRangeDrawer: BuiltinTypeDrawer
     {
         private readonly MaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
         private readonly Slider _field;
 
+        private readonly FieldRowLockableElement _lock;
         public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
         public ShaderRangeDrawer(MaterialEditor editor, MaterialProperty property)
@@ -25,20 +26,30 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             {
                 value = property.floatValue,
                 showInputField = true,
+                style =
+                {
+                    marginRight = 0,
+                    flexGrow = 1,
+                },
             };
+            _field.AddToClassList(Slider.alignedFieldUssClassName);
             _field.RegisterValueChangedCallback(OnFieldChanged);
 
+            style.flexDirection = FlexDirection.Row;
+
+            _lock = new FieldRowLockableElement();
+            Add(_lock);
             Add(_field);
 
-            SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
-            LockButton.clicked += OnLockButtonClicked;
+            _lock.SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
+            _lock.LockButton.clicked += OnLockButtonClicked;
         }
 
         private void OnLockButtonClicked()
         {
             if(_property != null)
             {
-                SetLockButton(Utils.ToggleLockedProperty(_materialEditor, _property));
+                _lock.SetLockButton(Utils.ToggleLockedProperty(_materialEditor, _property));
             }
         }
 
@@ -79,7 +90,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _field.SetValueWithoutNotify(_property.floatValue);
             _field.showMixedValue = _property.hasMixedValue;
 
-            SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
+            _lock.SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
         }
 
         public override void SetLabel(string xml)

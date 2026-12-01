@@ -3,23 +3,27 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 {
-    public abstract class FieldRowLockableElement: BuiltinTypeDrawer
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class FieldRowLockableElement: VisualElement
     {
+#if !UNITY_6000_0_OR_NEWER
+        public new class UxmlFactory : UxmlFactory<FieldRowLockableElement, UxmlTraits> { }
+#endif
+
         public readonly Button LockButton;
         private bool _isLocked;
 
         public FieldRowLockableElement()
         {
-            VisualTreeAsset chipInputTree = Util.LoadResource<VisualTreeAsset>("UIToolkit/MaterialEditor/FieldRowLockable/FieldRowLockable.uxml");
-            chipInputTree.CloneTree(this);
+            VisualTreeAsset tree = Util.LoadResource<VisualTreeAsset>("UIToolkit/MaterialEditor/FieldRowLockable/FieldRowLockable.uxml");
+            tree.CloneTree(this);
 
-            contentContainer = this.Q<VisualElement>("content");
             LockButton = this.Q<Button>("lock-button");
         }
 
-        public override VisualElement contentContainer { get; }
-
-        protected void SetLockButton(bool on)
+        public void SetLockButton(bool on)
         {
             if (_isLocked == on)
             {

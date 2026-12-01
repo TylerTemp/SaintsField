@@ -1,7 +1,6 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/UIToolkit/MaterialEditor/FieldRowLockable/FieldRowLockable.uss?fileID=7433441132597879392&amp;guid=2fe390d7ce24c284aafae34e77ef09f9&amp;type=3#FieldRowLockable"/>
-    <ui:Button name="lock-button" class="lock-button lock-button-off">
+    <ui:Button name="lock-button" tooltip="Locked properties cannot be overriden by a child" class="lock-button lock-button-off">
         <ui:Image name="lock-icon" picking-mode="Ignore" class="lock-icon"/>
     </ui:Button>
-    <ui:VisualElement name="content" class="content" style="flex-grow: 1;"/>
 </ui:UXML>

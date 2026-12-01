@@ -1,0 +1,117 @@
+:root {
+    --bottom-corner-border-color: rgb(21, 21, 21);
+    --bottom-height: 20px;
+    --text-color: rgb(195, 195, 195);
+    --text-font-size: 9px;
+}
+
+.textContainer {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.textTitle {
+    color: var(--text-color);
+    font-size: var(--text-font-size);
+    flex-shrink: 0;
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
+
+.textType {
+    color: var(--text-color);
+    font-size: var(--text-font-size);
+    flex-shrink: 0;
+    width: 100%;
+    white-space: nowrap;
+    -unity-text-align: upper-center;
+    -unity-text-generator: advanced;
+    -unity-text-auto-size: best-fit 4px 9px;
+    margin: 0;
+    padding: 0;
+}
+
+.backgroundImageContainer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    -unity-slice-left: 8;
+    -unity-slice-right: 8;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    -unity-background-scale-mode: stretch-to-fill;
+    background-image: url("project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/inner-shadow.png?fileID=2800000&guid=3f5b8d1c9a2e47b0b6c1d8e4a7f2036c&type=3#inner-shadow");
+}
+
+.backgroundImage {
+    width: 100%;
+    height: 100%;
+}
+
+.bottomLine {
+    height: var(--bottom-height);
+    flex-direction: row;
+}
+
+.objectName {
+    flex-grow: 1;
+    flex-shrink: 1;
+    color: var(--text-color);
+    margin: 0 2px 0 2px;
+    padding: 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
+    -unity-text-align: middle-left;
+}
+
+.bottomCornerIcon {
+    width: var(--bottom-height);
+    height: var(--bottom-height);
+    background-image: resource("d_pick_uielements");
+    flex-grow: 0;
+    flex-shrink: 0;
+    border-left-width: 1;
+    border-left-color: var(--bottom-corner-border-color);
+    border-top-width: 1;
+    border-top-color: var(--bottom-corner-border-color);
+    border-top-left-radius: 3;
+    background-color: rgb(66, 65, 66);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.objectOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+}
+
+.objectOverlay > .unity-object-field__input {
+    flex-grow: 1;
+    height: 100%;
+}
+
+.objectOverlay .unity-object-field__selector {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: var(--bottom-height);
+}
+
+.objectOverlay.null .unity-object-field__selector {
+    height: 100%;
+}

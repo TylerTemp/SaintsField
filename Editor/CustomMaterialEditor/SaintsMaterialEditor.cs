@@ -98,6 +98,9 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 idBuilder.Append(":");
                 idBuilder.Append(prop.propertyType.ToString());
                 idBuilder.Append(":");
+                // the `Vector, 2` / `Vector, 3` size hint lives here, not in `propertyType`
+                idBuilder.Append(((int)prop.propertyFlags).ToString());
+                idBuilder.Append(":");
                 // ReSharper disable once ForCanBeConvertedToForeach
                 for (int index = 0; index < attributes.Length; index++)
                 {
@@ -122,6 +125,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 return (false, resultProps);
             }
 
+            _syncs.Clear();
             _fieldsContainer.Clear();
             _allFieldId = allFieldId;
             foreach ((MaterialProperty prop, string[] attributes)  in results)
@@ -208,14 +212,22 @@ namespace SaintsField.Editor.CustomMaterialEditor
         private VisualElement MakePropertyField(MaterialProperty prop, IReadOnlyList<string> attributes)
         {
 
-            (IReadOnlyList<DecoratorInfo> decoratorInfos, Type drawerType) = TryResolveDrawers(attributes, prop.name);
+            (IReadOnlyList<DecoratorInfo> decoratorInfos, Type drawerType) = TryResolveDrawers(attributes);
 
             if (drawerType != null)
             {
                 return new FallbackIMGUIDrawer(this, prop);
             }
 
-            VisualElement fieldElement = MakeFieldOnly(prop, prop.name, prop.displayName);
+            VisualElement fieldElement = MakeFieldOnly(prop);
+            if ((prop.propertyFlags & ShaderPropertyFlags.PerRendererData) != 0)
+            {
+                fieldElement.SetEnabled(false);
+            }
+            if ((prop.propertyFlags & ShaderPropertyFlags.HideInInspector) != 0)
+            {
+                fieldElement.style.display = DisplayStyle.None;
+            }
             if (decoratorInfos.Count == 0)
             {
                 return fieldElement;
@@ -230,7 +242,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
             return wrap;
         }
 
-        private VisualElement MakeFieldOnly(MaterialProperty prop, string propName, string displayName)
+        private VisualElement MakeFieldOnly(MaterialProperty prop)
         {
             switch (prop.propertyType)
             {
@@ -260,13 +272,34 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 }
                 case ShaderPropertyType.Vector:
                 {
-                    Vector4Field field = new Vector4Field(displayName) { value = prop.vectorValue };
-                    field.RegisterValueChangedCallback(evt =>
-                        ApplyValue(propName, displayName, live => live.vectorValue = evt.newValue));
-                    return field;
+                    ShaderPropertyFlags flags = prop.propertyFlags;
+                    if ((flags & ShaderPropertyFlags.Vector3) != 0)
+                    {
+                        ShaderVector3Drawer result = new ShaderVector3Drawer(this, prop);
+                        _syncs.Add(result);
+                        return result;
+                    }
+
+                    if ((flags & ShaderPropertyFlags.Vector2) != 0)
+                    {
+                        ShaderVector2Drawer result = new ShaderVector2Drawer(this, prop);
+                        _syncs.Add(result);
+                        return result;
+                    }
+
+                    {
+                        ShaderVector4Drawer result = new ShaderVector4Drawer(this, prop);
+                        _syncs.Add(result);
+                        return result;
+                    }
                 }
-                // case ShaderPropertyType.Texture:
-                //     return MakeTextureDemoField(propName, displayName);
+                case ShaderPropertyType.Texture:
+                {
+                    // `textureDimension` and `propertyFlags` are both read inside the drawer
+                    ShaderTextureDrawer result = new ShaderTextureDrawer(this, prop);
+                    _syncs.Add(result);
+                    return result;
+                }
                 default:
                     return new FallbackIMGUIDrawer(this, prop);
             }
@@ -294,18 +327,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
         //     });
         // }
 
-        private void ApplyValue(string propName, string undoLabel, Action<MaterialProperty> setter)        {
-            MaterialProperty live = GetMaterialProperty(targets, propName);
-            if (live == null)
-            {
-                return;
-            }
-
-            RegisterPropertyChangeUndo(undoLabel);
-            setter(live);
-            PropertiesChanged();
-        }
-
         private static readonly Regex ShaderAttributeRegex = new Regex(@"(\w+)\s*\((.*)\)");
 
         private readonly struct DecoratorInfo
@@ -322,7 +343,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
             }
         }
 
-        private static (IReadOnlyList<DecoratorInfo> decoratorInfos, Type drawerType) TryResolveDrawers(IReadOnlyList<string> attributes, string propName)
+        private static (IReadOnlyList<DecoratorInfo> decoratorInfos, Type drawerType) TryResolveDrawers(IReadOnlyList<string> attributes)
         {
             List<DecoratorInfo> decorators = new List<DecoratorInfo>();
             Type materialPropertyDrawerType = null;
@@ -399,7 +420,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     string arg = argStrings[i].Trim();
                     args[i] = float.TryParse(arg, NumberStyles.Float,
                         CultureInfo.InvariantCulture.NumberFormat, out float f)
-                        ? (object)f
+                        ? f
                         : arg;
                 }
 
