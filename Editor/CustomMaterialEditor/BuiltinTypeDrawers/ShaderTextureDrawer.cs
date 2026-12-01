@@ -28,6 +28,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private readonly VisualElement _normalFixContainer;
         private readonly bool _hintIfNormal;
         private bool _normalFixShown;
+        private Texture _normalFixCheckedTexture;
 
         public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
@@ -85,7 +86,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _normalFixContainer = root.Q<VisualElement>("normal-fix-container");
             root.Q<Button>("normal-fix-button").clicked += OnNormalFixClicked;
 
-            SetNormalFixShown(NeedsNormalFix(property));
+            RefreshNormalFix();
 
             #endregion
 
@@ -137,6 +138,12 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             return false;
         }
 
+        private void RefreshNormalFix()
+        {
+            _normalFixCheckedTexture = _property.textureValue;
+            SetNormalFixShown(NeedsNormalFix(_property));
+        }
+
         private void SetNormalFixShown(bool on)
         {
             if (_normalFixShown == on)
@@ -167,7 +174,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                 }
             }
 
-            SetNormalFixShown(NeedsNormalFix(_property));
+            RefreshNormalFix();
         }
 
         private void OnLockButtonClicked()
@@ -200,7 +207,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             OnValueChanged.Invoke(evt.previousValue, newValue);
             _materialEditor.PropertiesChanged();
 
-            SetNormalFixShown(NeedsNormalFix(_property));
+            RefreshNormalFix();
         }
 
         private void OnTilingChanged(ChangeEvent<Vector2> evt)
@@ -254,7 +261,10 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _tilingField.SetValueWithoutNotify(new Vector2(scaleOffset.x, scaleOffset.y));
             _offsetField.SetValueWithoutNotify(new Vector2(scaleOffset.z, scaleOffset.w));
 
-            SetNormalFixShown(NeedsNormalFix(_property));
+            if (_normalFixShown || _property.textureValue != _normalFixCheckedTexture)
+            {
+                RefreshNormalFix();
+            }
 
             SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
         }
