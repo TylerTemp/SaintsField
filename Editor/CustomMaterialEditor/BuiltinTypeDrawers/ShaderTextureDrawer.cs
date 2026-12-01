@@ -15,20 +15,17 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private readonly MaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
-        private readonly Label _label;
         private readonly PreviewUnityObjectElement _field;
 
         private readonly FieldRowLockableElement _textureLock;
         private readonly FieldRowLockableElement _scaleOffsetLock;
 
-        private readonly VisualElement _scaleOffsetContainer;
         private readonly Vector2Field _tilingField;
         private readonly Vector2Field _offsetField;
 
         private readonly VisualElement _normalFixContainer;
         private readonly bool _hintIfNormal;
         private bool _normalFixShown;
-        private Texture _normalFixCheckedTexture;
 
         public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
@@ -50,8 +47,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _textureLock = root.Q<FieldRowLockableElement>("texture-lock");
             _scaleOffsetLock = root.Q<FieldRowLockableElement>("scale-offset-lock");
 
-            _label = root.Q<Label>("property-label");
-            _label.text = property.displayName;
+            Label label = root.Q<Label>("property-label");
+            label.text = property.displayName;
 
             _field = root.Q<PreviewUnityObjectElement>("preview");
             _field.type = GetTextureType(property.textureDimension);
@@ -64,8 +61,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             Vector4 scaleOffset = property.textureScaleAndOffset;
 
-            _scaleOffsetContainer = root.Q<VisualElement>("scale-offset-container");
-            _scaleOffsetContainer.style.display = (property.propertyFlags & ShaderPropertyFlags.NoScaleOffset) != 0
+            VisualElement scaleOffsetContainer = root.Q<VisualElement>("scale-offset-container");
+            scaleOffsetContainer.style.display = (property.propertyFlags & ShaderPropertyFlags.NoScaleOffset) != 0
                 ? DisplayStyle.None
                 : DisplayStyle.Flex;
 
@@ -100,7 +97,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _scaleOffsetLock.LockButton.clicked += OnLockButtonClicked;
         }
 
-        // the texture row and the tiling/offset row share one lock state, just like Unity's builtin editor
         private void SetLockButton(bool on)
         {
             _textureLock.SetLockButton(on);
@@ -140,7 +136,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
         private void RefreshNormalFix()
         {
-            _normalFixCheckedTexture = _property.textureValue;
             SetNormalFixShown(NeedsNormalFix(_property));
         }
 
@@ -261,10 +256,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _tilingField.SetValueWithoutNotify(new Vector2(scaleOffset.x, scaleOffset.y));
             _offsetField.SetValueWithoutNotify(new Vector2(scaleOffset.z, scaleOffset.w));
 
-            if (_normalFixShown || _property.textureValue != _normalFixCheckedTexture)
-            {
-                RefreshNormalFix();
-            }
+            RefreshNormalFix();
 
             SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
         }
