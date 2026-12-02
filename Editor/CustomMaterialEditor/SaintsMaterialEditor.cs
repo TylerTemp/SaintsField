@@ -292,14 +292,28 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
             foreach (VisualElement pre in preProperties)
             {
-                root.Add(pre);
+                root.Add(LeftPaddingWrapDec(pre));
             }
             root.Add(coreField);
             foreach (VisualElement post in postProperties)
             {
-                root.Add(post);
+                root.Add(LeftPaddingWrapDec(post));
             }
 
+            return root;
+        }
+
+        private static VisualElement LeftPaddingWrapDec(VisualElement content)
+        {
+            VisualElement root = new VisualElement()
+            {
+                style =
+                {
+                    marginLeft = 15,
+                    marginRight = -3,
+                },
+            };
+            root.Add(content);
             return root;
         }
 
@@ -400,7 +414,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
             }
         }
 
-        private static readonly Regex ShaderAttributeRegex = new Regex(@"(\w+)\s*\((.*)\)");
+        private static readonly Regex ShaderAttributeRegex = new Regex(@"^\s*(\w+)\s*(?:\((.*)\)\s*)?$", RegexOptions.Singleline);
 
 
         private static IEnumerable<DecoratorInfo> TryResolveDrawers(IReadOnlyList<string> attributes)

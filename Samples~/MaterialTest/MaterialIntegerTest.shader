@@ -7,9 +7,17 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
     {
         // ---- the six ShaderPropertyType members ----
 
-        [InfoBox(Hi there)]
-        [LabelText(Rich Label Not Supported Yet...)]
+        [InfoBox(_color.red.Hi there_., warning)]
         _ColorValue ("Color (Color)", Color) = (0.2, 0.6, 1, 1)
+
+        [InfoBox(Hi_, there_, my dear, info)]
+        _EscapedCommas ("Escaped Commas", Float) = 0
+
+        [InfoBox(_color.FF8800.hex_. then _MainTex and 3.14, error)]
+        _HexAndLiterals ("Hex And Literals", Float) = 0
+
+        [InfoBox(_b..bold_. plus _size.16.big_., none)]
+        _PassThroughTags ("Pass Through Tags", Float) = 0
 //        _VectorValue ("Vector (Vector)", Vector) = (1, 2, 3, 4)
 //        _FloatValue ("Float (Float)", Float) = 1.5
 //        _RangeValue ("Range (Range)", Range(0, 10)) = 2.5
