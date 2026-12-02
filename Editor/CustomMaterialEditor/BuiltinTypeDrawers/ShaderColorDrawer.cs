@@ -95,7 +95,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
         public override void SetLabel(string xml)
         {
-
+            _field.labelElement.text = xml;
         }
     }
 }

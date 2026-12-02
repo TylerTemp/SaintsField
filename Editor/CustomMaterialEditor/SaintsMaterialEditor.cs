@@ -2,9 +2,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
+using SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -23,13 +26,11 @@ namespace SaintsField.Editor.CustomMaterialEditor
         private readonly HashSet<BuiltinDrawer> _syncs = new HashSet<BuiltinDrawer>();
         private string _allFieldId = "";
 
-        // private VisualElement _root;
         private VisualElement _fieldsContainer;
 
         public override VisualElement CreateInspectorGUI()
         {
             VisualElement root = new VisualElement();
-            // _root = root;
             _fieldsContainer = new VisualElement();
             root.Add(_fieldsContainer);
 
@@ -59,12 +60,31 @@ namespace SaintsField.Editor.CustomMaterialEditor
             return root;
         }
 
+        private readonly HashSet<Type> _materialDrawerTypes = new HashSet<Type>();
+        // private readonly Dictionary<string, Type> _nameToSaintsMaterialDrawerType = new Dictionary<string, Type>();
+        private readonly Dictionary<string, Type> _nameToSaintsMaterialDecType = new Dictionary<string, Type>();
+
         public override void OnEnable()
         {
             base.OnEnable();
-            // Debug.Log(_allFieldId);
-            // Debug.Log(_fieldsContainer?.childCount);
-            // Debug.Log($"_root={_root}");
+
+            foreach (Type klass in TypeCache.GetTypesDerivedFrom<MaterialPropertyDrawer>())
+            {
+                _materialDrawerTypes.Add(klass);
+            }
+
+            foreach (Type klass in TypeCache.GetTypesWithAttribute<SaintsMaterialDecoratorAttribute>())
+            {
+                SaintsMaterialDecoratorAttribute attribute =
+                    ReflectCache.GetTypeCustomAttributes<SaintsMaterialDecoratorAttribute>(klass, true).First();
+
+                _nameToSaintsMaterialDecType[attribute.Name] = klass;
+                // else
+                // {
+                //     _nameToSaintsMaterialDrawerType[attribute.Name] = klass;
+                // }
+            }
+
             if (!string.IsNullOrEmpty(_allFieldId) && _fieldsContainer == null)
             {
                 _allFieldId = "";
@@ -98,10 +118,8 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 idBuilder.Append(":");
                 idBuilder.Append(prop.propertyType.ToString());
                 idBuilder.Append(":");
-                // the `Vector, 2` / `Vector, 3` size hint lives here, not in `propertyType`
                 idBuilder.Append(((int)prop.propertyFlags).ToString());
                 idBuilder.Append(":");
-                // ReSharper disable once ForCanBeConvertedToForeach
                 for (int index = 0; index < attributes.Length; index++)
                 {
                     idBuilder.Append(attributes[index]);
@@ -111,12 +129,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
                 results.Add((prop, attributes));
                 resultProps.Add(prop);
-                // VisualElement element = MakePropertyField(prop, attributes);
-                //
-                // if(element != null)
-                // {
-                //     _fieldsContainer.Add(element);
-                // }
             }
 
             string allFieldId = idBuilder.ToString();
@@ -152,11 +164,10 @@ namespace SaintsField.Editor.CustomMaterialEditor
                             {
                                 Utils.PopulateMaterialPropertyMenu(evt, live);
                             }
-#pragma warning disable CS0168 // Variable is declared but never used
+#pragma warning disable CS0168
                             catch (Exception e)
-#pragma warning restore CS0168 // Variable is declared but never used
+#pragma warning restore CS0168
                             {
-                                // ignored
 #if SAINTSFIELD_DEBUG
                                 Debug.LogException(e);
 #endif
@@ -176,16 +187,14 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
         private void Tick()
         {
-            // Debug.Log("Tick!");
             if (targets == null || targets.Length == 0 || _syncs.Count == 0)
             {
                 return;
             }
 
-            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (UnityEngine.Object t in targets)
             {
-                if (t == null)  // GetMaterialProperties throws ArgumentException on null elements
+                if (t == null)
                 {
                     return;
                 }
@@ -211,38 +220,125 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
         private VisualElement MakePropertyField(MaterialProperty prop, IReadOnlyList<string> attributes)
         {
+            VisualElement root = new VisualElement();
 
-            (IReadOnlyList<DecoratorInfo> decoratorInfos, Type drawerType) = TryResolveDrawers(attributes);
+            List<DecoratorInfo> decoratorInfos = TryResolveDrawers(attributes).ToList();
 
-            if (drawerType != null)
-            {
-                return new FallbackIMGUIDrawer(this, prop);
-            }
+            (BuiltinTypeDrawer coreField, DecoratorInfo fieldInfo) = MakeCoreField(prop, decoratorInfos);
+            decoratorInfos.RemoveAll(each => each.AttrName == fieldInfo.AttrName);
 
-            VisualElement fieldElement = MakeFieldOnly(prop);
             if ((prop.propertyFlags & ShaderPropertyFlags.PerRendererData) != 0)
             {
-                fieldElement.SetEnabled(false);
+                coreField.SetEnabled(false);
             }
             if ((prop.propertyFlags & ShaderPropertyFlags.HideInInspector) != 0)
             {
-                fieldElement.style.display = DisplayStyle.None;
-            }
-            if (decoratorInfos.Count == 0)
-            {
-                return fieldElement;
+                coreField.style.display = DisplayStyle.None;
             }
 
-            VisualElement wrap = new VisualElement();
+            List<VisualElement> preProperties = new List<VisualElement>();
+            List<VisualElement> postProperties = new List<VisualElement>();
+
             foreach (DecoratorInfo decorator in decoratorInfos)
             {
-                wrap.Add(MakeDecoratorElement(decorator, prop.name, prop.displayName));
+                VisualElement decoratorElement = null;
+
+                string attrName = decorator.AttrName;
+                foreach (Type klass in _materialDrawerTypes)
+                {
+                    if (klass.Name == attrName
+                        || klass.Name == attrName + "Drawer"
+                        || klass.Name == "Material" + attrName + "Drawer"
+                        || klass.Name == attrName + "Decorator"
+                        || klass.Name == "Material" + attrName + "Decorator")
+                    {
+                        // decoratorElement = CreateFallbackUnity(prop, klass, decorator.AttrArgs);
+                        decoratorElement = new WrapIMGUIDrawer(this, prop, klass, decorator.AttrArgs);
+                        break;
+                    }
+                }
+
+                if (decoratorElement != null)
+                {
+                    preProperties.Add(decoratorElement);
+                    break;
+                }
+
+                if (_nameToSaintsMaterialDecType.TryGetValue(attrName, out Type drawerType))
+                {
+                    ISaintsMaterialDecorator obj = (ISaintsMaterialDecorator)
+                        Activator.CreateInstance(drawerType, new Init(
+                            decorator.AttrArgs,
+                            this,
+                            prop,
+                            decoratorInfos,
+                            root));
+                    VisualElement element = obj.CreateElement();
+                    if (element == null)
+                    {
+                        continue;
+                    }
+
+                    if (obj.IsBelow())
+                    {
+                        postProperties.Add(element);
+                    }
+                    else
+                    {
+                        preProperties.Add(element);
+                    }
+                }
             }
-            wrap.Add(fieldElement);
-            return wrap;
+
+            foreach (VisualElement pre in preProperties)
+            {
+                root.Add(pre);
+            }
+            root.Add(coreField);
+            foreach (VisualElement post in postProperties)
+            {
+                root.Add(post);
+            }
+
+            return root;
         }
 
-        private VisualElement MakeFieldOnly(MaterialProperty prop)
+        private (BuiltinTypeDrawer drawer, DecoratorInfo info) MakeCoreField(MaterialProperty prop, IReadOnlyList<DecoratorInfo> decoratorInfos)
+        {
+            DecoratorInfo matchedInfo = default;
+            foreach (DecoratorInfo decoratorInfo in decoratorInfos)
+            {
+                string attrName = decoratorInfo.AttrName;
+                foreach (Type klass in _materialDrawerTypes)
+                {
+                    if (klass.Name == attrName
+                        || klass.Name == attrName + "Drawer"
+                        || klass.Name == "Material" + attrName + "Drawer"
+                        || klass.Name == attrName + "Decorator"
+                        || klass.Name == "Material" + attrName + "Decorator")
+                    {
+                        return (new WrapIMGUIDrawer(this, prop, klass, decoratorInfo.AttrArgs), decoratorInfo);
+                    }
+                }
+
+                // TODO
+                // if (_nameToSaintsMaterialDrawerType.TryGetValue(attrName, out drawerType))
+                // {
+                //     matchedInfo = decoratorInfo;
+                //     break;
+                // }
+            }
+
+            BuiltinTypeDrawer fieldElement = MakeWrappedField(prop);
+            if (fieldElement == null)
+            {
+                return (new FallbackIMGUIDrawer(this, prop), default);
+            }
+
+            return (fieldElement, matchedInfo);
+        }
+
+        private BuiltinTypeDrawer MakeWrappedField(MaterialProperty prop)
         {
             switch (prop.propertyType)
             {
@@ -295,59 +391,20 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 }
                 case ShaderPropertyType.Texture:
                 {
-                    // `textureDimension` and `propertyFlags` are both read inside the drawer
                     ShaderTextureDrawer result = new ShaderTextureDrawer(this, prop);
                     _syncs.Add(result);
                     return result;
                 }
                 default:
-                    return new FallbackIMGUIDrawer(this, prop);
+                    return null;
             }
         }
-
-        // private VisualElement MakeTextureDemoField(string propName, string displayName)
-        // {
-        //     return new IMGUIContainer(() =>
-        //     {
-        //         MaterialProperty live = GetMaterialProperty(targets, propName);
-        //         if (live == null)
-        //         {
-        //             return;
-        //         }
-        //
-        //         SetDefaultGUIWidths();
-        //         EditorGUI.BeginChangeCheck();
-        //
-        //         TexturePropertySingleLine(new GUIContent(displayName + " [single+1]"), live, live);
-        //
-        //         if (EditorGUI.EndChangeCheck())
-        //         {
-        //             PropertiesChanged();
-        //         }
-        //     });
-        // }
 
         private static readonly Regex ShaderAttributeRegex = new Regex(@"(\w+)\s*\((.*)\)");
 
-        private readonly struct DecoratorInfo
+
+        private static IEnumerable<DecoratorInfo> TryResolveDrawers(IReadOnlyList<string> attributes)
         {
-            public readonly string AttrName;
-            public readonly string AttrArgs;
-            public readonly Type MaterialPropertyDrawerType;
-
-            public DecoratorInfo(string attrName, string attrArgs, Type drawer)
-            {
-                AttrName = attrName;
-                AttrArgs = attrArgs;
-                MaterialPropertyDrawerType = drawer;
-            }
-        }
-
-        private static (IReadOnlyList<DecoratorInfo> decoratorInfos, Type drawerType) TryResolveDrawers(IReadOnlyList<string> attributes)
-        {
-            List<DecoratorInfo> decorators = new List<DecoratorInfo>();
-            Type materialPropertyDrawerType = null;
-
             foreach (string attribute in attributes)
             {
                 Match match = ShaderAttributeRegex.Match(attribute);
@@ -364,98 +421,11 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     attrArgs = string.Empty;
                 }
 
-                Type klass = FindDrawerType(attrName);
-                if (klass == null)
-                {
-                    continue;
-                }
-
-                if (klass.Name.EndsWith("Decorator", StringComparison.Ordinal))
-                {
-                    decorators.Add(new DecoratorInfo(
-                        attrName,
-                        attrArgs,
-                        klass
-                    ));
-                }
-                else
-                {
-                    materialPropertyDrawerType = klass;
-                }
+                yield return (new DecoratorInfo(
+                    attrName,
+                    attrArgs
+                ));
             }
-
-            return (decorators, materialPropertyDrawerType);
-        }
-
-        private static Type FindDrawerType(string attrName)
-        {
-            foreach (Type klass in TypeCache.GetTypesDerivedFrom<MaterialPropertyDrawer>())
-            {
-                if (klass.Name == attrName
-                    || klass.Name == attrName + "Drawer"
-                    || klass.Name == "Material" + attrName + "Drawer"
-                    || klass.Name == attrName + "Decorator"
-                    || klass.Name == "Material" + attrName + "Decorator")
-                {
-                    return klass;
-                }
-            }
-
-            return null;
-        }
-
-        private static MaterialPropertyDrawer CreateDrawer(Type klass, string attrArgs)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(attrArgs))
-                {
-                    return Activator.CreateInstance(klass) as MaterialPropertyDrawer;
-                }
-
-                string[] argStrings = attrArgs.Split(',');
-                object[] args = new object[argStrings.Length];
-                for (int i = 0; i < argStrings.Length; i++)
-                {
-                    string arg = argStrings[i].Trim();
-                    args[i] = float.TryParse(arg, NumberStyles.Float,
-                        CultureInfo.InvariantCulture.NumberFormat, out float f)
-                        ? f
-                        : arg;
-                }
-
-                return Activator.CreateInstance(klass, args) as MaterialPropertyDrawer;
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-
-        private VisualElement MakeDecoratorElement(DecoratorInfo decoratorInfo, string propName,
-            string displayName)
-        {
-            MaterialPropertyDrawer decorator = CreateDrawer(decoratorInfo.MaterialPropertyDrawerType, decoratorInfo.AttrArgs);
-
-            IMGUIContainer container = new IMGUIContainer(() =>
-            {
-                MaterialProperty live = GetMaterialProperty(targets, propName);
-                if (live == null)
-                {
-                    return;
-                }
-
-                SetDefaultGUIWidths();
-                float height = decorator.GetPropertyHeight(live, displayName, this);
-                Rect rect = EditorGUILayout.GetControlRect(true, height, EditorStyles.layerMaskField);
-
-                float oldLabelWidth = EditorGUIUtility.labelWidth;
-                float oldFieldWidth = EditorGUIUtility.fieldWidth;
-                decorator.OnGUI(rect, live, new GUIContent(displayName), this);
-                EditorGUIUtility.labelWidth = oldLabelWidth;
-                EditorGUIUtility.fieldWidth = oldFieldWidth;
-            });
-            return container;
         }
     }
 }

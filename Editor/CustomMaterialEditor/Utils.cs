@@ -1,6 +1,7 @@
 #if UNITY_6000_1_OR_NEWER
 using System;
 using System.Collections;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using SaintsField.Editor.Utils;
@@ -164,6 +165,34 @@ namespace SaintsField.Editor.CustomMaterialEditor
             }
 
             return toValue;
+        }
+
+        public static MaterialPropertyDrawer CreateDrawer(Type klass, string attrArgs)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(attrArgs))
+                {
+                    return Activator.CreateInstance(klass) as MaterialPropertyDrawer;
+                }
+
+                string[] argStrings = attrArgs.Split(',');
+                object[] args = new object[argStrings.Length];
+                for (int i = 0; i < argStrings.Length; i++)
+                {
+                    string arg = argStrings[i].Trim();
+                    args[i] = float.TryParse(arg, NumberStyles.Float,
+                        CultureInfo.InvariantCulture.NumberFormat, out float f)
+                        ? f
+                        : arg;
+                }
+
+                return Activator.CreateInstance(klass, args) as MaterialPropertyDrawer;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
     }
 }
