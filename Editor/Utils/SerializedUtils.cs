@@ -767,6 +767,10 @@ namespace SaintsField.Editor.Utils
                     return (true, property.objectReferenceValue);
                 case SerializedPropertyType.LayerMask:
                     return (true, property.intValue);
+#if UNITY_6000_0_OR_NEWER
+                case SerializedPropertyType.RenderingLayerMask:
+                    return (true, property.uintValue);
+#endif
                 case SerializedPropertyType.Enum:
                     return (true, property.intValue);
                 case SerializedPropertyType.Vector2:
@@ -812,6 +816,7 @@ namespace SaintsField.Editor.Utils
                     return (false, null);
                 }
                 case SerializedPropertyType.Gradient:
+                    return (true, property.gradientValue);
 #if UNITY_2021_1_OR_NEWER
                 case SerializedPropertyType.Hash128:
                     return (true, property.hash128Value);
