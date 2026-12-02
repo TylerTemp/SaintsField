@@ -2450,6 +2450,23 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
             }
             #endregion
 
+#if UNITY_6000_0_OR_NEWER
+            #region RenderingLayerMask
+            if (valueType == typeof(RenderingLayerMask) || value is RenderingLayerMask)
+            {
+                return (RenderingLayerMaskUtils.UIToolkitValueEdit(
+                    oldElement,
+                    label,
+                    value is RenderingLayerMask renderingLayerMask ? renderingLayerMask.value : 0u,
+                    beforeSet,
+                    setterOrNull,
+                    labelGrayColor,
+                    inHorizontalLayout,
+                    allAttributes), false);
+            }
+            #endregion
+#endif
+
             #region GUID
             if (valueType == typeof(Guid) || value is Guid)
             {

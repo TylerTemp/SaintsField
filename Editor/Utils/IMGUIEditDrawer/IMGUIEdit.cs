@@ -317,6 +317,28 @@ namespace SaintsField.Editor.Utils.IMGUIEditDrawer
                 return;
             }
 
+#if UNITY_6000_0_OR_NEWER
+            if (valueType == typeof(RenderingLayerMask) || value is RenderingLayerMask)
+            {
+                GUIContent content = new GUIContent(label);
+                uint curValue = value is RenderingLayerMask renderingLayerMask ? renderingLayerMask.value : 0u;
+                using (EditorGUI.ChangeCheckScope changed = new EditorGUI.ChangeCheckScope())
+                {
+                    RenderingLayerMask result = IMGUIShared.DrawStackedField(position, content, inHorizontalLayout,
+                        labelGrayColor,
+                        (rect, guiContent) => EditorGUI.RenderingLayerMaskField(rect, guiContent,
+                            (RenderingLayerMask)curValue),
+                        rect => EditorGUI.RenderingLayerMaskField(rect, GUIContent.none, (RenderingLayerMask)curValue));
+                    if (changed.changed && setterOrNull != null)
+                    {
+                        beforeSet?.Invoke(value);
+                        setterOrNull(result);
+                    }
+                }
+                return;
+            }
+#endif
+
             if (valueType == typeof(Guid) || value is Guid)
             {
                 IMGUIEditGuid.OnGUI(position, label, valueType, (Guid)value, beforeSet, setterOrNull, labelGrayColor,

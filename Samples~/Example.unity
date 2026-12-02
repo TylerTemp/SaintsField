@@ -1458,6 +1458,7 @@ MonoBehaviour:
   bookName: The Mythical Man-Month, Vol 1
   ieDrop: 3
   awaitableDrop: {r: 0, g: 0, b: 0, a: 0}
+  percent: 0
   transformAdvanced: 6
   awaitableBtn: 0
 --- !u!1 &111810125
@@ -11624,6 +11625,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e64d323a8ad41341ab2ce300485e661, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SaintsField.Samples::SaintsField.I2PickerExample
+  ls1:
+    mTerm: 
+    mRTL_IgnoreArabicFix: 0
+    mRTL_MaxLineLength: 0
+    mRTL_ConvertNumbers: 0
+    m_DontLocalizeParameters: 0
+  lang: 
 --- !u!1 &689768759
 GameObject:
   m_ObjectHideFlags: 0
@@ -21669,6 +21677,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 142339351076478d999c809bf8f02511, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  sceneKey: 
+  sceneKeySep: 
 --- !u!1 &1242835953
 GameObject:
   m_ObjectHideFlags: 0
@@ -27252,6 +27262,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 449cc37fa57b668499b6a9223559c61e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  ls1:
+    mTerm: 
+    mRTL_IgnoreArabicFix: 0
+    mRTL_MaxLineLength: 0
+    mRTL_ConvertNumbers: 0
+    m_DontLocalizeParameters: 0
+  ls2:
+    mTerm: 
+    mRTL_IgnoreArabicFix: 0
+    mRTL_MaxLineLength: 0
+    mRTL_ConvertNumbers: 0
+    m_DontLocalizeParameters: 0
 --- !u!1 &1597261713
 GameObject:
   m_ObjectHideFlags: 0

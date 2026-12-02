@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using SaintsField.Editor.Drawers.LayerDrawer;
 using SaintsField.Editor.Drawers.SaintsRowDrawer;
 using SaintsField.Playa;
 using SaintsField.Utils;
@@ -694,6 +695,25 @@ namespace SaintsField.Editor.Utils
 
                     return false;
                 }
+#if UNITY_6000_0_OR_NEWER
+                case SerializedPropertyType.RenderingLayerMask:
+                {
+                    if (property.uintValue.ToString().Contains(token))
+                    {
+                        return true;
+                    }
+
+                    foreach (RenderingLayerMaskUtils.RenderingLayerInfo layerInfo in RenderingLayerMaskUtils.GetAllRenderingLayers())
+                    {
+                        if ((layerInfo.Mask & property.uintValue) != 0 && layerInfo.Name.ToLower().Contains(token))
+                        {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                }
+#endif
                 case SerializedPropertyType.Gradient:
 #if UNITY_2021_1_OR_NEWER
                 case SerializedPropertyType.Hash128:

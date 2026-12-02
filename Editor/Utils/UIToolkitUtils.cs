@@ -12,6 +12,7 @@ using System.Reflection;
 using SaintsField.Editor.Drawers.AdvancedDropdownDrawer;
 using SaintsField.Editor.Drawers.DropdownDrawer;
 using SaintsField.Editor.Drawers.EnumFlagsDrawers.FlagsTreeDropdownDrawer;
+using SaintsField.Editor.Drawers.LayerDrawer;
 using SaintsField.Editor.Drawers.ReferencePicker;
 using SaintsField.Editor.Drawers.SaintsWrapTypeDrawer;
 using SaintsField.Editor.Playa;
@@ -1493,6 +1494,34 @@ namespace SaintsField.Editor.Utils
                     }
                     return layerMaskField;
                 }
+#if UNITY_6000_0_OR_NEWER
+                case SerializedPropertyType.RenderingLayerMask:
+                {
+                    if(originalField is RenderingLayerMaskDropdownField renderingLayerMaskField)
+                    {
+                        renderingLayerMaskField.SetValueWithoutNotify(property.uintValue);
+                        return null;
+                    }
+
+                    renderingLayerMaskField = new RenderingLayerMaskDropdownField(label)
+                    {
+                        value = property.uintValue,
+                        style =
+                        {
+                            flexGrow = 1,
+                            flexShrink = 1,
+                        },
+                    };
+                    renderingLayerMaskField.BindProperty(property);
+                    renderingLayerMaskField.RegisterValueChangedCallback(_ => SaintsEditorApplicationChanged.OnSaintsFieldChangedEvent.Invoke());
+                    ApplyBasicStyles(renderingLayerMaskField, inHorizontalLayout);
+                    if(canAddContextReset)
+                    {
+                        AddContextualMenuReset(renderingLayerMaskField, property, fieldInfo, parent);
+                    }
+                    return renderingLayerMaskField;
+                }
+#endif
                 case SerializedPropertyType.Enum:
                 {
                     bool hasFlags = rawType.GetCustomAttributes(typeof(FlagsAttribute), true).Length > 0;

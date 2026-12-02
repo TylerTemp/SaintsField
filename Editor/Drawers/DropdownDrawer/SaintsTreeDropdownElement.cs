@@ -29,6 +29,7 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
         private readonly bool _allowToggle;
 
         private readonly IReadOnlyList<TreeRowAbsElement> _flatList;
+        private readonly IReadOnlyList<TreeRowAbsElement> _heightList;
         public readonly ToolbarSearchField ToolbarSearchField;
         private readonly ScrollView _scrollView;
 
@@ -75,9 +76,15 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
             };
 
             List<TreeRowAbsElement> flatList = new List<TreeRowAbsElement>();
+            List<TreeRowAbsElement> heightList = new List<TreeRowAbsElement>();
             foreach (TreeRowAbsElement treeRow in treeRowElements)
             {
                 treeContainer.Add(treeRow);
+                foreach (TreeRowAbsElement rowAbsElement in AllTreeRow(treeRow))
+                {
+                    heightList.Add(rowAbsElement);
+                }
+
                 foreach (TreeRowAbsElement rowAbsElement in FlatTreeRow(treeRow))
                 {
                     flatList.Add(rowAbsElement);
@@ -94,6 +101,7 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
             }
 
             _flatList = flatList;
+            _heightList = heightList;
 
             Add(treeContainer);
             _scrollView = treeContainer;
@@ -326,7 +334,7 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
                 result += 18;
             }
 
-            foreach (TreeRowAbsElement treeRowAbsElement in _flatList)
+            foreach (TreeRowAbsElement treeRowAbsElement in _heightList)
             {
                 if (treeRowAbsElement is TreeRowSepElement)
                 {
@@ -352,6 +360,23 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
                     if (valueElement.IsOn != shouldOn)
                     {
                         valueElement.SetValueOn(shouldOn);
+                    }
+                }
+            }
+        }
+
+        private static IEnumerable<TreeRowAbsElement> AllTreeRow(TreeRowAbsElement treeRow)
+        {
+            yield return treeRow;
+
+            // ReSharper disable once InvertIf
+            if (treeRow is TreeRowFoldoutElement treeRowFoldoutElement)
+            {
+                foreach (TreeRowAbsElement subRow in treeRowFoldoutElement.ContentChildren)
+                {
+                    foreach (TreeRowAbsElement flatSub in AllTreeRow(subRow))
+                    {
+                        yield return flatSub;
                     }
                 }
             }

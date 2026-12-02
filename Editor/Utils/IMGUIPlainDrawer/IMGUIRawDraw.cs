@@ -311,6 +311,9 @@ namespace SaintsField.Editor.Utils.IMGUIPlainDrawer
                 case SerializedPropertyType.ExposedReference:
                 case SerializedPropertyType.FixedBufferSize:
                 case SerializedPropertyType.Hash128:
+#if UNITY_6000_0_OR_NEWER
+                case SerializedPropertyType.RenderingLayerMask:
+#endif
                     return GetSingleLineHeight(inHorizontalLayout);
                 case SerializedPropertyType.Enum:
                 {
@@ -639,6 +642,51 @@ namespace SaintsField.Editor.Utils.IMGUIPlainDrawer
 
                     return;
                 }
+#if UNITY_6000_0_OR_NEWER
+                case SerializedPropertyType.RenderingLayerMask:
+                {
+                    using EditorGUI.ChangeCheckScope changed = new EditorGUI.ChangeCheckScope();
+                    Rect contentRect = GetContentRect(position);
+                    RenderingLayerMask result;
+                    if (!inHorizontalLayout)
+                    {
+                        using(new LabelColorScoop(labelGrayColor))
+                        {
+                            result = EditorGUI.RenderingLayerMaskField(contentRect, label,
+                                (RenderingLayerMask)property.uintValue);
+                        }
+                    }
+                    else
+                    {
+                        Rect labelRect = new Rect(contentRect)
+                        {
+                            height = EditorGUIUtility.singleLineHeight,
+                        };
+
+                        Rect fieldRect = new Rect(contentRect)
+                        {
+                            y = contentRect.y + EditorGUIUtility.singleLineHeight,
+                            height = EditorGUIUtility.singleLineHeight,
+                        };
+
+                        using(new LabelColorScoop(labelGrayColor))
+                        {
+                            EditorGUI.HandlePrefixLabel(contentRect, labelRect, label, 0);
+                        }
+                        result = EditorGUI.RenderingLayerMaskField(fieldRect, GUIContent.none,
+                            (RenderingLayerMask)property.uintValue);
+                    }
+                    DrawSingleLineRichText(position, label, richTextChunks, inHorizontalLayout);
+
+                    if (changed.changed)
+                    {
+                        property.uintValue = result.value;
+                        ApplyModifiedPropertiesAndNotify(property);
+                    }
+
+                    return;
+                }
+#endif
                 case SerializedPropertyType.Enum:
                 {
                     SaintsPropertyDrawer enumDropdownDrawer =
