@@ -19,7 +19,6 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
         public readonly struct RenderingLayerInfo: IEquatable<RenderingLayerInfo>
         {
             public readonly string Name;
-            /// <summary>Rendering layer index (bit index), or a negative value for the "pseudo" entries.</summary>
             public readonly int Index;
             public readonly uint Mask;
 
@@ -131,7 +130,6 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
                     if (layerInfo.IsEditEntry)
                     {
                         EditRenderingLayers();
-                        // keep the popup open; editing layers is a side trip
                         return GetCurValues(curMask);
                     }
 

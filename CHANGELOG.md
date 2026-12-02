@@ -1,8 +1,10 @@
 # Changelog
 
-## WIP ##
+## 5.31.9 ##
 
-Fix: `ShowInInspector` now work with Unity builtin `Delayed`
+1.  Add: Support Unity 6000 `RenderingLayerMask`
+2.  Fix: `ShowInInspector` now work with Unity builtin `Delayed`
+3.  Fix: `Dropdown` sometimes gave a vertical scroll when there is enough space
 
 ## 5.31.8 ##
 

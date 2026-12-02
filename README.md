@@ -111,9 +111,11 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.31.8**
+**5.31.9**
 
-Fix: `[InspectorOrder]` (Unity builtin attribute) is now supported by SaintsEditor, `EnumToggleButton`, `Dropdown` etc.
+1.  Add: Support Unity 6000 `RenderingLayerMask`
+2.  Fix: `ShowInInspector` now work with Unity builtin `Delayed`
+3.  Fix: `Dropdown` sometimes gave a vertical scroll when there is enough space
 
 ## Usage ##
 
