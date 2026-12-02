@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 using System;
 using System.Collections;
 using System.Linq;
@@ -166,3 +167,4 @@ namespace SaintsField.Editor.CustomMaterialEditor
         }
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 using SaintsField.Editor.Utils;
 using UnityEngine.UIElements;
 
@@ -43,3 +44,4 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         }
     }
 }
+#endif

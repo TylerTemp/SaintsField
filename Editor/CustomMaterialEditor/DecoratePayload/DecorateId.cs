@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratePayload
 {
     public enum DecorateId
@@ -5,3 +6,4 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratePayload
         Fallback,
     }
 }
+#endif

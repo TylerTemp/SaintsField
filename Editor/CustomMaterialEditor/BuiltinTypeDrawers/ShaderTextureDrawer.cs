@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 using System.Collections.Generic;
 using SaintsField.Editor.UIToolkitElements.PreviewObjElement;
 using UnityEditor;
@@ -266,3 +267,4 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         }
     }
 }
+#endif
