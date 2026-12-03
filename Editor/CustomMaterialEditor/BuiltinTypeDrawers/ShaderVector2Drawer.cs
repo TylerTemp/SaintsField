@@ -12,6 +12,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private readonly MaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
+        private readonly string _displayName;
         private readonly Vector2Field _field;
 
         private readonly FieldRowLockableElement _lock;
@@ -22,6 +23,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _materialEditor = editor;
             _property = property;
             _name = property.name;
+            _displayName = property.displayName;
 
             _field = new Vector2Field(property.displayName)
             {
@@ -32,7 +34,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                     flexGrow = 1,
                 },
             };
-            _field.AddToClassList(Vector2Field.alignedFieldUssClassName);
+            SetCompositeFieldHorizontal(_field, false);
             _field.RegisterValueChangedCallback(OnFieldChanged);
 
             style.flexDirection = FlexDirection.Row;
@@ -64,7 +66,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                 return;
             }
 
-            // Unity's `MaterialEditor.VectorPropertyInternal` zero-fills the unused `z`/`w` for a `Vector, 2` property
             Vector4 newValue = new Vector4(evt.newValue.x, evt.newValue.y, 0f, 0f);
             if (newValue == _property.vectorValue)
             {
@@ -92,7 +93,12 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
         public override void SetLabel(string xml)
         {
+            SetRichLabel(_field.labelElement, xml, _displayName);
+        }
 
+        public override void SetInHorizontalLayout(bool inHorizontalLayout)
+        {
+            SetCompositeFieldHorizontal(_field, inHorizontalLayout);
         }
     }
 }

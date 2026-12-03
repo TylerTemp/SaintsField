@@ -14,6 +14,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private readonly MaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
+        private readonly string _displayName;
         private readonly ColorField _field;
 
         private readonly FieldRowLockableElement _lock;
@@ -24,6 +25,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _materialEditor = editor;
             _property = property;
             _name = property.name;
+            _displayName = property.displayName;
 
             _field = new ColorField(property.displayName)
             {
@@ -35,7 +37,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                     flexGrow = 1,
                 },
             };
-            _field.AddToClassList(ColorField.alignedFieldUssClassName);
+            SetSimpleFieldHorizontal(_field, false);
             _field.RegisterValueChangedCallback(OnFieldChanged);
 
             style.flexDirection = FlexDirection.Row;
@@ -95,7 +97,12 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
         public override void SetLabel(string xml)
         {
-            _field.labelElement.text = xml;
+            SetRichLabel(_field.labelElement, xml, _displayName);
+        }
+
+        public override void SetInHorizontalLayout(bool inHorizontalLayout)
+        {
+            SetSimpleFieldHorizontal(_field, inHorizontalLayout);
         }
     }
 }

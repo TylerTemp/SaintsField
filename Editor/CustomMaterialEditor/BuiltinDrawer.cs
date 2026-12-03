@@ -5,9 +5,8 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor
 {
-    public abstract class BuiltinDrawer: VisualElement
+    public abstract class BuiltinDrawer: VisualElement, IMaterialTickable
     {
-        // void UpdateMixedValueContent(bool showMixedValue);
         public abstract void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup);
     }
 }

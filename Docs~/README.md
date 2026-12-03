@@ -11519,3 +11519,62 @@ See [Auto Validator example code](https://github.com/TylerTemp/SaintsField/blob/
 3.  if the drawer hijacks the `CustomEditor`, it must fall to the rest drawers
 
 Note about [OdinInspector](https://odininspector.com/): Odin is IMGUI based with UI Toolkit partly supported. It has label align issue with UI Toolkit. I asked them in discord but never get response. Using `SaintsField` with `Odin`, you might see incorrect label width.
+
+
+## Material Editor ##
+
+### Overview ###
+
+Material Editor brings Layout System, `InfoBox`, `LabelText` etc into Material (Shader) Inspector
+
+### Rich Text ###
+
+Attributes like `LabelText`, `InfoBox`, `AboveText`, and `BelowText` use a small DSL for rich text because
+ShaderLab attribute arguments restrict the characters available for writing rich text tags directly.
+
+Use `_tag.value.` to open a tag and `_.` to close the most recently opened tag. For tags without a value,
+leave the value empty: `_b..` becomes `<b>`.
+
+| DSL | Rich text output | Description |
+| --- | --- | --- |
+| `_b..Bold_.` | `<b>Bold</b>` | Bold text |
+| `_i..Italic_.` | `<i>Italic</i>` | Italic text |
+| `_size.16.Large_.` | `<size=16>Large</size>` | Text size |
+| `_color.red.Red_.` | `<color=red>Red</color>` | Named color |
+| `_color.FF8800.Orange_.` | `<color=#FF8800>Orange</color>` | Hex color, without writing `#` |
+| `__MainTex` | `_MainTex` | Literal underscore |
+| `Hi_, there` | `Hi, there` | Literal comma inside a text argument |
+
+Tags can be nested. Each `_.` closes only the innermost open tag:
+
+```text
+_color.FF8800._b..Orange and bold_._. Normal
+```
+
+This produces `<color=#FF8800><b>Orange and bold</b></color> Normal`.
+Any tags still open at the end of the text are closed automatically, so `_color.red.All red` is equivalent
+to `_color.red.All red_.`.
+
+For example, inside a shader's `Properties` block:
+
+```shaderlab
+[InfoBox(_color.red.Check the tint_., warning)]
+[LabelText(_color.FF8800._b..Tint_._. _size.10.r_, g_, b_, a_.)]
+[AboveText(_i..Choose a color)]
+[BelowText(Hi_, there)]
+_Tint ("Tint", Color) = (1, 1, 1, 1)
+```
+
+Use `_,` for commas that belong to the text, and an ordinary comma to separate attribute arguments,
+such as the `warning` argument above.
+
+For `<color>`: adds `#` automatically to values containing exactly 3, 6, or 8 hexadecimal digits. 
+
+Supported tags are:
+1. Unity builtin tags
+2. SaintsField rich text tags (but many do not work here, e.g. `<field>`, `<container.Type>`)
+3. If the rendering target field is a 3rd party drawer (IMGUI), `LabelText` can only work as unity builtin tags
+
+Ordinary text, including spaces and dots, is copied as written. An underscore that does not begin a valid
+DSL sequence is also preserved (for example, `_MainTex`), but use `__` when you need to ensure a literal
+underscore. A closing `_.` with no open tag is kept as literal text.

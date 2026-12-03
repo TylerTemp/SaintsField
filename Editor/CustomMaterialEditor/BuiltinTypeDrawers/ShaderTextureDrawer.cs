@@ -16,7 +16,9 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private readonly MaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
+        private readonly string _displayName;
         private readonly PreviewUnityObjectElement _field;
+        private readonly Label _label;
 
         private readonly FieldRowLockableElement _textureLock;
         private readonly FieldRowLockableElement _scaleOffsetLock;
@@ -28,13 +30,14 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private readonly bool _hintIfNormal;
         private bool _normalFixShown;
 
-        public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
+        public readonly UnityEvent<ShaderTextureChanged, ShaderTextureChanged> OnValueChanged = new UnityEvent<ShaderTextureChanged, ShaderTextureChanged>();
 
         public ShaderTextureDrawer(MaterialEditor editor, MaterialProperty property)
         {
             _materialEditor = editor;
             _property = property;
             _name = property.name;
+            _displayName = property.displayName;
 
             _hintIfNormal = (property.propertyFlags & ShaderPropertyFlags.Normal) != 0;
 
@@ -48,8 +51,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _textureLock = root.Q<FieldRowLockableElement>("texture-lock");
             _scaleOffsetLock = root.Q<FieldRowLockableElement>("scale-offset-lock");
 
-            Label label = root.Q<Label>("property-label");
-            label.text = property.displayName;
+            _label = root.Q<Label>("property-label");
+            _label.text = property.displayName;
 
             _field = root.Q<PreviewUnityObjectElement>("preview");
             _field.type = GetTextureType(property.textureDimension);
@@ -68,12 +71,12 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                 : DisplayStyle.Flex;
 
             _tilingField = root.Q<Vector2Field>("tiling-field");
-            _tilingField.AddToClassList(Vector2Field.alignedFieldUssClassName);
+            SetCompositeFieldHorizontal(_tilingField, false);
             _tilingField.SetValueWithoutNotify(new Vector2(scaleOffset.x, scaleOffset.y));
             _tilingField.RegisterValueChangedCallback(OnTilingChanged);
 
             _offsetField = root.Q<Vector2Field>("offset-field");
-            _offsetField.AddToClassList(Vector2Field.alignedFieldUssClassName);
+            SetCompositeFieldHorizontal(_offsetField, false);
             _offsetField.SetValueWithoutNotify(new Vector2(scaleOffset.z, scaleOffset.w));
             _offsetField.RegisterValueChangedCallback(OnOffsetChanged);
 
@@ -200,7 +203,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
             _property.textureValue = newValue;
-            OnValueChanged.Invoke(evt.previousValue, newValue);
+            // OnValueChanged.Invoke(evt.previousValue, newValue);
+            OnChanged(evt.previousValue as Texture, newValue, _property.textureScaleAndOffset, _property.textureScaleAndOffset);
             _materialEditor.PropertiesChanged();
 
             RefreshNormalFix();
@@ -220,7 +224,12 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                 new Vector4(previous.x, previous.y, newOffset.x, newOffset.y), evt.previousValue, newOffset);
         }
 
-        private void ApplyScaleOffset(System.Func<Vector4, Vector4> combine, object previousValue, object newValue)
+        private void OnChanged(Texture oldTexture, Texture newTexture, Vector4 oldV4, Vector4 newV4)
+        {
+            OnValueChanged.Invoke(new ShaderTextureChanged(oldTexture, oldV4), new ShaderTextureChanged(newTexture, newV4));
+        }
+
+        private void ApplyScaleOffset(System.Func<Vector4, Vector4> combine, Vector4 previousValue, Vector4 newValue)
         {
             _property = MaterialEditor.GetMaterialProperty(_materialEditor.targets, _name);
             if (_property == null)
@@ -240,7 +249,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
             _property.textureScaleAndOffset = combined;
-            OnValueChanged.Invoke(previousValue, newValue);
+            OnChanged(_property.textureValue, _property.textureValue, previousValue, newValue);
             _materialEditor.PropertiesChanged();
         }
 
@@ -262,8 +271,27 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             SetLockButton(Utils.IsLockedProperty(_materialEditor, _property));
         }
 
+        public readonly struct ShaderTextureChanged
+        {
+            public readonly Texture Texture;
+            public readonly Vector4 ScaleOffset;
+
+            public ShaderTextureChanged(Texture texture, Vector4 scaleOffset)
+            {
+                Texture = texture;
+                ScaleOffset = scaleOffset;
+            }
+        }
+
         public override void SetLabel(string xml)
         {
+            SetRichLabel(_label, xml, _displayName);
+        }
+
+        public override void SetInHorizontalLayout(bool inHorizontalLayout)
+        {
+            SetCompositeFieldHorizontal(_tilingField, inHorizontalLayout);
+            SetCompositeFieldHorizontal(_offsetField, inHorizontalLayout);
         }
     }
 }

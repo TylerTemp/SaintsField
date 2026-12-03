@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace SaintsField.Editor.CustomMaterialEditor
@@ -48,7 +49,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     {
                         if (openTags.Count > 0)
                         {
-                            // ReSharper disable once UseIndexFromEndExpression
                             string openName = openTags[openTags.Count - 1];
                             openTags.RemoveAt(openTags.Count - 1);
                             result.Append("</").Append(openName).Append('>');
@@ -115,7 +115,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
             value = readValue;
             afterTag = afterValue;
 
-            if (name.ToLower() == "color")
+            if (name.ToLower(CultureInfo.InvariantCulture) == "color")
             {
                 name = "color";
                 if (IsHexShaped(value))
@@ -143,10 +143,10 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     return true;
                 }
 
-                bool isWordChar = (c >= 'a' && c <= 'z')
-                                  || (c >= 'A' && c <= 'Z')
-                                  || (c >= '0' && c <= '9')
-                                  || c == '_';
+                bool isWordChar = c is >= 'a' and <= 'z'
+                    or >= 'A' and <= 'Z'
+                    or >= '0' and <= '9'
+                    or '_';
                 if (!isWordChar)
                 {
                     return false;
@@ -167,9 +167,9 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
             foreach (char c in value)
             {
-                bool isHexDigit = (c >= '0' && c <= '9')
-                                  || (c >= 'a' && c <= 'f')
-                                  || (c >= 'A' && c <= 'F');
+                bool isHexDigit = c is >= '0' and <= '9'
+                    or >= 'a' and <= 'f'
+                    or >= 'A' and <= 'F';
                 if (!isHexDigit)
                 {
                     return false;

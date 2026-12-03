@@ -1,6 +1,7 @@
 #if UNITY_6000_1_OR_NEWER
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -64,13 +65,15 @@ namespace SaintsField.Editor.CustomMaterialEditor
         #endregion
 
 
-        public static string ToRichText(string dsl, string label)
-        {
-            string xml = ShaderRichTextDsl.ToXml(dsl);
+        public static string ToXml(string dsl) => ShaderRichTextDsl.ToXml(dsl);
 
+        public static IEnumerable<RichTextDrawer.RichTextChunk> XmlToChunks(string xml, string label) =>
+            RichTextDrawer.ParseRichXmlWithProvider(xml, new RichTextDrawer.EmptyRichTextTagProvider(label));
+
+        public static string XmlToUnityRichText(string xml, string label)
+        {
             StringBuilder result = new StringBuilder(xml.Length);
-            foreach (RichTextDrawer.RichTextChunk chunk in RichTextDrawer.ParseRichXmlWithProvider(
-                         xml, new RichTextDrawer.EmptyRichTextTagProvider(label)))
+            foreach (RichTextDrawer.RichTextChunk chunk in XmlToChunks(xml, label))
             {
                 if (!chunk.IsIcon)
                 {
@@ -81,6 +84,8 @@ namespace SaintsField.Editor.CustomMaterialEditor
             return result.ToString();
         }
 
+        public static string ToRichText(string dsl, string label) => XmlToUnityRichText(ToXml(dsl), label);
+
         public static void PopulateMaterialPropertyMenu(ContextualMenuPopulateEvent evt, MaterialProperty prop, bool lockMenusOnly = false)
         {
             if (!Ready)
@@ -90,16 +95,14 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
             IList stack = (IList)StackField.GetValue(null);
 
-            // push a fake PropertyData so MergeStack/Do*Menu see our property
             #region PropertyData
             object data = Activator.CreateInstance(PropertyDataType);
             DataPropertyField.SetValue(data, prop);
-            // MaterialSerializedProperty.None
             DataSerializedPropertyField.SetValue(data, Enum.ToObject(DataSerializedPropertyField.FieldType, 0));
             DataTargetsField.SetValue(data, prop.targets);
             DataStartYField.SetValue(data, -1f);
             DataPositionField.SetValue(data, Rect.zero);
-            InitMethod.Invoke(data, null);  // boxed struct: mutation sticks
+            InitMethod.Invoke(data, null);
             stack.Add(data);
             #endregion
 
@@ -127,7 +130,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 }
                 else if (GUI.enabled)
                 {
-                    CopyPasteCacheField.SetValue(null, prop);  // gates Copy/Paste inside DoRegularMenu
+                    CopyPasteCacheField.SetValue(null, prop);
                     if (!lockMenusOnly)
                     {
                         DoRegularMenuMethod.Invoke(null, new object[] { menu, overriden, targets });
@@ -155,7 +158,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
         {
             int id = Shader.PropertyToID(property.name);
 
-            // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (Material mat in property.targets.Cast<Material>())
             {
                 if (mat == null)

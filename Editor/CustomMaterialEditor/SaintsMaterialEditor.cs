@@ -3,14 +3,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
 using SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers;
+using SaintsField.Editor.CustomMaterialEditor.Layout;
 using SaintsField.Editor.Utils;
 using UnityEditor;
-using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
@@ -23,7 +22,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
     [CanEditMultipleObjects]
     public class SaintsMaterialEditor: MaterialEditor
     {
-        private readonly HashSet<BuiltinDrawer> _syncs = new HashSet<BuiltinDrawer>();
+        private readonly HashSet<IMaterialTickable> _tickables = new HashSet<IMaterialTickable>();
         private string _allFieldId = "";
 
         private VisualElement _fieldsContainer;
@@ -44,7 +43,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     height = 1,
                     backgroundColor = EColor.EditorSeparator.GetColor(),
                     marginTop = 3,
-                    // marginBottom = 1,
                 },
             });
 
@@ -73,7 +71,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
         }
 
         private readonly HashSet<Type> _materialDrawerTypes = new HashSet<Type>();
-        // private readonly Dictionary<string, Type> _nameToSaintsMaterialDrawerType = new Dictionary<string, Type>();
         private readonly Dictionary<string, Type> _nameToSaintsMaterialDecType = new Dictionary<string, Type>();
 
         public override void OnEnable()
@@ -91,10 +88,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     ReflectCache.GetTypeCustomAttributes<SaintsMaterialDecoratorAttribute>(klass, true).First();
 
                 _nameToSaintsMaterialDecType[attribute.Name] = klass;
-                // else
-                // {
-                //     _nameToSaintsMaterialDrawerType[attribute.Name] = klass;
-                // }
             }
 
             if (!string.IsNullOrEmpty(_allFieldId) && _fieldsContainer == null)
@@ -103,19 +96,15 @@ namespace SaintsField.Editor.CustomMaterialEditor
             }
         }
 
-        private (bool rebuild, IReadOnlyList<MaterialProperty> properties) RefreshFieldsContainer()
+        private (bool rebuild, IReadOnlyDictionary<string, MaterialProperty> propsLookup) RefreshFieldsContainer()
         {
             StringBuilder idBuilder = new StringBuilder();
-            List<(MaterialProperty prop, string[] attributes)> results = new List<(MaterialProperty prop, string[] attributes)>();
-            List<MaterialProperty> resultProps = new List<MaterialProperty>();
+            List<(MaterialProperty prop, string[] attributes, bool visible)> results = new List<(MaterialProperty prop, string[] attributes, bool visible)>();
+
+            Dictionary<string, MaterialProperty> propsLookup = new Dictionary<string, MaterialProperty>();
 
             foreach (MaterialProperty prop in GetMaterialProperties(targets))
             {
-                if ((prop.propertyFlags & ShaderPropertyFlags.HideInInspector) != 0)
-                {
-                    continue;
-                }
-
                 Shader shader = ((Material)target).shader;
                 int propIndex = shader.FindPropertyIndex(prop.name);
                 if (propIndex < 0)
@@ -125,6 +114,8 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
                 string[] attributes = shader.GetPropertyAttributes(propIndex);
                 Debug.Assert(attributes != null, prop.name);
+
+                bool visible = (prop.propertyFlags & ShaderPropertyFlags.HideInInspector) == 0;
 
                 idBuilder.Append(prop.name);
                 idBuilder.Append(":");
@@ -139,22 +130,25 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 }
                 idBuilder.Append(";");
 
-                results.Add((prop, attributes));
-                resultProps.Add(prop);
+                results.Add((prop, attributes, visible));
+                propsLookup[prop.name] = prop;
             }
 
             string allFieldId = idBuilder.ToString();
             if (allFieldId == _allFieldId)
             {
-                return (false, resultProps);
+                return (false, propsLookup);
             }
 
-            _syncs.Clear();
+            _tickables.Clear();
             _fieldsContainer.Clear();
             _allFieldId = allFieldId;
-            foreach ((MaterialProperty prop, string[] attributes)  in results)
+            Material material = (Material)target;
+
+            List<MaterialLayoutChain.Row> rows = new List<MaterialLayoutChain.Row>();
+            foreach ((MaterialProperty prop, string[] attributes, bool visible)  in results)
             {
-                VisualElement element = MakePropertyField(prop, attributes);
+                (VisualElement element, BuiltinTypeDrawer coreField, IReadOnlyList<MaterialLayoutMarker> markers) = MakePropertyField(prop, attributes, visible);
 
                 if(element != null)
                 {
@@ -188,18 +182,39 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     }));
 
                     #endregion
+                }
 
+                rows.Add(new MaterialLayoutChain.Row(markers,
+                    element == null ? null : new MaterialPropertyLeafRenderer(element, coreField, material, _tickables)));
+            }
+
+            string shaderName = material.shader.name;
+            foreach (MaterialLayoutGroupInfo groupInfo in MaterialLayoutChain.Chain(rows))
+            {
+                VisualElement element = MaterialLayoutChain
+                    .MakeRendererForGroupIfNeed(groupInfo, shaderName, material, _tickables)
+                    .CreateVisualElement();
+                if (element != null)
+                {
                     _fieldsContainer.Add(element);
                 }
             }
 
-            return (true, resultProps);
+            #region initial sync
+
+            foreach (IMaterialTickable tickable in _tickables)
+            {
+                tickable.Tick(propsLookup);
+            }
+            #endregion
+
+            return (true, propsLookup);
 
         }
 
         private void Tick()
         {
-            if (targets == null || targets.Length == 0 || _syncs.Count == 0)
+            if (targets == null || targets.Length == 0 || _tickables.Count == 0)
             {
                 return;
             }
@@ -212,26 +227,38 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 }
             }
 
-            (bool rebuild, IReadOnlyList<MaterialProperty> properties) = RefreshFieldsContainer();
+            (bool rebuild, IReadOnlyDictionary<string, MaterialProperty> propsLookup) = RefreshFieldsContainer();
             if (rebuild)
             {
                 return;
             }
 
-            Dictionary<string, MaterialProperty> propsLookup = new Dictionary<string, MaterialProperty>();
-            foreach (MaterialProperty materialProperty in properties)
+            foreach (IMaterialTickable tickable in _tickables)
             {
-                propsLookup[materialProperty.name] = materialProperty;
-            }
-
-            foreach (BuiltinDrawer sync in _syncs)
-            {
-                sync.Tick(propsLookup);
+                tickable.Tick(propsLookup);
             }
         }
 
-        private VisualElement MakePropertyField(MaterialProperty prop, IReadOnlyList<string> attributes)
+        private (VisualElement element, BuiltinTypeDrawer coreField, IReadOnlyList<MaterialLayoutMarker> markers) MakePropertyField(MaterialProperty prop, IReadOnlyList<string> attributes, bool visible)
         {
+            List<DecoratorInfo> decoratorInfos = TryResolveDrawers(attributes).ToList();
+
+            List<MaterialLayoutMarker> markers = new List<MaterialLayoutMarker>();
+            for (int index = 0; index < decoratorInfos.Count; index++)
+            {
+                (bool matched, MaterialLayoutMarker marker) = MaterialLayoutMarker.Parse(decoratorInfos[index]);
+                if (matched)
+                {
+                    markers.Add(marker);
+                    decoratorInfos.RemoveAt(index--);
+                }
+            }
+
+            if (!visible)
+            {
+                return (null, null, markers);
+            }
+
             VisualElement root = new VisualElement
             {
                 style =
@@ -241,18 +268,12 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 },
             };
 
-            List<DecoratorInfo> decoratorInfos = TryResolveDrawers(attributes).ToList();
-
             (BuiltinTypeDrawer coreField, DecoratorInfo fieldInfo) = MakeCoreField(prop, decoratorInfos);
             decoratorInfos.RemoveAll(each => each.AttrName == fieldInfo.AttrName);
 
             if ((prop.propertyFlags & ShaderPropertyFlags.PerRendererData) != 0)
             {
                 coreField.SetEnabled(false);
-            }
-            if ((prop.propertyFlags & ShaderPropertyFlags.HideInInspector) != 0)
-            {
-                coreField.style.display = DisplayStyle.None;
             }
 
             List<VisualElement> preProperties = new List<VisualElement>();
@@ -271,7 +292,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
                         || klass.Name == attrName + "Decorator"
                         || klass.Name == "Material" + attrName + "Decorator")
                     {
-                        // decoratorElement = CreateFallbackUnity(prop, klass, decorator.AttrArgs);
                         decoratorElement = new WrapIMGUIDrawer(this, prop, klass, decorator.AttrArgs);
                         break;
                     }
@@ -280,7 +300,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 if (decoratorElement != null)
                 {
                     preProperties.Add(decoratorElement);
-                    break;
+                    continue;
                 }
 
                 if (_nameToSaintsMaterialDecType.TryGetValue(attrName, out Type drawerType))
@@ -291,7 +311,8 @@ namespace SaintsField.Editor.CustomMaterialEditor
                             this,
                             prop,
                             decoratorInfos,
-                            root));
+                            coreField));
+                    _tickables.Add(obj);
                     VisualElement element = obj.CreateElement();
                     if (element == null)
                     {
@@ -311,29 +332,15 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
             foreach (VisualElement pre in preProperties)
             {
-                root.Add(LeftPaddingWrapDec(pre));
+                root.Add(pre);
             }
             root.Add(coreField);
             foreach (VisualElement post in postProperties)
             {
-                root.Add(LeftPaddingWrapDec(post));
+                root.Add(post);
             }
 
-            return root;
-        }
-
-        private static VisualElement LeftPaddingWrapDec(VisualElement content)
-        {
-            VisualElement root = new VisualElement()
-            {
-                style =
-                {
-                    marginLeft = 15,
-                    marginRight = -3,
-                },
-            };
-            root.Add(content);
-            return root;
+            return (root, coreField, markers);
         }
 
         private (BuiltinTypeDrawer drawer, DecoratorInfo info) MakeCoreField(MaterialProperty prop, IReadOnlyList<DecoratorInfo> decoratorInfos)
@@ -342,6 +349,24 @@ namespace SaintsField.Editor.CustomMaterialEditor
             foreach (DecoratorInfo decoratorInfo in decoratorInfos)
             {
                 string attrName = decoratorInfo.AttrName;
+
+                string attrNameLow = attrName.ToLower(CultureInfo.InvariantCulture);
+                switch (attrNameLow)
+                {
+                    case "vector2":
+                    {
+                        ShaderVector2Drawer result = new ShaderVector2Drawer(this, prop);
+                        _tickables.Add(result);
+                        return (result, decoratorInfo);
+                    }
+                    case "vector3":
+                    {
+                        ShaderVector3Drawer result = new ShaderVector3Drawer(this, prop);
+                        _tickables.Add(result);
+                        return (result, decoratorInfo);
+                    }
+                }
+
                 foreach (Type klass in _materialDrawerTypes)
                 {
                     if (klass.Name == attrName
@@ -353,13 +378,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
                         return (new WrapIMGUIDrawer(this, prop, klass, decoratorInfo.AttrArgs), decoratorInfo);
                     }
                 }
-
-                // TODO
-                // if (_nameToSaintsMaterialDrawerType.TryGetValue(attrName, out drawerType))
-                // {
-                //     matchedInfo = decoratorInfo;
-                //     break;
-                // }
             }
 
             BuiltinTypeDrawer fieldElement = MakeWrappedField(prop);
@@ -378,25 +396,25 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 case ShaderPropertyType.Int:
                 {
                     ShaderIntDrawer result = new ShaderIntDrawer(this, prop);
-                    _syncs.Add(result);
+                    _tickables.Add(result);
                     return result;
                 }
                 case ShaderPropertyType.Float:
                 {
                     ShaderFloatDrawer result = new ShaderFloatDrawer(this, prop);
-                    _syncs.Add(result);
+                    _tickables.Add(result);
                     return result;
                 }
                 case ShaderPropertyType.Range:
                 {
                     ShaderRangeDrawer result = new ShaderRangeDrawer(this, prop);
-                    _syncs.Add(result);
+                    _tickables.Add(result);
                     return result;
                 }
                 case ShaderPropertyType.Color:
                 {
                     ShaderColorDrawer result = new ShaderColorDrawer(this, prop);
-                    _syncs.Add(result);
+                    _tickables.Add(result);
                     return result;
                 }
                 case ShaderPropertyType.Vector:
@@ -405,27 +423,27 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     if ((flags & ShaderPropertyFlags.Vector3) != 0)
                     {
                         ShaderVector3Drawer result = new ShaderVector3Drawer(this, prop);
-                        _syncs.Add(result);
+                        _tickables.Add(result);
                         return result;
                     }
 
                     if ((flags & ShaderPropertyFlags.Vector2) != 0)
                     {
                         ShaderVector2Drawer result = new ShaderVector2Drawer(this, prop);
-                        _syncs.Add(result);
+                        _tickables.Add(result);
                         return result;
                     }
 
                     {
                         ShaderVector4Drawer result = new ShaderVector4Drawer(this, prop);
-                        _syncs.Add(result);
+                        _tickables.Add(result);
                         return result;
                     }
                 }
                 case ShaderPropertyType.Texture:
                 {
                     ShaderTextureDrawer result = new ShaderTextureDrawer(this, prop);
-                    _syncs.Add(result);
+                    _tickables.Add(result);
                     return result;
                 }
                 default:
@@ -454,10 +472,10 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     attrArgs = string.Empty;
                 }
 
-                yield return (new DecoratorInfo(
+                yield return new DecoratorInfo(
                     attrName,
                     attrArgs
-                ));
+                );
             }
         }
     }

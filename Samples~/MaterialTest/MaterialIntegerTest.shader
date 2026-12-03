@@ -1,43 +1,44 @@
-// Declaration-only test shader: no HLSL, no logic.
-// Rendering is entirely delegated to the FallBack shader below.
-// The properties exist purely so the material inspector has something to draw.
+// Inspector test shader. The preview is green when _MY_CUSTOM_KEYWORD is enabled,
+// and grey when it is disabled.
 Shader "SaintsField/Samples/MaterialIntegerTest"
 {
     Properties
     {
-        // ---- the six ShaderPropertyType members ----
+        [KeywordOn(_MY_CUSTOM_KEYWORD)]
+        [Toggle(_MY_CUSTOM_KEYWORD)] _TestToggle ("Toggle (original)", Float) = 0
 
-        [InfoBox(_color.red.Hi there_., warning)]
-        [BelowInfoBox(It is a long ride, for people with nothing to think about)]
-        [LabelText(_color.red.Color_. _b..rich_.)]
-        _ColorValue ("Color (Color)", Color) = (0.2, 0.6, 1, 1)
+        [KeywordOff(_MY_CUSTOM_KEYWORD)] _BaseMap ("Texture 2D (Texture)", 2D) = "white" {}
+        [EnableIf(keyword._MY_CUSTOM_KEYWORD)] _enableIfKeyword ("Float (Float)", Float) = 1.5
 
-        // LabelText takes the same DSL as InfoBox: nested tags, hex colors and
-        // escaped commas. Note it is only honored by drawers that own a rich
-        // label (Color, and the IMGUI fallback); Float/Range/Int/Vector ignore it.
-        [LabelText(_color.FF8800._b..Tint_._. _size.10.r_, g_, b_, a_.)]
-        _LabelTextDsl ("Label Text DSL", Color) = (1, 1, 1, 1)
-
-        [InfoBox(Hi_, there_, my dear, info)]
-        _EscapedCommas ("Escaped Commas", Float) = 0
-
-        [InfoBox(_color.FF8800.hex_. then _MainTex and 3.14, error)]
-        _HexAndLiterals ("Hex And Literals", Float) = 0
-
-        [InfoBox(_b..bold_. plus _size.16.big_., none)]
-        _PassThroughTags ("Pass Through Tags", Float) = 0
+//        // ---- the six ShaderPropertyType members ----
+//
+//        [InfoBox(_color.red.Hi there_., warning)]
+//        [BelowInfoBox(This is a long drive, for someone with nothing to think about)]
+//        [LabelText(_color.red.Color_. _b..rich_.)]
+//        [AboveText(_color.red.Hi text.)]
+//        [BelowText(_color.green.Hi below text.)]
+//        _ColorValue ("Color (Color)", Color) = (0.2, 0.6, 1, 1)
+//
+//        [Toggle(_MY_CUSTOM_KEYWORD)] _TestToggle ("Toggle (original)", Float) = 0
+//
+//        [LabelText(_color.FF8800._b..Tint_._. _size.10.r_, g_, b_, a_.)]
+//        _LabelTextDsl ("Label Text DSL", Color) = (1, 1, 1, 1)
+//
+//        [InfoBox(Hi_, there_, my dear, info)]
+//        _EscapedCommas ("Escaped Commas", Float) = 0
+//
+//        [InfoBox(_color.FF8800.hex_. then _MainTex and 3.14, error)]
+//        _HexAndLiterals ("Hex And Literals", Float) = 0
+//
+//        [InfoBox(_b..bold_. plus _size.16.big_., none)]
+//        _PassThroughTags ("Pass Through Tags", Float) = 0
 //        _VectorValue ("Vector (Vector)", Vector) = (1, 2, 3, 4)
 //        _FloatValue ("Float (Float)", Float) = 1.5
 //        _RangeValue ("Range (Range)", Range(0, 10)) = 2.5
 //        _IntValue ("Int (Int)", Integer) = 4
 //        _IntValue2 ("Int2", Integer) = 9
-//        // falls to MakeIMGUIFallbackField: a texture carries the
-//        // tiling/offset sub-UI, which has no UI Toolkit equivalent.
-//        // named _BaseMap so the URP Unlit FallBack actually samples it.
-//        _BaseMap ("Texture 2D (Texture)", 2D) = "white" {}
 //
-//        // ---- remaining texture dimensions: all still ShaderPropertyType.Texture,
-//        //      distinguished only by MaterialProperty.textureDimension ----
+//        _BaseMap ("Texture 2D (Texture)", 2D) = "white" {}
 //
 //        _Tex3D ("Texture 3D", 3D) = "" {}
 //        _TexCube ("Texture Cube", Cube) = "" {}
@@ -85,8 +86,295 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        // takes the remaining height and suppresses the default field
 //        [SaintsMaterialNote(withDrawer)]
 //        [SaintsMaterialTest] _NoteAndDrawer ("Decorator + Drawer (Float)", Float) = 3
+//
+//        // ---- Horizontal: the group lays its properties out as a row ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout Horizontal, Horizontal)]
+//        _LHorz1 ("Horizontal 1", Float) = 0
+//        _LHorzTex3D ("Texture 3D", 3D) = "" {}
+//
+//
+//        // ---- Horizontal with a title box around it ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout HorizontalBox, Horizontal.TitleBox)]
+//        _LHorzBox1 ("Box 1", Float) = 0
+//        _LHorzBox2 ("Box 2", Float) = 0
+//
+//        // ---- Horizontal holding groups instead of properties: each child group
+//        //      is a column, and stacks its own properties vertically ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout Columns, Horizontal)]
+//        [LayoutStart(ColLeft, TitleBox)]
+//        _LColL1 ("Left 1", Float) = 0
+//        _LColL2 ("Left 2", Float) = 0
+//
+//        [LayoutPop]
+//        [LayoutStart(ColRight, TitleBox)]
+//        _LColR1 ("Right 1", Float) = 0
+//        _LColR2 ("Right 2", Float) = 0
+//
+//        // ---- Title: a bold title row above the body ----
+//        [LayoutEnd]
+//        [LayoutStart(L Title, Title)]
+//        _LTitle1 ("Title 1", Float) = 0
+//
+//        // ---- TitleOut: Title plus a separator line under it ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout TitleOut, Title.TitleOut)]
+//        _LTitleOut1 ("TitleOut 1", Float) = 0
+//
+//        // ---- Background: a box around the body, no title ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout Background, Background)]
+//        _LBg1 ("Background 1", Float) = 0
+//
+//        // ---- Foldout: expanded by default ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout Foldout, Foldout)]
+//        _LFold1 ("Foldout 1", Float) = 0
+//        _LFold2 ("Foldout 2", Float) = 0
+//
+//        // ---- Collapse: same as Foldout, but closed by default ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout Collapse, Collapse)]
+//        _LColl1 ("Collapse 1", Float) = 0
+//
+//        // ---- LabelField: the group renders as one field row, group name on the
+//        //      left, children on the right ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout LabelField, LabelField)]
+//        _LLabel1 ("x", Float) = 0
+//        _LLabel2 ("y", Float) = 0
+//
+//        // ---- LabelField.Horizontal: the usual pairing ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout Pair, LabelField.Horizontal)]
+//        _LPair1 ("min", Float) = 0
+//        _LPair2 ("max", Float) = 1
+//
+//        // ---- TitleBox == Title.TitleOut.Background ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout TitleBox, TitleBox)]
+//        _LTitleBox1 ("TitleBox 1", Float) = 0
+//
+//        // ---- FoldoutBox == TitleBox plus Foldout ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout FoldoutBox, FoldoutBox)]
+//        _LFoldBox1 ("FoldoutBox 1", Float) = 0
+//
+//        // ---- CollapseBox == TitleBox plus Collapse ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout CollapseBox, CollapseBox)]
+//        _LCollBox1 ("CollapseBox 1", Float) = 0
+//
+//        // ---- Tab: every direct child group becomes one tab page. Direct leaf
+//        //      properties of the Tab group collapse into a single page named
+//        //      after the group itself. ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout Tab, Tab)]
+//        [LayoutStart(PageA)]
+//        _LTabA1 ("A 1", Float) = 0
+//        _LTabA2 ("A 2", Color) = (1,0,0,1)
+//
+//        [LayoutPop]
+//        [LayoutStart(PageB)]
+//        _LTabB1 ("B 1", Range(0,10)) = 5
+//
+//        [LayoutPop]
+//        [LayoutStart(PageC, FoldoutBox)]
+//        _LTabC1 ("C 1 (a nested box inside a tab)", Vector) = (1,2,3,4)
+//
+//        // ---- nesting, LayoutPop and group reuse ----
+//        [LayoutEnd]
+//        [LayoutStart(Layout Outer, TitleBox)]
+//        _LOuter1 ("Outer 1", Float) = 0
+//
+//        [LayoutStart(Layout Inner, FoldoutBox)]
+//        _LInner1 ("Inner 1", Float) = 0
+//
+//        // one level back out: this lands in L_Outer, not L_Inner
+//        [LayoutPop]
+//        _LOuter2 ("Outer 2 (after pop)", Float) = 0
+//
+//        // the same name under the same parent reopens the same group, so this
+//        // joins Inner 1 rather than making a second L_Inner
+//        [LayoutStart(Layout Inner)]
+//        _LInner2 ("Inner 2 (reused group)", Float) = 0
+//
+//        // ---- group titles take the same ShaderRichTextDsl as InfoBox/LabelText.
+//        //      An unknown Type token warns once and is skipped, so TitleBox here
+//        //      still applies. ----
+//        [LayoutEnd]
+//        [LayoutStart(_color.FF8800._b..Fancy Title_._., TitleBox.Bogus)]
+//        _LFancy1 ("Fancy 1", Float) = 0
+//
+//        // ---- markers on a HideInInspector property still shape the tree, so
+//        //      this LayoutEnd takes effect and _LTail lands back at root ----
+//        [LayoutEnd]
+//        [HideInInspector] _LHidden ("hidden (should NOT appear)", Float) = 0
+//        _LTail ("Tail (root, after the hidden LayoutEnd)", Float) = 0
+//
+//        // =====================================================================
+//        // LabelText on every BuiltinTypeDrawer, so each SetLabel override is
+//        // exercised. The argument is the same ShaderRichTextDsl as InfoBox:
+//        // `_tag.value.` opens, `_.` closes, `__` and `_,` escape.
+//        // =====================================================================
+//
+//        [LayoutEnd]
+//        [LayoutStart(L_LabelTextPerType, TitleBox)]
+//
+//        [LabelText(_color.red.Int_. relabeled)]
+//        _LTInt ("Int (original)", Integer) = 1
+//
+//        [LabelText(_color.lime.Float_. relabeled)]
+//        _LTFloat ("Float (original)", Float) = 1.5
+//
+//        [LabelText(_color.cyan.Range_. relabeled)]
+//        _LTRange ("Range (original)", Range(0, 10)) = 2.5
+//
+//        [LabelText(_color.FF8800._b..Color_._. relabeled)]
+//        _LTColor ("Color (original)", Color) = (0.2, 0.6, 1, 1)
+//
+//        [LabelText(_color.yellow.Vector4_. relabeled)]
+//        _LTVector4 ("Vector4 (original)", Vector) = (1, 2, 3, 4)
+//
+//        [LabelText(_color.yellow.Vector3_. relabeled)]
+//        [Vector3] _LTVector3 ("Vector3 (original)", Vector) = (1, 2, 3, 0)
+//
+//        [LabelText(_color.yellow.Vector2_. relabeled)]
+//        [Vector2] _LTVector2 ("Vector2 (original)", Vector) = (1, 2, 0, 0)
+//
+//        [LabelText(_color.magenta.Texture_. relabeled)]
+//        _LTTexture ("Texture (original)", 2D) = "white" {}
+//
+//        // [Toggle] resolves to Unity's MaterialToggleDrawer, so this one goes
+//        // through WrapIMGUIDrawer: the rich label can not reach IMGUI, so it is
+//        // drawn as a Label above the container only while in a horizontal layout,
+//        // and flattened into the IMGUI GUIContent otherwise.
+//        [LabelText(_color.red.Toggle_. relabeled _b..IMGUI_.)]
+//        [Toggle(_LT_TOGGLE_ON)] _LTToggle ("Toggle (original)", Float) = 0
+//
+//        // ---- the same thing inside a horizontal group, where every drawer has
+//        //      to move its label out of the inspector wide label column ----
+//        [LayoutEnd]
+//        [LayoutStart(L_LabelTextHorizontal, Horizontal.TitleBox)]
+//
+//        [LabelText(_color.red.H Float_.)]
+//        _LTHFloat ("H Float", Float) = 0
+//
+//        [LabelText(_color.lime.H Color_.)]
+//        _LTHColor ("H Color", Color) = (1, 1, 1, 1)
+//
+//        [LabelText(_color.yellow.H Vector2_.)]
+//        [Vector2] _LTHVector2 ("H Vector2", Vector) = (1, 2, 0, 0)
+//
+//        [LabelText(_color.cyan.H Toggle_.)]
+//        [Toggle(_LT_HTOGGLE_ON)] _LTHToggle ("H Toggle", Float) = 0
+//
+//        // =====================================================================
+//        // Conditions. Every argument carries its own source prefix, so one
+//        // attribute can mix the two:
+//        //   texture._Name   true when that shader property holds a texture
+//        //   keyword._NAME   true when Material.IsKeywordEnabled(_NAME)
+//        // Any other prefix, or an argument with no `.`, throws.
+//        // Inside one attribute ShowIf and DisableIf AND their arguments, HideIf
+//        // and EnableIf OR them. Two ShowIf on one property OR with each other.
+//        // =====================================================================
+//
+//        [LayoutEnd]
+//        [LayoutStart(Cond Drivers, TitleBox)]
+//        _CondTexA ("Driver Texture A", 2D) = "" {}
+//        _CondTexB ("Driver Texture B", 2D) = "" {}
+//        [Toggle(_COND_KEYWORD)] _CondToggle ("Driver Keyword _COND_KEYWORD", Float) = 0
+//        // a hidden texture is a legal driver: the lookup covers hidden properties
+//        [HideInInspector] _CondHiddenTex ("Hidden Driver Texture", 2D) = "" {}
+//
+//        [LayoutEnd]
+//        [LayoutStart(Cond, TitleBox)]
+//
+//        // 1. single condition
+//        [ShowIf(texture._CondTexA)]
+//        _CondShowSingle ("Show: A assigned", Float) = 0
+//
+//        // 2. AND inside one attribute
+//        [ShowIf(texture._CondTexA, texture._CondTexB)]
+//        _CondShowAnd ("Show: A and B assigned", Float) = 0
+//
+//        // 3. OR across two attributes: (A and B) or keyword
+//        [ShowIf(texture._CondTexA, texture._CondTexB)]
+//        [ShowIf(keyword._COND_KEYWORD)]
+//        _CondShowOr ("Show: (A and B) or keyword", Float) = 0
+//
+//        // 4. texture and keyword mixed inside one attribute, so AND across sources
+//        [ShowIf(texture._CondTexA, keyword._COND_KEYWORD)]
+//        _CondShowMixed ("Show: A assigned and keyword on", Float) = 0
+//
+//        // 5. HideIf is OR: gone as soon as either is assigned
+//        [HideIf(texture._CondTexA, texture._CondTexB)]
+//        _CondHide ("Hide: A or B assigned", Float) = 0
+//
+//        // 6. EnableIf is OR: greyed out until at least one is assigned
+//        [EnableIf(texture._CondTexA, texture._CondTexB)]
+//        _CondEnable ("Enable: A or B assigned", Float) = 0
+//
+//        // 7. DisableIf is AND: greyed out only while both are assigned
+//        [DisableIf(texture._CondTexA, texture._CondTexB)]
+//        _CondDisable ("Disable: A and B assigned", Float) = 0
+//
+//        // 8. keyword driven by the [Toggle] above
+//        [DisableIf(keyword._COND_KEYWORD)]
+//        _CondDisableKeyword ("Disable: keyword on", Float) = 0
+//
+//        // 9. a hidden property as the driver
+//        [ShowIf(texture._CondHiddenTex)]
+//        _CondShowHidden ("Show: hidden driver assigned", Float) = 0
+//
+//        // 10. a condition before [LayoutStart] lands on the group, one after it
+//        //     lands on the property: the group needs A, this field needs the
+//        //     keyword on top of that
+//        [LayoutEnd]
+//        [ShowIf(texture._CondTexA)]
+//        [LayoutStart(Cond Group, FoldoutBox)]
+//        [ShowIf(keyword._COND_KEYWORD)]
+//        _CondInGroup1 ("In group, keyword gated", Float) = 0
+//        _CondInGroup2 ("In group, always", Float) = 0
+//
+//        // 11. the group body greys out while B is assigned, its title stays usable
+//        [LayoutEnd]
+//        [DisableIf(texture._CondTexB)]
+//        [LayoutStart(Cond Group Disable, TitleBox)]
+//        _CondGroupDisabled ("Group body disabled when B assigned", Float) = 0
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" }
+
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma shader_feature_local _ _MY_CUSTOM_KEYWORD
+
+            #include "UnityCG.cginc"
+
+            float4 vert(float4 position : POSITION) : SV_POSITION
+            {
+                return UnityObjectToClipPos(position);
+            }
+
+            half4 frag() : SV_Target
+            {
+                #if defined(_MY_CUSTOM_KEYWORD)
+                    return half4(0.2, 0.8, 0.3, 1);
+                #else
+                    return half4(0.5, 0.5, 0.5, 1);
+                #endif
+            }
+            ENDHLSL
+        }
     }
 
     FallBack "Universal Render Pipeline/Unlit"
-//    CustomEditor "SaintsField.Editor.SaintsMaterialEditor"
 }

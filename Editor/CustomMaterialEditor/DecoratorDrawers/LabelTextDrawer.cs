@@ -1,5 +1,5 @@
-using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
-using SaintsField.Editor.Utils;
+using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
@@ -9,15 +9,14 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
     {
         public LabelTextDrawer(Init init)
         {
-            string label = Utils.ToRichText(init.AttrArgs, init.Prop.displayName);
-
-            UIToolkitUtils.OnAttachToPanelOnceWithEnsure(init.Root, () =>
-            {
-                init.Root.Q<BuiltinTypeDrawer>().SetLabel(label);
-            });
+            init.Drawer.SetLabel(Utils.ToXml(init.AttrArgs));
         }
 
         public bool IsBelow() => false;
+
+        public void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)
+        {
+        }
 
         public VisualElement CreateElement() => null;
     }

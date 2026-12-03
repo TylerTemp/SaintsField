@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
@@ -7,6 +8,10 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
     public class InfoBoxDrawer: ISaintsMaterialDecorator
     {
         public virtual bool IsBelow() => false;
+
+        public virtual void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)
+        {
+        }
 
         private readonly string _content;
         private readonly HelpBoxMessageType _messageType = HelpBoxMessageType.Info;
@@ -17,8 +22,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
 
             if (args.Count > 1)
             {
-                // ReSharper disable once UseIndexFromEndExpression
-                string last = args[args.Count - 1];
+                string last = args[^1];
                 if (TryParseMessageType(last, out HelpBoxMessageType messageType))
                 {
                     _messageType = messageType;
