@@ -31,10 +31,22 @@ namespace SaintsField.Editor.CustomMaterialEditor
         public override VisualElement CreateInspectorGUI()
         {
             VisualElement root = new VisualElement();
+
             _fieldsContainer = new VisualElement();
             root.Add(_fieldsContainer);
-
             RefreshFieldsContainer();
+
+            root.Add(new VisualElement
+            {
+                name = "separator",
+                style =
+                {
+                    height = 1,
+                    backgroundColor = EColor.EditorSeparator.GetColor(),
+                    marginTop = 3,
+                    // marginBottom = 1,
+                },
+            });
 
             root.Add(new IMGUIContainer(() =>
             {
@@ -120,9 +132,9 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 idBuilder.Append(":");
                 idBuilder.Append(((int)prop.propertyFlags).ToString());
                 idBuilder.Append(":");
-                for (int index = 0; index < attributes.Length; index++)
+                foreach (string attribute in attributes)
                 {
-                    idBuilder.Append(attributes[index]);
+                    idBuilder.Append(attribute);
                     idBuilder.Append("|");
                 }
                 idBuilder.Append(";");
@@ -220,7 +232,14 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
         private VisualElement MakePropertyField(MaterialProperty prop, IReadOnlyList<string> attributes)
         {
-            VisualElement root = new VisualElement();
+            VisualElement root = new VisualElement
+            {
+                style =
+                {
+                    marginTop = 1,
+                    marginBottom = 1,
+                },
+            };
 
             List<DecoratorInfo> decoratorInfos = TryResolveDrawers(attributes).ToList();
 

@@ -9,9 +9,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
     {
         public LabelTextDrawer(Init init)
         {
+            string label = Utils.ToRichText(init.AttrArgs, init.Prop.displayName);
+
             UIToolkitUtils.OnAttachToPanelOnceWithEnsure(init.Root, () =>
             {
-                init.Root.Q<BuiltinTypeDrawer>().SetLabel(init.AttrArgs);
+                init.Root.Q<BuiltinTypeDrawer>().SetLabel(label);
             });
         }
 

@@ -4,6 +4,8 @@ using System.Collections;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Text;
+using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
@@ -61,6 +63,23 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
         #endregion
 
+
+        public static string ToRichText(string dsl, string label)
+        {
+            string xml = ShaderRichTextDsl.ToXml(dsl);
+
+            StringBuilder result = new StringBuilder(xml.Length);
+            foreach (RichTextDrawer.RichTextChunk chunk in RichTextDrawer.ParseRichXmlWithProvider(
+                         xml, new RichTextDrawer.EmptyRichTextTagProvider(label)))
+            {
+                if (!chunk.IsIcon)
+                {
+                    result.Append(chunk.Content);
+                }
+            }
+
+            return result.ToString();
+        }
 
         public static void PopulateMaterialPropertyMenu(ContextualMenuPopulateEvent evt, MaterialProperty prop, bool lockMenusOnly = false)
         {

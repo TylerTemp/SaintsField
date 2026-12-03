@@ -8,7 +8,15 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
         // ---- the six ShaderPropertyType members ----
 
         [InfoBox(_color.red.Hi there_., warning)]
+        [BelowInfoBox(It is a long ride, for people with nothing to think about)]
+        [LabelText(_color.red.Color_. _b..rich_.)]
         _ColorValue ("Color (Color)", Color) = (0.2, 0.6, 1, 1)
+
+        // LabelText takes the same DSL as InfoBox: nested tags, hex colors and
+        // escaped commas. Note it is only honored by drawers that own a rich
+        // label (Color, and the IMGUI fallback); Float/Range/Int/Vector ignore it.
+        [LabelText(_color.FF8800._b..Tint_._. _size.10.r_, g_, b_, a_.)]
+        _LabelTextDsl ("Label Text DSL", Color) = (1, 1, 1, 1)
 
         [InfoBox(Hi_, there_, my dear, info)]
         _EscapedCommas ("Escaped Commas", Float) = 0

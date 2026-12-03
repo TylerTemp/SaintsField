@@ -1,7 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
-using SaintsField.Editor.Core;
-using UnityEditor;
 using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
@@ -9,6 +6,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
     [SaintsMaterialDecorator("InfoBox")]
     public class InfoBoxDrawer: ISaintsMaterialDecorator
     {
+        public virtual bool IsBelow() => false;
+
         private readonly string _content;
         private readonly HelpBoxMessageType _messageType = HelpBoxMessageType.Info;
 
@@ -27,24 +26,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
                 }
             }
 
-            _content = ToRichText(string.Join(", ", args), init.Prop.displayName);
-        }
-
-        private static string ToRichText(string dsl, string label)
-        {
-            string xml = ShaderRichTextDsl.ToXml(dsl);
-
-            StringBuilder result = new StringBuilder(xml.Length);
-            foreach (RichTextDrawer.RichTextChunk chunk in RichTextDrawer.ParseRichXmlWithProvider(
-                         xml, new RichTextDrawer.EmptyRichTextTagProvider(label)))
-            {
-                if (!chunk.IsIcon)
-                {
-                    result.Append(chunk.Content);
-                }
-            }
-
-            return result.ToString();
+            _content = Utils.ToRichText(string.Join(", ", args), init.Prop.displayName);
         }
 
         private static bool TryParseMessageType(string atom, out HelpBoxMessageType messageType)
@@ -68,8 +50,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
                     return false;
             }
         }
-
-        public bool IsBelow() => false;
 
         public VisualElement CreateElement()
         {
