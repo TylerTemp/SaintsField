@@ -76,6 +76,7 @@ Material:
     - _IntValue: 9
     - _IntValue2: 9
     - _LTInt: 1
+    - _MinInt: 2
     m_Floats:
     - _AfterHeader: 1
     - _CondDisable: 0
@@ -119,6 +120,9 @@ Material:
     - _LInner2: 0
     - _LLabel1: 0
     - _LLabel2: 0
+    - _LMarginNeg: 0
+    - _LMarginNoLayout: 0
+    - _LMarginPos: -0.06
     - _LNoType1: 0
     - _LNoType2: 0
     - _LOuter1: 0
@@ -138,10 +142,13 @@ Material:
     - _LTitleOut1: 0
     - _LVert1: 0
     - _LVert2: 0
+    - _MinFloat: 1.5
+    - _MinRange: 2.5
     - _NoteAndDrawer: 3
     - _PassThroughTags: 0
     - _RangeValue: 2.5
     - _TestToggle: 0
+    - _TestTooltip: 0
     - _TwoNotes: 2
     - _enableIfKeyword: 1.5
     m_Colors:
@@ -158,6 +165,10 @@ Material:
     - _LTabA2: {r: 1, g: 0, b: 0, a: 1}
     - _LTabC1: {r: 1, g: 2, b: 3, a: 4}
     - _LabelTextDsl: {r: 1, g: 1, b: 1, a: 1}
+    - _MinColor: {r: 0.1, g: 0.2, b: 0.3, a: 0.5}
+    - _MinVector2: {r: 1, g: 2, b: 0, a: 0}
+    - _MinVector3: {r: 1, g: 2, b: 3, a: 0}
+    - _MinVector4: {r: 1, g: 2, b: 3, a: 4}
     - _PerRenderer: {r: 1, g: 1, b: 1, a: 1}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
     - _Vec2Value: {r: 1, g: 2, b: 0, a: 0}

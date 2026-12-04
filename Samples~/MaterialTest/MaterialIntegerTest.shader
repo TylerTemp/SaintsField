@@ -4,8 +4,8 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 {
     Properties
     {
-        [Tooltip(_Color.yellow.Warning_. This this tipped)]
-        _TestTooltip ("Has Tooltip", Float) = 0
+//        [Tooltip(_Color.yellow.Warning_. This this tipped)]
+//        _TestTooltip ("Has Tooltip", Float) = 0
 
 //        [KeywordOn(_MY_CUSTOM_KEYWORD)]
 //        [Toggle(_MY_CUSTOM_KEYWORD)] _TestToggle ("Toggle (original)", Float) = 0
@@ -18,8 +18,8 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //
 //        [Space(5)]
 
-        [LayoutStart(MarginLeft Positive, TitleBox, 16)]
-        _LMarginPos ("MarginLeft +16", Float) = 0
+//        [LayoutStart(MarginLeft Positive, TitleBox, 16)]
+//        _LMarginPos ("MarginLeft +16", Float) = 0
 //        [LayoutEnd]
 //
 //        [LayoutStart(MarginLeft Negative, TitleBox, .10)]
@@ -365,6 +365,74 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        [LayoutDisableIf(texture._CondTexB)]
 //        [LayoutStart(Cond Group Disable, TitleBox)]
 //        _CondGroupDisabled ("Group body disabled when B assigned", Float) = 0
+
+        // =====================================================================
+        // Min / Min1 / Min2 / Min3 on all supported ShaderPropertyType members
+        // =====================================================================
+
+        [Min(2)]
+        _MinInt ("Min Int (>= 2)", Integer) = 5
+
+        [Min(1.5)]
+        _MinFloat ("Min Float (>= 1.5)", Float) = 3.0
+
+        [Min(2.5)]
+        _MinRange ("Min Range (>= 2.5)", Range(0, 10)) = 5.0
+
+        [Min(1)]
+        [Min1(2)]
+        [Min2(3)]
+        [Min3(4)]
+        _MinVector4 ("Min Vector4 (1, 2, 3, 4)", Vector) = (5, 5, 5, 5)
+
+        [Min(1)]
+        [Min1(2)]
+        [Min2(3)]
+        [Vector3] _MinVector3 ("Min Vector3 (1, 2, 3)", Vector) = (5, 5, 5, 0)
+
+        [Min(1)]
+        [Min1(2)]
+        [Vector2] _MinVector2 ("Min Vector2 (1, 2)", Vector) = (5, 5, 0, 0)
+
+        [Min(0.1)]
+        [Min1(0.2)]
+        [Min2(0.3)]
+        [Min3(0.5)]
+        _MinColor ("Min Color (0.1, 0.2, 0.3, 0.5)", Color) = (1, 1, 1, 1)
+
+        // =====================================================================
+        // Max / Max1 / Max2 / Max3 on all supported ShaderPropertyType members
+        // =====================================================================
+
+        [Max(10)]
+        _MaxInt ("Max Int (<= 10)", Integer) = 5
+
+        [Max(5.5)]
+        _MaxFloat ("Max Float (<= 5.5)", Float) = 3.0
+
+        [Max(7.5)]
+        _MaxRange ("Max Range (<= 7.5)", Range(0, 10)) = 5.0
+
+        [Max(1)]
+        [Max1(2)]
+        [Max2(3)]
+        [Max3(4)]
+        _MaxVector4 ("Max Vector4 (1, 2, 3, 4)", Vector) = (0, 0, 0, 0)
+
+        [Max(1)]
+        [Max1(2)]
+        [Max2(3)]
+        [Vector3] _MaxVector3 ("Max Vector3 (1, 2, 3)", Vector) = (0, 0, 0, 0)
+
+        [Max(1)]
+        [Max1(2)]
+        [Vector2] _MaxVector2 ("Max Vector2 (1, 2)", Vector) = (0, 0, 0, 0)
+
+        [Max(0.9)]
+        [Max1(0.8)]
+        [Max2(0.7)]
+        [Max3(0.5)]
+        _MaxColor ("Max Color (0.9, 0.8, 0.7, 0.5)", Color) = (0.2, 0.2, 0.2, 0.2)
     }
 
     SubShader
