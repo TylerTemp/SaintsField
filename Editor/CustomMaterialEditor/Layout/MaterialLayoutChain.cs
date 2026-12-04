@@ -28,11 +28,13 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
             List<MaterialLayoutGroupInfo> roots = new List<MaterialLayoutGroupInfo>();
             List<MaterialLayoutGroupInfo> stack = new List<MaterialLayoutGroupInfo>();
 
-            List<MaterialConditionAttr> pending = new List<MaterialConditionAttr>();
+            List<MaterialConditionAttr> layoutConditions = new List<MaterialConditionAttr>();
+            List<MaterialConditionAttr> fieldConditions = new List<MaterialConditionAttr>();
 
             foreach (Row row in rows)
             {
-                pending.Clear();
+                layoutConditions.Clear();
+                fieldConditions.Clear();
 
                 foreach (MaterialLayoutMarker marker in row.Markers)
                 {
@@ -41,11 +43,40 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                         case EMaterialLayoutMarkerKind.Condition:
                             if (marker.Condition.Targets.Count > 0)
                             {
-                                pending.Add(marker.Condition);
+                                (marker.Condition.IsLayout ? layoutConditions : fieldConditions).Add(marker.Condition);
                             }
                             break;
 
+                        case EMaterialLayoutMarkerKind.Decorator:
+                        {
+                            if (marker.DecoratorRenderer == null)
+                            {
+                                break;
+                            }
+
+                            if (fieldConditions.Count > 0)
+                            {
+                                marker.DecoratorRenderer.AddConditions(fieldConditions);
+                            }
+
+                            MaterialLayoutGroupInfo decoratorTop = stack.Count == 0 ? null : stack[^1];
+                            MaterialLayoutGroupInfo decoratorLeaf = new MaterialLayoutGroupInfo
+                            {
+                                Name = decoratorTop?.Name ?? "",
+                                AbsPath = decoratorTop?.AbsPath ?? "",
+                                Children = null,
+                                Renderer = marker.DecoratorRenderer,
+                            };
+                            (decoratorTop?.Children ?? roots).Add(decoratorLeaf);
+                        }
+                            break;
+
                         case EMaterialLayoutMarkerKind.End:
+                            if (layoutConditions.Count > 0)
+                            {
+                                Debug.LogWarning($"Layout condition does not apply to [{MaterialLayoutMarker.NameLayoutEnd}]: {string.Join(", ", layoutConditions)}");
+                                layoutConditions.Clear();
+                            }
                             stack.Clear();
                             break;
 
@@ -91,8 +122,13 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                                 found.Config.ELayout = marker.Layout;
                             }
 
-                            found.Conditions.AddRange(pending);
-                            pending.Clear();
+                            if (marker.HasMarginLeft)
+                            {
+                                found.Config.MarginLeft = marker.MarginLeft;
+                            }
+
+                            found.Conditions.AddRange(layoutConditions);
+                            layoutConditions.Clear();
 
                             stack.Add(found);
                         }
@@ -108,9 +144,9 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                     continue;
                 }
 
-                if (pending.Count > 0)
+                if (fieldConditions.Count > 0)
                 {
-                    row.Renderer.AddConditions(pending);
+                    row.Renderer.AddConditions(fieldConditions);
                 }
 
                 MaterialLayoutGroupInfo top = stack.Count == 0 ? null : stack[^1];

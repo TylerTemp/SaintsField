@@ -39,7 +39,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                     : 1;
             _pack.style.flexShrink = 1;
 
-            _coreField.SetInHorizontalLayout(InAnyHorizontalLayout);
+            _coreField?.SetInHorizontalLayout(InAnyHorizontalLayout);
 
             if (_conditions.Count > 0)
             {

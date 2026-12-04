@@ -4,6 +4,9 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 {
     Properties
     {
+        [Tooltip(_Color.yellow.Warning_. This this tipped)]
+        _TestTooltip ("Has Tooltip", Float) = 0
+
 //        [KeywordOn(_MY_CUSTOM_KEYWORD)]
 //        [Toggle(_MY_CUSTOM_KEYWORD)] _TestToggle ("Toggle (original)", Float) = 0
 //
@@ -11,7 +14,20 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        [EnableIf(keyword._MY_CUSTOM_KEYWORD)] _enableIfKeyword ("Float (Float)", Float) = 1.5
 
         // Tint is extraProperty1 (beside the texture); Intensity is extraProperty2 (below).
-        [SingleLine] _BaseMap ("Texture 2D (Texture)", 2D) = "white" {}
+//        [SingleLine] _BaseMap ("Texture 2D (Texture)", 2D) = "white" {}
+//
+//        [Space(5)]
+
+        [LayoutStart(MarginLeft Positive, TitleBox, 16)]
+        _LMarginPos ("MarginLeft +16", Float) = 0
+//        [LayoutEnd]
+//
+//        [LayoutStart(MarginLeft Negative, TitleBox, .10)]
+//        _LMarginNeg ("MarginLeft -10", Float) = 0
+//        [LayoutEnd]
+//
+//        [LayoutStart(MarginLeft NoLayout, .8)]
+//        _LMarginNoLayout ("MarginLeft -8 (no layoutType)", Float) = 0
 //        [HideInInspector] _Tint ("Tint", Color) = (1, 1, 1, 1)
 //        [HideInInspector] _Intensity ("Intensity", Range(0, 4)) = 1
 
@@ -334,11 +350,11 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        [ShowIf(texture._CondHiddenTex)]
 //        _CondShowHidden ("Show: hidden driver assigned", Float) = 0
 //
-//        // 10. a condition before [LayoutStart] lands on the group, one after it
+//        // 10. LayoutShowIf before [LayoutStart] lands on the group, ShowIf
 //        //     lands on the property: the group needs A, this field needs the
 //        //     keyword on top of that
 //        [LayoutEnd]
-//        [ShowIf(texture._CondTexA)]
+//        [LayoutShowIf(texture._CondTexA)]
 //        [LayoutStart(Cond Group, FoldoutBox)]
 //        [ShowIf(keyword._COND_KEYWORD)]
 //        _CondInGroup1 ("In group, keyword gated", Float) = 0
@@ -346,7 +362,7 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //
 //        // 11. the group body greys out while B is assigned, its title stays usable
 //        [LayoutEnd]
-//        [DisableIf(texture._CondTexB)]
+//        [LayoutDisableIf(texture._CondTexB)]
 //        [LayoutStart(Cond Group Disable, TitleBox)]
 //        _CondGroupDisabled ("Group body disabled when B assigned", Float) = 0
     }

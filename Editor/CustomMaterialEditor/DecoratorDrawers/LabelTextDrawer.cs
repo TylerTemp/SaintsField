@@ -9,7 +9,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
     {
         public LabelTextDrawer(Init init)
         {
-            init.Drawer.SetLabel(Utils.ToXml(init.AttrArgs));
+            init.Drawer?.SetLabel(Utils.ToXml(init.AttrArgs));
         }
 
         public bool IsBelow() => false;

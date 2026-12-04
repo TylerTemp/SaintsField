@@ -1,6 +1,7 @@
 #if UNITY_6000_1_OR_NEWER
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using SaintsField.Editor.CustomMaterialEditor.Conditions;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
         End,
         Pop,
         Condition,
+        Decorator,
     }
 
     public readonly struct MaterialLayoutMarker
@@ -28,17 +30,31 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
 
         public readonly bool HasLayout;
 
+        public readonly float MarginLeft;
+
+        public readonly bool HasMarginLeft;
+
         public readonly MaterialConditionAttr Condition;
 
+        public readonly MaterialPropertyLeafRenderer DecoratorRenderer;
+
         private MaterialLayoutMarker(EMaterialLayoutMarkerKind kind, string name, EMaterialLayout layout,
-            bool hasLayout, MaterialConditionAttr condition)
+            bool hasLayout, float marginLeft, bool hasMarginLeft, MaterialConditionAttr condition,
+            MaterialPropertyLeafRenderer decoratorRenderer = null)
         {
             Kind = kind;
             Name = name;
             Layout = layout;
             HasLayout = hasLayout;
+            MarginLeft = marginLeft;
+            HasMarginLeft = hasMarginLeft;
             Condition = condition;
+            DecoratorRenderer = decoratorRenderer;
         }
+
+        public static MaterialLayoutMarker Decorator(MaterialPropertyLeafRenderer decoratorRenderer) =>
+            new MaterialLayoutMarker(EMaterialLayoutMarkerKind.Decorator, "", 0, false, 0f, false, default,
+                decoratorRenderer);
 
         public static (bool matched, MaterialLayoutMarker marker) Parse(DecoratorInfo info)
         {
@@ -51,7 +67,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                     Debug.LogWarning($"[{NameLayoutEnd}] takes no argument, `{info.AttrArgs}` ignored");
                 }
 
-                return (true, new MaterialLayoutMarker(EMaterialLayoutMarkerKind.End, "", 0, false, default));
+                return (true, new MaterialLayoutMarker(EMaterialLayoutMarkerKind.End, "", 0, false, 0f, false, default));
             }
 
             if (string.Equals(attrName, NameLayoutPop, StringComparison.OrdinalIgnoreCase))
@@ -61,13 +77,13 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                     Debug.LogWarning($"[{NameLayoutPop}] takes no argument, `{info.AttrArgs}` ignored");
                 }
 
-                return (true, new MaterialLayoutMarker(EMaterialLayoutMarkerKind.Pop, "", 0, false, default));
+                return (true, new MaterialLayoutMarker(EMaterialLayoutMarkerKind.Pop, "", 0, false, 0f, false, default));
             }
 
             (bool conditionMatched, MaterialConditionAttr condition) = MaterialConditionAttr.Parse(info);
             if (conditionMatched)
             {
-                return (true, new MaterialLayoutMarker(EMaterialLayoutMarkerKind.Condition, "", 0, false, condition));
+                return (true, new MaterialLayoutMarker(EMaterialLayoutMarkerKind.Condition, "", 0, false, 0f, false, condition));
             }
 
             if (!string.Equals(attrName, NameLayoutStart, StringComparison.OrdinalIgnoreCase))
@@ -82,19 +98,55 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                 return (false, default);
             }
 
-            if (args.Count > 2)
+            if (args.Count > 3)
             {
-                Debug.LogWarning($"[{NameLayoutStart}({args[0]})] takes at most 2 arguments, extra arguments ignored");
+                Debug.LogWarning($"[{NameLayoutStart}({args[0]})] takes at most 3 arguments, extra arguments ignored");
             }
 
             EMaterialLayout layout = 0;
             bool hasLayout = false;
-            if (args.Count >= 2)
+            float marginLeft = 0f;
+            bool hasMarginLeft = false;
+
+            int argCount = Math.Min(args.Count, 3);
+            for (int index = 1; index < argCount; index++)
             {
-                (hasLayout, layout) = ParseLayout(args[1]);
+                string arg = args[index];
+                if (string.IsNullOrEmpty(arg))
+                {
+                    continue;
+                }
+
+                (bool isMargin, float parsedMargin) = ParseMarginLeft(arg);
+                if (isMargin)
+                {
+                    hasMarginLeft = true;
+                    marginLeft = parsedMargin;
+                }
+                else
+                {
+                    (bool argHasLayout, EMaterialLayout argLayout) = ParseLayout(arg);
+                    if (argHasLayout)
+                    {
+                        hasLayout = true;
+                        layout |= argLayout;
+                    }
+                }
             }
 
-            return (true, new MaterialLayoutMarker(EMaterialLayoutMarkerKind.Start, args[0], layout, hasLayout, default));
+            return (true, new MaterialLayoutMarker(EMaterialLayoutMarkerKind.Start, args[0], layout, hasLayout,
+                marginLeft, hasMarginLeft, default));
+        }
+
+        private static (bool has, float value) ParseMarginLeft(string raw)
+        {
+            if (raw.StartsWith("."))
+            {
+                return (true, float.Parse("-" + raw.Substring(1), NumberStyles.Float, CultureInfo.InvariantCulture));
+            }
+
+            bool ok = float.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out float value);
+            return (ok, value);
         }
 
         public static (bool has, EMaterialLayout layout) ParseLayout(string raw)

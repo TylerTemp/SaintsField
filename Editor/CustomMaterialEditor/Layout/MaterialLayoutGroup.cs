@@ -49,8 +49,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
         public class Config
         {
             public EMaterialLayout ELayout;
-            public float MarginTop = -1f;
-            public float MarginBottom = -1f;
+            public float? MarginLeft;
             public float PaddingLeft;
             public float PaddingRight;
         }
@@ -151,7 +150,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                     value = _foldout,
                     style =
                     {
-                        width = new StyleLength(Length.Percent(100)),
+                        flexGrow = 1,
+                        flexShrink = 1,
                     },
                 };
             }
@@ -166,11 +166,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                     style =
                     {
                         flexGrow = 1,
+                        flexShrink = 1,
                         borderTopLeftRadius = radius,
                         borderTopRightRadius = radius,
                         borderBottomLeftRadius = radius,
                         borderBottomRightRadius = radius,
-                        width = new StyleLength(Length.Percent(100)),
                     },
                 };
             }
@@ -408,13 +408,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
                 _root.Add(body);
             }
 
-            float marginTop = _config.MarginTop >= 0 ? _config.MarginTop : 2;
-            float marginBottom = _config.MarginBottom >= 0 ? _config.MarginBottom : 0;
-
-            _root.style.marginTop = marginTop;
-            _root.style.marginBottom = marginBottom;
-
-            if (_absPath.IndexOf(MaterialLayoutChain.Sep) >= 0
+            if (_config.MarginLeft.HasValue)
+            {
+                _root.style.marginLeft = _config.MarginLeft.Value;
+            }
+            else if (_absPath.IndexOf(MaterialLayoutChain.Sep) >= 0
                 && _eLayout.HasFlagFast(EMaterialLayout.Background)
                 && _eLayout.HasFlagFast(EMaterialLayout.Title)
                 && _eLayout.HasFlagFast(EMaterialLayout.TitleOut))
