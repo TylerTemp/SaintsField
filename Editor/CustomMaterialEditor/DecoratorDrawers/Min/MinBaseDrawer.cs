@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
+using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -13,7 +14,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
         protected abstract int Index();
 
         protected string ErrorMessage = "";
-        protected float MinValue;
+        protected ShaderNumberSpec MinValue;
 
         protected enum PropType
         {
@@ -28,17 +29,13 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
         private readonly string _propName;
         private readonly SaintsMaterialEditor _editor;
         private readonly BuiltinTypeDrawer _drawer;
+        private HelpBox _helpBox;
 
         protected MinBaseDrawer(Init init)
         {
-            if (string.IsNullOrEmpty(init.AttrArgs))
+            if (string.IsNullOrEmpty(init.AttrArgs?.Trim()))
             {
-                ErrorMessage = "Requires number, get empty";
-            }
-
-            if (!float.TryParse(init.AttrArgs, out MinValue))
-            {
-                ErrorMessage = $"Requires number, get {init.AttrArgs}";
+                ErrorMessage = "Requires number or property name, got empty";
             }
 
             _propName = init.Prop.name;
@@ -55,9 +52,24 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
                 return;
             }
 
+            (bool ok, float minValue, string error) = MinValue.Resolve(propsLookup);
+            if (!ok)
+            {
+                if (_helpBox != null)
+                {
+                    UIToolkitUtils.SetHelpBox(_helpBox, error);
+                }
+                return;
+            }
+
+            if (_helpBox != null)
+            {
+                UIToolkitUtils.SetHelpBox(_helpBox, "");
+            }
+
             if (propsLookup.TryGetValue(_propName, out MaterialProperty prop))
             {
-                DoApply(_editor, prop, NeedUpdate(prop, PropTypeValue, Index(), MinValue));
+                DoApply(_editor, prop, NeedUpdate(prop, PropTypeValue, Index(), minValue));
             }
         }
 
@@ -74,18 +86,29 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
 
         public VisualElement CreateElement()
         {
-            return string.IsNullOrEmpty(ErrorMessage)
-                ? null
-                : new HelpBox(ErrorMessage,
-                    HelpBoxMessageType.Error);
+            if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                return new HelpBox(ErrorMessage, HelpBoxMessageType.Error);
+            }
+
+            if (!MinValue.IsProp)
+            {
+                return null;
+            }
+
+            _helpBox = new HelpBox("", HelpBoxMessageType.Error)
+            {
+                style =
+                {
+                    display = DisplayStyle.None,
+                },
+            };
+            return _helpBox;
         }
 
-        protected static (PropType propType, float minValue, string errorMessage) InitProp(SaintsMaterialEditor editor, MaterialProperty prop, int index, string propArgs)
+        protected static (PropType propType, ShaderNumberSpec minValue, string errorMessage) InitProp(SaintsMaterialEditor editor, MaterialProperty prop, int index, string propArgs)
         {
-            if (!float.TryParse(propArgs, out float minValue))
-            {
-                return (default, 0, $"parameter is not a number: {propArgs}");
-            }
+            ShaderNumberSpec spec = ShaderNumberSpec.Parse(propArgs);
 
             switch (prop.propertyType)
             {
@@ -93,33 +116,45 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
                 {
                     if (index > 0)
                     {
-                        return (default, 0, "Can not be used on int type");
+                        return (default, default, "Can not be used on int type");
                     }
-                    DoApply(editor, prop, NeedUpdate(prop, PropType.Int, index, minValue));
-                    return (PropType.Int, minValue, "");
+                    if (!spec.IsProp)
+                    {
+                        DoApply(editor, prop, NeedUpdate(prop, PropType.Int, index, spec.ConstantValue));
+                    }
+                    return (PropType.Int, spec, "");
                 }
                 case ShaderPropertyType.Float:
                 case ShaderPropertyType.Range:
                 {
                     if (index > 0)
                     {
-                        return (default, 0, "Can not be used on float type");
+                        return (default, default, "Can not be used on float type");
                     }
-                    DoApply(editor, prop, NeedUpdate(prop, PropType.Float, index, minValue));
-                    return (PropType.Float, minValue, "");
+                    if (!spec.IsProp)
+                    {
+                        DoApply(editor, prop, NeedUpdate(prop, PropType.Float, index, spec.ConstantValue));
+                    }
+                    return (PropType.Float, spec, "");
                 }
                 case ShaderPropertyType.Vector:
                 {
-                    DoApply(editor, prop, NeedUpdate(prop, PropType.Vector, index, minValue));
-                    return (PropType.Vector, minValue, "");
+                    if (!spec.IsProp)
+                    {
+                        DoApply(editor, prop, NeedUpdate(prop, PropType.Vector, index, spec.ConstantValue));
+                    }
+                    return (PropType.Vector, spec, "");
                 }
                 case ShaderPropertyType.Color:
                 {
-                    DoApply(editor, prop, NeedUpdate(prop, PropType.Color, index, minValue));
-                    return (PropType.Color, minValue, "");
+                    if (!spec.IsProp)
+                    {
+                        DoApply(editor, prop, NeedUpdate(prop, PropType.Color, index, spec.ConstantValue));
+                    }
+                    return (PropType.Color, spec, "");
                 }
                 default:
-                    return (default, 0, $"Unsupported type {prop.propertyType}");
+                    return (default, default, $"Unsupported type {prop.propertyType}");
             }
         }
 
@@ -129,13 +164,13 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
             {
                 case PropType.Int:
                 {
-                    return prop.intValue > minValue
+                    return prop.intValue < minValue
                         ? () => prop.intValue = (int)minValue
                         : null;
                 }
                 case PropType.Float:
                 {
-                    return prop.floatValue > minValue
+                    return prop.floatValue < minValue
                         ? () => prop.floatValue = minValue
                         : null;
                 }
@@ -145,19 +180,19 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
                     switch (index)
                     {
                         case 0:
-                            return original.x > minValue
+                            return original.x < minValue
                                 ? () => prop.vectorValue = new Vector4(minValue, original.y, original.z, original.w)
                                 : null;
                         case 1:
-                            return original.y > minValue
+                            return original.y < minValue
                                 ? () => prop.vectorValue = new Vector4(original.x, minValue, original.z, original.w)
                                 : null;
                         case 2:
-                            return original.z > minValue
+                            return original.z < minValue
                                 ? () => prop.vectorValue = new Vector4(original.x, original.y, minValue, original.w)
                                 : null;
                         case 3:
-                            return original.w > minValue
+                            return original.w < minValue
                                 ? () => prop.vectorValue = new Vector4(original.x, original.y, original.z, minValue)
                                 : null;
                         default:
@@ -170,19 +205,19 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
                     switch (index)
                     {
                         case 0:
-                            return original.r > minValue
+                            return original.r < minValue
                                 ? () => prop.colorValue = new Color(minValue, original.g, original.b, original.a)
                                 : null;
                         case 1:
-                            return original.g > minValue
+                            return original.g < minValue
                                 ? () => prop.colorValue = new Color(original.r, minValue, original.b, original.a)
                                 : null;
                         case 2:
-                            return original.b > minValue
+                            return original.b < minValue
                                 ? () => prop.colorValue = new Color(original.r, original.g, minValue, original.a)
                                 : null;
                         case 3:
-                            return original.a > minValue
+                            return original.a < minValue
                                 ? () => prop.colorValue = new Color(original.r, original.g, original.b, minValue)
                                 : null;
                         default:

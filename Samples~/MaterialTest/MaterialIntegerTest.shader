@@ -366,10 +366,6 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        [LayoutStart(Cond Group Disable, TitleBox)]
 //        _CondGroupDisabled ("Group body disabled when B assigned", Float) = 0
 
-        // =====================================================================
-        // Min / Min1 / Min2 / Min3 on all supported ShaderPropertyType members
-        // =====================================================================
-
         [Min(2)]
         _MinInt ("Min Int (>= 2)", Integer) = 5
 
@@ -400,9 +396,12 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
         [Min3(0.5)]
         _MinColor ("Min Color (0.1, 0.2, 0.3, 0.5)", Color) = (1, 1, 1, 1)
 
-        // =====================================================================
-        // Max / Max1 / Max2 / Max3 on all supported ShaderPropertyType members
-        // =====================================================================
+        [Min(_2.5)]
+        _MinNegFloat ("Min Neg Float (>= -2.5)", Float) = 0
+
+        _MinBoundProp ("Min Bound Driver (Float)", Float) = -1.5
+        [Min(_MinBoundProp)]
+        _MinByProp ("Min By Prop (>= _MinBoundProp)", Float) = 0
 
         [Max(10)]
         _MaxInt ("Max Int (<= 10)", Integer) = 5
@@ -433,6 +432,35 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
         [Max2(0.7)]
         [Max3(0.5)]
         _MaxColor ("Max Color (0.9, 0.8, 0.7, 0.5)", Color) = (0.2, 0.2, 0.2, 0.2)
+
+        [Max(_1.5)]
+        _MaxNegFloat ("Max Neg Float (<= -1.5)", Float) = -3
+
+        _MaxBoundProp ("Max Bound Driver (Float)", Float) = 4.5
+        [Max(_MaxBoundProp)]
+        _MaxByProp ("Max By Prop (<= _MaxBoundProp)", Float) = 2
+
+        [MinMaxSlider(0, 10)]
+        _MinMaxConst ("MinMax Const (0..10)", Vector) = (2, 8, 0, 0)
+
+        [MinMaxSlider(_5, 5)]
+        _MinMaxNegInt ("MinMax Neg (-5..5)", Vector) = (-2, 3, 0, 0)
+
+        [MinMaxSlider(_1.5, 2.5)]
+        _MinMaxNegFloat ("MinMax Neg Float (-1.5..2.5)", Vector) = (-0.5, 1.5, 0, 0)
+
+        _MinMaxMinInt ("MinMax Bound Min (Int)", Integer) = -10
+        _MinMaxMaxInt ("MinMax Bound Max (Int)", Integer) = 10
+        [MinMaxSlider(_MinMaxMinInt, _MinMaxMaxInt)]
+        _MinMaxIntBounds ("MinMax (Int bounds)", Vector) = (-3, 4, 0, 0)
+
+        _MinMaxMinFloat ("MinMax Bound Min (Float)", Float) = -5.5
+        _MinMaxMaxRange ("MinMax Bound Max (Range)", Range(0, 20)) = 10
+        [MinMaxSlider(_MinMaxMinFloat, _MinMaxMaxRange)]
+        _MinMaxFloatRangeBounds ("MinMax (Float & Range bounds)", Vector) = (-1, 5, 0, 0)
+
+        [MinMaxSlider(_2, _MinMaxMaxRange)]
+        _MinMaxConstAndField ("MinMax (-2..Range)", Vector) = (0, 5, 0, 0)
     }
 
     SubShader

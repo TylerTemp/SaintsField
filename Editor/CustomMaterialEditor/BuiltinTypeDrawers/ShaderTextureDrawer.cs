@@ -31,10 +31,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
         public readonly UnityEvent<ShaderTextureChanged, ShaderTextureChanged> OnValueChanged = new UnityEvent<ShaderTextureChanged, ShaderTextureChanged>();
 
-        public ShaderTextureDrawer(MaterialEditor editor, MaterialProperty property)
+        public ShaderTextureDrawer(Init init)
         {
-            _materialEditor = editor;
-            _property = property;
+            _materialEditor = init.Editor;
+            _property = init.Prop;
+            MaterialProperty property = init.Prop;
             _name = property.name;
             _displayName = property.displayName;
 

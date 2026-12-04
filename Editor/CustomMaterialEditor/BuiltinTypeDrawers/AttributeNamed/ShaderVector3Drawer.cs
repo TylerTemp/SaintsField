@@ -19,10 +19,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNa
         private readonly FieldRowLockableElement _lock;
         public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
-        public ShaderVector3Drawer(MaterialEditor editor, MaterialProperty property)
+        public ShaderVector3Drawer(Init init)
         {
-            _materialEditor = editor;
-            _property = property;
+            _materialEditor = init.Editor;
+            _property = init.Prop;
+            MaterialProperty property = init.Prop;
             _name = property.name;
             _displayName = property.displayName;
 

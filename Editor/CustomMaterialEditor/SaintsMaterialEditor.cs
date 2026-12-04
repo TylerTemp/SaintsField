@@ -334,7 +334,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 if (decoratorElement == null && _nameToSaintsMaterialDecType.TryGetValue(attrName, out Type drawerType))
                 {
                     ISaintsMaterialDecorator obj = (ISaintsMaterialDecorator)
-                        Activator.CreateInstance(drawerType, new Init(
+                        Activator.CreateInstance(drawerType, new DecoratorDrawers.Init(
                             decorator.AttrArgs,
                             this,
                             prop,
@@ -415,46 +415,50 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 string attrNameLow = attrName.ToLower(CultureInfo.InvariantCulture);
                 if (_nameToSaintsMaterialDrawerType.TryGetValue(attrNameLow, out Type drawerType))
                 {
-                    BuiltinTypeDrawer result = (BuiltinTypeDrawer)Activator.CreateInstance(drawerType, this, prop);
+                    BuiltinTypeDrawer result = (BuiltinTypeDrawer)Activator.CreateInstance(
+                        drawerType,
+                        new BuiltinTypeDrawers.Init(decoratorInfo.AttrArgs, this, prop, decoratorInfos));
                     _tickables.Add(result);
                     return (result, decoratorInfo);
                 }
             }
 
-            BuiltinTypeDrawer fieldElement = MakeWrappedField(prop);
+            BuiltinTypeDrawers.Init init = new BuiltinTypeDrawers.Init("", this, prop, decoratorInfos);
+            BuiltinTypeDrawer fieldElement = MakeWrappedField(init);
             if (fieldElement == null)
             {
-                return (new FallbackIMGUIDrawer(this, prop), default);
+                return (new FallbackIMGUIDrawer(init), default);
             }
 
             return (fieldElement, matchedInfo);
         }
 
-        private BuiltinTypeDrawer MakeWrappedField(MaterialProperty prop)
+        private BuiltinTypeDrawer MakeWrappedField(BuiltinTypeDrawers.Init init)
         {
+            MaterialProperty prop = init.Prop;
             switch (prop.propertyType)
             {
                 case ShaderPropertyType.Int:
                 {
-                    ShaderIntDrawer result = new ShaderIntDrawer(this, prop);
+                    ShaderIntDrawer result = new ShaderIntDrawer(init);
                     _tickables.Add(result);
                     return result;
                 }
                 case ShaderPropertyType.Float:
                 {
-                    ShaderFloatDrawer result = new ShaderFloatDrawer(this, prop);
+                    ShaderFloatDrawer result = new ShaderFloatDrawer(init);
                     _tickables.Add(result);
                     return result;
                 }
                 case ShaderPropertyType.Range:
                 {
-                    ShaderRangeDrawer result = new ShaderRangeDrawer(this, prop);
+                    ShaderRangeDrawer result = new ShaderRangeDrawer(init);
                     _tickables.Add(result);
                     return result;
                 }
                 case ShaderPropertyType.Color:
                 {
-                    ShaderColorDrawer result = new ShaderColorDrawer(this, prop);
+                    ShaderColorDrawer result = new ShaderColorDrawer(init);
                     _tickables.Add(result);
                     return result;
                 }
@@ -463,27 +467,27 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     ShaderPropertyFlags flags = prop.propertyFlags;
                     if ((flags & ShaderPropertyFlags.Vector3) != 0)
                     {
-                        ShaderVector3Drawer result = new ShaderVector3Drawer(this, prop);
+                        ShaderVector3Drawer result = new ShaderVector3Drawer(init);
                         _tickables.Add(result);
                         return result;
                     }
 
                     if ((flags & ShaderPropertyFlags.Vector2) != 0)
                     {
-                        ShaderVector2Drawer result = new ShaderVector2Drawer(this, prop);
+                        ShaderVector2Drawer result = new ShaderVector2Drawer(init);
                         _tickables.Add(result);
                         return result;
                     }
 
                     {
-                        ShaderVector4Drawer result = new ShaderVector4Drawer(this, prop);
+                        ShaderVector4Drawer result = new ShaderVector4Drawer(init);
                         _tickables.Add(result);
                         return result;
                     }
                 }
                 case ShaderPropertyType.Texture:
                 {
-                    ShaderTextureDrawer result = new ShaderTextureDrawer(this, prop);
+                    ShaderTextureDrawer result = new ShaderTextureDrawer(init);
                     _tickables.Add(result);
                     return result;
                 }

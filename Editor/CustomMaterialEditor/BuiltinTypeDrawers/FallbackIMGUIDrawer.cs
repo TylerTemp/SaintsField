@@ -27,8 +27,10 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
 
-        public FallbackIMGUIDrawer(MaterialEditor editor, MaterialProperty property)
+        public FallbackIMGUIDrawer(Init init)
         {
+            MaterialEditor editor = init.Editor;
+            MaterialProperty property = init.Prop;
             _materialEditor = editor;
             _property = property;
             _name = property.name;

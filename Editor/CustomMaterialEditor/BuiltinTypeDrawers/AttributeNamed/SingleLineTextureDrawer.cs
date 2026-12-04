@@ -35,10 +35,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNa
 
         public readonly UnityEvent<Texture, Texture> OnValueChanged = new UnityEvent<Texture, Texture>();
 
-        public SingleLineTextureDrawer(MaterialEditor editor, MaterialProperty property)
+        public SingleLineTextureDrawer(Init init)
         {
-            _materialEditor = editor;
-            _property = property;
+            _materialEditor = init.Editor;
+            _property = init.Prop;
+            MaterialProperty property = init.Prop;
             _name = property.name;
             _displayName = property.displayName;
 

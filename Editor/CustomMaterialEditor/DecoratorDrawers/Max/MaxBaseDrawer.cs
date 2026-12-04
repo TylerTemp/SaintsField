@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
+using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -13,7 +14,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Max
         protected abstract int Index();
 
         protected string ErrorMessage = "";
-        protected float MaxValue;
+        protected ShaderNumberSpec MaxValue;
 
         protected enum PropType
         {
@@ -28,17 +29,13 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Max
         private readonly string _propName;
         private readonly SaintsMaterialEditor _editor;
         private readonly BuiltinTypeDrawer _drawer;
+        private HelpBox _helpBox;
 
         protected MaxBaseDrawer(Init init)
         {
-            if (string.IsNullOrEmpty(init.AttrArgs))
+            if (string.IsNullOrEmpty(init.AttrArgs?.Trim()))
             {
-                ErrorMessage = "Requires number, get empty";
-            }
-
-            if (!float.TryParse(init.AttrArgs, out MaxValue))
-            {
-                ErrorMessage = $"Requires number, get {init.AttrArgs}";
+                ErrorMessage = "Requires number or property name, got empty";
             }
 
             _propName = init.Prop.name;
@@ -55,9 +52,24 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Max
                 return;
             }
 
+            (bool ok, float maxValue, string error) = MaxValue.Resolve(propsLookup);
+            if (!ok)
+            {
+                if (_helpBox != null)
+                {
+                    UIToolkitUtils.SetHelpBox(_helpBox, error);
+                }
+                return;
+            }
+
+            if (_helpBox != null)
+            {
+                UIToolkitUtils.SetHelpBox(_helpBox, "");
+            }
+
             if (propsLookup.TryGetValue(_propName, out MaterialProperty prop))
             {
-                DoApply(_editor, prop, NeedUpdate(prop, PropTypeValue, Index(), MaxValue));
+                DoApply(_editor, prop, NeedUpdate(prop, PropTypeValue, Index(), maxValue));
             }
         }
 
@@ -74,18 +86,29 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Max
 
         public VisualElement CreateElement()
         {
-            return string.IsNullOrEmpty(ErrorMessage)
-                ? null
-                : new HelpBox(ErrorMessage,
-                    HelpBoxMessageType.Error);
+            if (!string.IsNullOrEmpty(ErrorMessage))
+            {
+                return new HelpBox(ErrorMessage, HelpBoxMessageType.Error);
+            }
+
+            if (!MaxValue.IsProp)
+            {
+                return null;
+            }
+
+            _helpBox = new HelpBox("", HelpBoxMessageType.Error)
+            {
+                style =
+                {
+                    display = DisplayStyle.None,
+                },
+            };
+            return _helpBox;
         }
 
-        protected static (PropType propType, float maxValue, string errorMessage) InitProp(SaintsMaterialEditor editor, MaterialProperty prop, int index, string propArgs)
+        protected static (PropType propType, ShaderNumberSpec maxValue, string errorMessage) InitProp(SaintsMaterialEditor editor, MaterialProperty prop, int index, string propArgs)
         {
-            if (!float.TryParse(propArgs, out float maxValue))
-            {
-                return (default, 0, $"parameter is not a number: {propArgs}");
-            }
+            ShaderNumberSpec spec = ShaderNumberSpec.Parse(propArgs);
 
             switch (prop.propertyType)
             {
@@ -93,33 +116,45 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Max
                 {
                     if (index > 0)
                     {
-                        return (default, 0, "Can not be used on int type");
+                        return (default, default, "Can not be used on int type");
                     }
-                    DoApply(editor, prop, NeedUpdate(prop, PropType.Int, index, maxValue));
-                    return (PropType.Int, maxValue, "");
+                    if (!spec.IsProp)
+                    {
+                        DoApply(editor, prop, NeedUpdate(prop, PropType.Int, index, spec.ConstantValue));
+                    }
+                    return (PropType.Int, spec, "");
                 }
                 case ShaderPropertyType.Float:
                 case ShaderPropertyType.Range:
                 {
                     if (index > 0)
                     {
-                        return (default, 0, "Can not be used on float type");
+                        return (default, default, "Can not be used on float type");
                     }
-                    DoApply(editor, prop, NeedUpdate(prop, PropType.Float, index, maxValue));
-                    return (PropType.Float, maxValue, "");
+                    if (!spec.IsProp)
+                    {
+                        DoApply(editor, prop, NeedUpdate(prop, PropType.Float, index, spec.ConstantValue));
+                    }
+                    return (PropType.Float, spec, "");
                 }
                 case ShaderPropertyType.Vector:
                 {
-                    DoApply(editor, prop, NeedUpdate(prop, PropType.Vector, index, maxValue));
-                    return (PropType.Vector, maxValue, "");
+                    if (!spec.IsProp)
+                    {
+                        DoApply(editor, prop, NeedUpdate(prop, PropType.Vector, index, spec.ConstantValue));
+                    }
+                    return (PropType.Vector, spec, "");
                 }
                 case ShaderPropertyType.Color:
                 {
-                    DoApply(editor, prop, NeedUpdate(prop, PropType.Color, index, maxValue));
-                    return (PropType.Color, maxValue, "");
+                    if (!spec.IsProp)
+                    {
+                        DoApply(editor, prop, NeedUpdate(prop, PropType.Color, index, spec.ConstantValue));
+                    }
+                    return (PropType.Color, spec, "");
                 }
                 default:
-                    return (default, 0, $"Unsupported type {prop.propertyType}");
+                    return (default, default, $"Unsupported type {prop.propertyType}");
             }
         }
 

@@ -20,10 +20,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private readonly FieldRowLockableElement _lock;
         public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
-        public ShaderColorDrawer(MaterialEditor editor, MaterialProperty property)
+        public ShaderColorDrawer(Init init)
         {
-            _materialEditor = editor;
-            _property = property;
+            _materialEditor = init.Editor;
+            _property = init.Prop;
+            MaterialProperty property = init.Prop;
             _name = property.name;
             _displayName = property.displayName;
 

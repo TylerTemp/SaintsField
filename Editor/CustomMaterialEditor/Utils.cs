@@ -10,11 +10,75 @@ using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.CustomMaterialEditor
 {
+    public readonly struct ShaderNumberSpec
+    {
+        public readonly bool IsProp;
+        public readonly float ConstantValue;
+        public readonly string PropName;
+
+        private ShaderNumberSpec(bool isProp, float constantValue, string propName)
+        {
+            IsProp = isProp;
+            ConstantValue = constantValue;
+            PropName = propName;
+        }
+
+        public static ShaderNumberSpec Parse(string raw)
+        {
+            string trimmed = raw?.Trim() ?? "";
+            if (trimmed.StartsWith("_", StringComparison.Ordinal))
+            {
+                if (float.TryParse("-" + trimmed.Substring(1), NumberStyles.Float, CultureInfo.InvariantCulture, out float negValue)
+                    && !float.IsNaN(negValue)
+                    && !float.IsInfinity(negValue))
+                {
+                    return new ShaderNumberSpec(false, negValue, null);
+                }
+
+                return new ShaderNumberSpec(true, 0f, trimmed);
+            }
+
+            if (float.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out float value)
+                && !float.IsNaN(value)
+                && !float.IsInfinity(value))
+            {
+                return new ShaderNumberSpec(false, value, null);
+            }
+
+            return new ShaderNumberSpec(true, 0f, trimmed);
+        }
+
+        public (bool ok, float value, string error) Resolve(IReadOnlyDictionary<string, MaterialProperty> propsLookup)
+        {
+            if (!IsProp)
+            {
+                return (true, ConstantValue, "");
+            }
+
+            if (!propsLookup.TryGetValue(PropName, out MaterialProperty boundProp))
+            {
+                return (false, 0f, $"Property `{PropName}` not found");
+            }
+
+            switch (boundProp.propertyType)
+            {
+                case ShaderPropertyType.Int:
+                    return (true, boundProp.intValue, "");
+                case ShaderPropertyType.Float:
+                case ShaderPropertyType.Range:
+                    return (true, boundProp.floatValue, "");
+                default:
+                    return (false, 0f, $"Property `{PropName}` must be Int, Float, or Range, got {boundProp.propertyType}");
+            }
+        }
+    }
+
     public static class Utils
     {
         #region MaterialProperty internals
