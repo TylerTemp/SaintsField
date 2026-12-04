@@ -1,14 +1,19 @@
 // Inspector test shader. The preview is green when _MY_CUSTOM_KEYWORD is enabled,
-// and grey when it is disabled.
+// and grey when it is disabled, multiplied by the texture, tint and intensity.
 Shader "SaintsField/Samples/MaterialIntegerTest"
 {
     Properties
     {
-        [KeywordOn(_MY_CUSTOM_KEYWORD)]
-        [Toggle(_MY_CUSTOM_KEYWORD)] _TestToggle ("Toggle (original)", Float) = 0
+//        [KeywordOn(_MY_CUSTOM_KEYWORD)]
+//        [Toggle(_MY_CUSTOM_KEYWORD)] _TestToggle ("Toggle (original)", Float) = 0
+//
+//        [KeywordOff(_MY_CUSTOM_KEYWORD)] _BaseMap ("Texture 2D (Texture)", 2D) = "white" {}
+//        [EnableIf(keyword._MY_CUSTOM_KEYWORD)] _enableIfKeyword ("Float (Float)", Float) = 1.5
 
-        [KeywordOff(_MY_CUSTOM_KEYWORD)] _BaseMap ("Texture 2D (Texture)", 2D) = "white" {}
-        [EnableIf(keyword._MY_CUSTOM_KEYWORD)] _enableIfKeyword ("Float (Float)", Float) = 1.5
+        // Tint is extraProperty1 (beside the texture); Intensity is extraProperty2 (below).
+        [SingleLine] _BaseMap ("Texture 2D (Texture)", 2D) = "white" {}
+//        [HideInInspector] _Tint ("Tint", Color) = (1, 1, 1, 1)
+//        [HideInInspector] _Intensity ("Intensity", Range(0, 4)) = 1
 
 //        // ---- the six ShaderPropertyType members ----
 //
@@ -359,17 +364,33 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 
             #include "UnityCG.cginc"
 
-            float4 vert(float4 position : POSITION) : SV_POSITION
+            sampler2D _BaseMap;
+            float4 _BaseMap_ST;
+            half4 _Tint;
+            half _Intensity;
+
+            struct Varyings
             {
-                return UnityObjectToClipPos(position);
+                float4 position : SV_POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            Varyings vert(float4 position : POSITION, float2 uv : TEXCOORD0)
+            {
+                Varyings output;
+                output.position = UnityObjectToClipPos(position);
+                output.uv = TRANSFORM_TEX(uv, _BaseMap);
+                return output;
             }
 
-            half4 frag() : SV_Target
+            half4 frag(Varyings input) : SV_Target
             {
+                half4 color = tex2D(_BaseMap, input.uv) * _Tint;
+                color.rgb *= _Intensity;
                 #if defined(_MY_CUSTOM_KEYWORD)
-                    return half4(0.2, 0.8, 0.3, 1);
+                    return color * half4(0.2, 0.8, 0.3, 1);
                 #else
-                    return half4(0.5, 0.5, 0.5, 1);
+                    return color * half4(0.5, 0.5, 0.5, 1);
                 #endif
             }
             ENDHLSL

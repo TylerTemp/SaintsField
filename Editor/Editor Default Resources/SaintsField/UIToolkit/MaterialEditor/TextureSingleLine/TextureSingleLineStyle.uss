@@ -1,0 +1,119 @@
+:root {
+    --pre-width: 18px;
+    --border-color: rgb(21, 21, 21);
+}
+
+.single-line-texture-field {
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.main-row {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.field-root {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: var(--pre-width);
+    height: var(--pre-width);
+}
+
+.container {
+    flex-direction: row;
+    height: 100%;
+}
+
+.preview {
+    width: var(--pre-width);
+    height: 100%;
+    flex-grow: 0;
+    flex-shrink: 0;
+
+    border-width: 1;
+    border-color: var(--border-color);
+}
+
+.pickerIcon {
+    --unity-image: resource("d_pick");
+    --unity-image-size: scale-to-fit;
+    padding: 3px;
+    width: var(--pre-width);
+    height: 100%;
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+.pickerLabel {
+    flex-grow: 1;
+    flex-shrink: 1;
+    -unity-text-align: middle-left;
+}
+
+.objectOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.objectOverlay > .unity-object-field__input {
+    flex-grow: 1;
+    height: 100%;
+}
+
+.objectOverlay .unity-base-field__input {
+    background-color: transparent;
+    border-width: 0;
+}
+
+.objectOverlay .unity-object-field__object {
+    flex-grow: 0;
+    width: var(--pre-width);
+    min-width: var(--pre-width);
+    /*background-color: rgba(0, 128, 0, 0.3);*/
+}
+
+.objectOverlay .unity-object-field__object Image,
+.objectOverlay Label {
+    opacity: 0;
+}
+
+.objectOverlay .unity-object-field__selector {
+    flex-grow: 1;
+    height: 100%;
+    opacity: 0;
+    /*background-image: none;*/
+    /*background-color: rgba(255, 0, 0, 0.13);*/
+}
+
+.normal-fix-container {
+    flex-direction: row;
+    align-items: center;
+    display: none;
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+}
+
+.normal-fix-help {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 0;
+}
+
+.normal-fix-button {
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-left: 2px;
+}

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
+using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNamed;
 using SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers;
 using SaintsField.Editor.CustomMaterialEditor.Layout;
 using SaintsField.Editor.Utils;
@@ -72,6 +73,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
         private readonly HashSet<Type> _materialDrawerTypes = new HashSet<Type>();
         private readonly Dictionary<string, Type> _nameToSaintsMaterialDecType = new Dictionary<string, Type>();
+        private readonly Dictionary<string, Type> _nameToSaintsMaterialDrawerType = new Dictionary<string, Type>();
 
         public override void OnEnable()
         {
@@ -88,6 +90,13 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     ReflectCache.GetTypeCustomAttributes<SaintsMaterialDecoratorAttribute>(klass, true).First();
 
                 _nameToSaintsMaterialDecType[attribute.Name] = klass;
+            }
+            foreach (Type klass in TypeCache.GetTypesWithAttribute<SaintsMaterialAttribute>())
+            {
+                SaintsMaterialAttribute attribute =
+                    ReflectCache.GetTypeCustomAttributes<SaintsMaterialAttribute>(klass, true).First();
+
+                _nameToSaintsMaterialDrawerType[attribute.Name.ToLower(CultureInfo.InvariantCulture)] = klass;
             }
 
             if (!string.IsNullOrEmpty(_allFieldId) && _fieldsContainer == null)
@@ -350,23 +359,6 @@ namespace SaintsField.Editor.CustomMaterialEditor
             {
                 string attrName = decoratorInfo.AttrName;
 
-                string attrNameLow = attrName.ToLower(CultureInfo.InvariantCulture);
-                switch (attrNameLow)
-                {
-                    case "vector2":
-                    {
-                        ShaderVector2Drawer result = new ShaderVector2Drawer(this, prop);
-                        _tickables.Add(result);
-                        return (result, decoratorInfo);
-                    }
-                    case "vector3":
-                    {
-                        ShaderVector3Drawer result = new ShaderVector3Drawer(this, prop);
-                        _tickables.Add(result);
-                        return (result, decoratorInfo);
-                    }
-                }
-
                 foreach (Type klass in _materialDrawerTypes)
                 {
                     if (klass.Name == attrName
@@ -378,6 +370,36 @@ namespace SaintsField.Editor.CustomMaterialEditor
                         return (new WrapIMGUIDrawer(this, prop, klass, decoratorInfo.AttrArgs), decoratorInfo);
                     }
                 }
+
+                string attrNameLow = attrName.ToLower(CultureInfo.InvariantCulture);
+                if (_nameToSaintsMaterialDrawerType.TryGetValue(attrNameLow, out Type drawerType))
+                {
+                    BuiltinTypeDrawer result = (BuiltinTypeDrawer)Activator.CreateInstance(drawerType, this, prop);
+                    _tickables.Add(result);
+                    return (result, decoratorInfo);
+                }
+                // switch (attrNameLow)
+                // {
+                //     case "vector2":
+                //     {
+                //         ShaderVector2Drawer result = new ShaderVector2Drawer(this, prop);
+                //         _tickables.Add(result);
+                //         return (result, decoratorInfo);
+                //     }
+                //     case "vector3":
+                //     {
+                //         ShaderVector3Drawer result = new ShaderVector3Drawer(this, prop);
+                //         _tickables.Add(result);
+                //         return (result, decoratorInfo);
+                //     }
+                //     case "singleline":
+                //     {
+                //         SingleLineTextureDrawer result = new SingleLineTextureDrawer(this, prop);
+                //         _tickables.Add(result);
+                //         return (result, decoratorInfo);
+                //     }
+                // }
+
             }
 
             BuiltinTypeDrawer fieldElement = MakeWrappedField(prop);

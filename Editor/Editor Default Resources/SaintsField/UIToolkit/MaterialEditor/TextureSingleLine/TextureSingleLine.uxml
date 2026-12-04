@@ -1,0 +1,20 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <Style src="project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/UIToolkit/MaterialEditor/TextureSingleLine/TextureSingleLineStyle.uss?fileID=7433441132597879392&amp;guid=a4d843d7f5dffc6489e128462f632f7e&amp;type=3#TextureSingleLineStyle"/>
+    <ui:VisualElement name="single-line-texture-field" class="single-line-texture-field">
+        <ui:VisualElement name="main-row" class="main-row">
+            <SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.FieldRowLockableElement name="texture-lock"/>
+            <ui:VisualElement name="field-root" class="field-root">
+                <ui:VisualElement name="container" class="container">
+                    <ui:Image name="preview" picking-mode="Ignore" class="backgroundImage preview"/>
+                    <ui:Image name="pickerIcon" picking-mode="Ignore" class="backgroundImage pickerIcon"/>
+                    <ui:Label name="pickerLabel" picking-mode="Ignore" text="Texture" class="textTitle pickerLabel"/>
+                </ui:VisualElement>
+                <uie:ObjectField class="objectOverlay"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="normal-fix-container" class="normal-fix-container">
+            <ui:HelpBox name="normal-fix-help" text="This texture is not marked as a normal map" message-type="Warning" class="normal-fix-help"/>
+            <ui:Button name="normal-fix-button" text="Fix Now" class="normal-fix-button"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

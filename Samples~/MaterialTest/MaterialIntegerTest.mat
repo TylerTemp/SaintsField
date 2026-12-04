@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: ed2ccf1ec73cfe14fb64e1cd967474f1, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _CondHiddenTex:
@@ -97,6 +97,7 @@ Material:
     - _GammaFloat: 1
     - _HexAndLiterals: 0
     - _HiddenValue: 0
+    - _Intensity: 1
     - _LBg1: 0
     - _LColL1: 0
     - _LColL2: 0
@@ -158,6 +159,7 @@ Material:
     - _LTabC1: {r: 1, g: 2, b: 3, a: 4}
     - _LabelTextDsl: {r: 1, g: 1, b: 1, a: 1}
     - _PerRenderer: {r: 1, g: 1, b: 1, a: 1}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
     - _Vec2Value: {r: 1, g: 2, b: 0, a: 0}
     - _Vec3Value: {r: 1, g: 2, b: 3, a: 0}
     - _VectorValue: {r: 1, g: 2, b: 3, a: 4}

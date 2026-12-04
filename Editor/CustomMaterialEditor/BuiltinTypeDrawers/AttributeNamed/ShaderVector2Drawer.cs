@@ -5,8 +5,9 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UIElements;
 
-namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
+namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNamed
 {
+    [SaintsMaterial("Vector2")]
     public class ShaderVector2Drawer: BuiltinTypeDrawer
     {
         private readonly MaterialEditor _materialEditor;
