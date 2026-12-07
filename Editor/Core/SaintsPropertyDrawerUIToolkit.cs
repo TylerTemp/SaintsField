@@ -259,12 +259,14 @@ namespace SaintsField.Editor.Core
                         (LeftToggleAttributeDrawer)
                         GetOrCreateSaintsDrawerByAttr(property, leftToggleAttribute, saintsPreferredLabel);
                     // fullWidthRichLabelAttributeDrawer.IsSaintsPropertyDrawerOverrideLabel = true;
-                    SaintsPropertyDrawers.Add(new SaintsPropertyInfo
+                    SaintsPropertyInfo leftToggleInfo = new SaintsPropertyInfo
                     {
                         Drawer = leftToggleAttributeDrawer,
                         Attribute = leftToggleAttribute,
                         Index = SaintsPropertyDrawers.Count,
-                    });
+                    };
+                    fieldAttributeWithIndex = leftToggleInfo;
+                    SaintsPropertyDrawers.Add(leftToggleInfo);
                 }
                 else if (SaintsPropertyDrawers.Any(each => each.Drawer is SaintsRowAttributeDrawer
                                                            || each.Attribute is NoLabelAttribute
@@ -1698,13 +1700,16 @@ namespace SaintsField.Editor.Core
                         Label toggleLabel = toggle.labelElement;
                         if (toggleLabel != null)
                         {
-                            // toggleLabel.text = " ";
-                            UIToolkitUtils.SetLabelChildren(toggleLabel, richTextChunks, richTextDrawer);
+                            UIToolkitUtils.SetLabel(toggleLabel, richTextChunks, richTextDrawer);
 
                             // the default behavior of SetLabelChildren hide the label if no label for it
                             // but in horizontal, we need to keep that label because toggle uses reverse for it
                             if(inHorizontalLayout)
                             {
+                                if (richTextChunks == null)
+                                {
+                                    toggleLabel.Clear();
+                                }
                                 UIToolkitUtils.SetDisplayStyle(toggleLabel, DisplayStyle.Flex);
                             }
 
