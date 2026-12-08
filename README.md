@@ -111,11 +111,9 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.31.9**
+**5.31.10**
 
-1.  Add: Support Unity 6000 `RenderingLayerMask`
-2.  Fix: `ShowInInspector` now work with Unity builtin `Delayed`
-3.  Fix: `Dropdown` sometimes gave a vertical scroll when there is enough space
+Fix: `LeftToggle` messy label text [#454](https://github.com/TylerTemp/SaintsField/issues/454)
 
 ## Usage ##
 
@@ -345,6 +343,9 @@ namespace: `SaintsField`
     *   [Add a Macro](https://saintsfield.comes.today/misc/add-a-macro)
     *   [Auto Validator](https://saintsfield.comes.today/misc/auto-validator)
     *   [Use With Other Drawers](https://saintsfield.comes.today/misc/use-with-other-drawers)
+*   Material Editor
+    *   [Overview](https://saintsfield.comes.today/material-editor/overview)
+    *   [Rich Text](https://saintsfield.comes.today/material-editor/rich-text)
 
 ## Donation ##
 

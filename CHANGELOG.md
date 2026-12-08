@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.31.10 ##
+
+Fix: `LeftToggle` messy label text [#454](https://github.com/TylerTemp/SaintsField/issues/454)
+
 ## 5.31.9 ##
 
 1.  Add: Support Unity 6000 `RenderingLayerMask`
