@@ -111,9 +111,10 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.31.10**
+**5.32.0**
 
-Fix: `LeftToggle` messy label text [#454](https://github.com/TylerTemp/SaintsField/issues/454)
+1.  Experimental: Material Editor [#358](https://github.com/TylerTemp/SaintsField/issues/358)
+2.  Fix: `LeftToggle` messy label text [#454](https://github.com/TylerTemp/SaintsField/issues/454)
 
 ## Usage ##
 
@@ -346,6 +347,19 @@ Fix: `LeftToggle` messy label text [#454](https://github.com/TylerTemp/SaintsFie
 *   Material Editor
     *   [Overview](https://saintsfield.comes.today/material-editor/overview)
     *   [Rich Text](https://saintsfield.comes.today/material-editor/rich-text)
+    *   [`Tooltip`](https://saintsfield.comes.today/material-editor/tooltip)
+    *   [`LabelText`](https://saintsfield.comes.today/material-editor/labeltext)
+    *   [`AboveText`/`BelowText`](https://saintsfield.comes.today/material-editor/abovetextbelowtext)
+    *   [`InfoBox`/`BelowInfoBox`](https://saintsfield.comes.today/material-editor/infoboxbelowinfobox)
+    *   [`Min`/`Max`](https://saintsfield.comes.today/material-editor/minmax)
+    *   [`MinMaxSlider`](https://saintsfield.comes.today/material-editor/minmaxslider)
+    *   [`Vector2`/`Vector3`](https://saintsfield.comes.today/material-editor/vectorvector)
+    *   [`SingleLine`](https://saintsfield.comes.today/material-editor/singleline)
+    *   [`KeywordOn`/`KeywordOff`](https://saintsfield.comes.today/material-editor/keywordonkeywordoff)
+    *   [`ShowIf`/`HideIf`/`EnableIf`/`DisableIf`](https://saintsfield.comes.today/material-editor/showifhideifenableifdisableif)
+    *   [Layout System](https://saintsfield.comes.today/material-editor/layout-system)
+    *   [`LayoutShowIf`/`LayoutHideIf`/`LayoutEnableIf`/`LayoutDisableIf`](https://saintsfield.comes.today/material-editor/layoutshowiflayouthideiflayoutenableiflayoutdisableif)
+    *   [`FormerlySerializedAs`](https://saintsfield.comes.today/material-editor/formerlyserializedas)
 
 ## Donation ##
 
