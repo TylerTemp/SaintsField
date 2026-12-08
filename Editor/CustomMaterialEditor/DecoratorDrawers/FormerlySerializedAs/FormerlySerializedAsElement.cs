@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,3 +12,4 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
         }
     }
 }
+#endif

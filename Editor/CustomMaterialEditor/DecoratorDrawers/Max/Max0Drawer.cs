@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Max
 {
     [SaintsMaterialDecorator("Max")]
@@ -16,3 +17,4 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Max
         protected override int Index() => 0;
     }
 }
+#endif

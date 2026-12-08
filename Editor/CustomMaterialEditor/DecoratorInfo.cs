@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 namespace SaintsField.Editor.CustomMaterialEditor
 {
     public readonly struct DecoratorInfo
@@ -17,3 +18,4 @@ namespace SaintsField.Editor.CustomMaterialEditor
         }
     }
 }
+#endif

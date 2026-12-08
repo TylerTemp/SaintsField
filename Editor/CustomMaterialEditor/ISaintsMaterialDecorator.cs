@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor
@@ -8,3 +9,4 @@ namespace SaintsField.Editor.CustomMaterialEditor
         public VisualElement CreateElement();
     }
 }
+#endif

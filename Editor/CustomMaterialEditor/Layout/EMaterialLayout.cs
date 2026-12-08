@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 using System;
 
 namespace SaintsField.Editor.CustomMaterialEditor.Layout
@@ -26,3 +27,4 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
         public static bool HasFlagFast(this EMaterialLayout lhs, EMaterialLayout rhs) => (lhs & rhs) != 0;
     }
 }
+#endif

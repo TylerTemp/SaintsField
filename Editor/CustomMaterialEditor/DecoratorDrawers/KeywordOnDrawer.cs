@@ -1,3 +1,4 @@
+#if UNITY_6000_1_OR_NEWER
 using System.Collections.Generic;
 using System.Linq;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
@@ -101,3 +102,4 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
         }
     }
 }
+#endif

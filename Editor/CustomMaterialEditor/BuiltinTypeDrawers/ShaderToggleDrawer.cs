@@ -1,1 +1,2 @@
-
+#if UNITY_6000_1_OR_NEWER
+#endif
