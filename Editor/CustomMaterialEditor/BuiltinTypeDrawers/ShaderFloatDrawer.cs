@@ -68,6 +68,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             }
 
             float newValue = evt.newValue;
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
             if (newValue == _property.floatValue)
             {
                 return;

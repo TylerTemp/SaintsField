@@ -4,6 +4,11 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 {
     Properties
     {
+        _PreValue ("Original Value", Float) = 0
+
+        [FormerlySerializedAs(_PreValue)]
+        _NewValue ("Updated Value", Float) = 0
+
 //        [Tooltip(_Color.yellow.Warning_. This this tipped)]
 //        _TestTooltip ("Has Tooltip", Float) = 0
 
@@ -366,101 +371,101 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        [LayoutStart(Cond Group Disable, TitleBox)]
 //        _CondGroupDisabled ("Group body disabled when B assigned", Float) = 0
 
-        [Min(2)]
-        _MinInt ("Min Int (>= 2)", Integer) = 5
-
-        [Min(1.5)]
-        _MinFloat ("Min Float (>= 1.5)", Float) = 3.0
-
-        [Min(2.5)]
-        _MinRange ("Min Range (>= 2.5)", Range(0, 10)) = 5.0
-
-        [Min(1)]
-        [Min1(2)]
-        [Min2(3)]
-        [Min3(4)]
-        _MinVector4 ("Min Vector4 (1, 2, 3, 4)", Vector) = (5, 5, 5, 5)
-
-        [Min(1)]
-        [Min1(2)]
-        [Min2(3)]
-        [Vector3] _MinVector3 ("Min Vector3 (1, 2, 3)", Vector) = (5, 5, 5, 0)
-
-        [Min(1)]
-        [Min1(2)]
-        [Vector2] _MinVector2 ("Min Vector2 (1, 2)", Vector) = (5, 5, 0, 0)
-
-        [Min(0.1)]
-        [Min1(0.2)]
-        [Min2(0.3)]
-        [Min3(0.5)]
-        _MinColor ("Min Color (0.1, 0.2, 0.3, 0.5)", Color) = (1, 1, 1, 1)
-
-        [Min(_2.5)]
-        _MinNegFloat ("Min Neg Float (>= -2.5)", Float) = 0
-
-        _MinBoundProp ("Min Bound Driver (Float)", Float) = -1.5
-        [Min(_MinBoundProp)]
-        _MinByProp ("Min By Prop (>= _MinBoundProp)", Float) = 0
-
-        [Max(10)]
-        _MaxInt ("Max Int (<= 10)", Integer) = 5
-
-        [Max(5.5)]
-        _MaxFloat ("Max Float (<= 5.5)", Float) = 3.0
-
-        [Max(7.5)]
-        _MaxRange ("Max Range (<= 7.5)", Range(0, 10)) = 5.0
-
-        [Max(1)]
-        [Max1(2)]
-        [Max2(3)]
-        [Max3(4)]
-        _MaxVector4 ("Max Vector4 (1, 2, 3, 4)", Vector) = (0, 0, 0, 0)
-
-        [Max(1)]
-        [Max1(2)]
-        [Max2(3)]
-        [Vector3] _MaxVector3 ("Max Vector3 (1, 2, 3)", Vector) = (0, 0, 0, 0)
-
-        [Max(1)]
-        [Max1(2)]
-        [Vector2] _MaxVector2 ("Max Vector2 (1, 2)", Vector) = (0, 0, 0, 0)
-
-        [Max(0.9)]
-        [Max1(0.8)]
-        [Max2(0.7)]
-        [Max3(0.5)]
-        _MaxColor ("Max Color (0.9, 0.8, 0.7, 0.5)", Color) = (0.2, 0.2, 0.2, 0.2)
-
-        [Max(_1.5)]
-        _MaxNegFloat ("Max Neg Float (<= -1.5)", Float) = -3
-
-        _MaxBoundProp ("Max Bound Driver (Float)", Float) = 4.5
-        [Max(_MaxBoundProp)]
-        _MaxByProp ("Max By Prop (<= _MaxBoundProp)", Float) = 2
-
-        [MinMaxSlider(0, 10)]
-        _MinMaxConst ("MinMax Const (0..10)", Vector) = (2, 8, 0, 0)
-
-        [MinMaxSlider(_5, 5)]
-        _MinMaxNegInt ("MinMax Neg (-5..5)", Vector) = (-2, 3, 0, 0)
-
-        [MinMaxSlider(_1.5, 2.5)]
-        _MinMaxNegFloat ("MinMax Neg Float (-1.5..2.5)", Vector) = (-0.5, 1.5, 0, 0)
-
-        _MinMaxMinInt ("MinMax Bound Min (Int)", Integer) = -10
-        _MinMaxMaxInt ("MinMax Bound Max (Int)", Integer) = 10
-        [MinMaxSlider(_MinMaxMinInt, _MinMaxMaxInt)]
-        _MinMaxIntBounds ("MinMax (Int bounds)", Vector) = (-3, 4, 0, 0)
-
-        _MinMaxMinFloat ("MinMax Bound Min (Float)", Float) = -5.5
-        _MinMaxMaxRange ("MinMax Bound Max (Range)", Range(0, 20)) = 10
-        [MinMaxSlider(_MinMaxMinFloat, _MinMaxMaxRange)]
-        _MinMaxFloatRangeBounds ("MinMax (Float & Range bounds)", Vector) = (-1, 5, 0, 0)
-
-        [MinMaxSlider(_2, _MinMaxMaxRange)]
-        _MinMaxConstAndField ("MinMax (-2..Range)", Vector) = (0, 5, 0, 0)
+//        [Min(2)]
+//        _MinInt ("Min Int (>= 2)", Integer) = 5
+//
+//        [Min(1.5)]
+//        _MinFloat ("Min Float (>= 1.5)", Float) = 3.0
+//
+//        [Min(2.5)]
+//        _MinRange ("Min Range (>= 2.5)", Range(0, 10)) = 5.0
+//
+//        [Min(1)]
+//        [Min1(2)]
+//        [Min2(3)]
+//        [Min3(4)]
+//        _MinVector4 ("Min Vector4 (1, 2, 3, 4)", Vector) = (5, 5, 5, 5)
+//
+//        [Min(1)]
+//        [Min1(2)]
+//        [Min2(3)]
+//        [Vector3] _MinVector3 ("Min Vector3 (1, 2, 3)", Vector) = (5, 5, 5, 0)
+//
+//        [Min(1)]
+//        [Min1(2)]
+//        [Vector2] _MinVector2 ("Min Vector2 (1, 2)", Vector) = (5, 5, 0, 0)
+//
+//        [Min(0.1)]
+//        [Min1(0.2)]
+//        [Min2(0.3)]
+//        [Min3(0.5)]
+//        _MinColor ("Min Color (0.1, 0.2, 0.3, 0.5)", Color) = (1, 1, 1, 1)
+//
+//        [Min(_2.5)]
+//        _MinNegFloat ("Min Neg Float (>= -2.5)", Float) = 0
+//
+//        _MinBoundProp ("Min Bound Driver (Float)", Float) = -1.5
+//        [Min(_MinBoundProp)]
+//        _MinByProp ("Min By Prop (>= _MinBoundProp)", Float) = 0
+//
+//        [Max(10)]
+//        _MaxInt ("Max Int (<= 10)", Integer) = 5
+//
+//        [Max(5.5)]
+//        _MaxFloat ("Max Float (<= 5.5)", Float) = 3.0
+//
+//        [Max(7.5)]
+//        _MaxRange ("Max Range (<= 7.5)", Range(0, 10)) = 5.0
+//
+//        [Max(1)]
+//        [Max1(2)]
+//        [Max2(3)]
+//        [Max3(4)]
+//        _MaxVector4 ("Max Vector4 (1, 2, 3, 4)", Vector) = (0, 0, 0, 0)
+//
+//        [Max(1)]
+//        [Max1(2)]
+//        [Max2(3)]
+//        [Vector3] _MaxVector3 ("Max Vector3 (1, 2, 3)", Vector) = (0, 0, 0, 0)
+//
+//        [Max(1)]
+//        [Max1(2)]
+//        [Vector2] _MaxVector2 ("Max Vector2 (1, 2)", Vector) = (0, 0, 0, 0)
+//
+//        [Max(0.9)]
+//        [Max1(0.8)]
+//        [Max2(0.7)]
+//        [Max3(0.5)]
+//        _MaxColor ("Max Color (0.9, 0.8, 0.7, 0.5)", Color) = (0.2, 0.2, 0.2, 0.2)
+//
+//        [Max(_1.5)]
+//        _MaxNegFloat ("Max Neg Float (<= -1.5)", Float) = -3
+//
+//        _MaxBoundProp ("Max Bound Driver (Float)", Float) = 4.5
+//        [Max(_MaxBoundProp)]
+//        _MaxByProp ("Max By Prop (<= _MaxBoundProp)", Float) = 2
+//
+//        [MinMaxSlider(0, 10)]
+//        _MinMaxConst ("MinMax Const (0..10)", Vector) = (2, 8, 0, 0)
+//
+//        [MinMaxSlider(_5, 5)]
+//        _MinMaxNegInt ("MinMax Neg (-5..5)", Vector) = (-2, 3, 0, 0)
+//
+//        [MinMaxSlider(_1.5, 2.5)]
+//        _MinMaxNegFloat ("MinMax Neg Float (-1.5..2.5)", Vector) = (-0.5, 1.5, 0, 0)
+//
+//        _MinMaxMinInt ("MinMax Bound Min (Int)", Integer) = -10
+//        _MinMaxMaxInt ("MinMax Bound Max (Int)", Integer) = 10
+//        [MinMaxSlider(_MinMaxMinInt, _MinMaxMaxInt)]
+//        _MinMaxIntBounds ("MinMax (Int bounds)", Vector) = (-3, 4, 0, 0)
+//
+//        _MinMaxMinFloat ("MinMax Bound Min (Float)", Float) = -5.5
+//        _MinMaxMaxRange ("MinMax Bound Max (Range)", Range(0, 20)) = 10
+//        [MinMaxSlider(_MinMaxMinFloat, _MinMaxMaxRange)]
+//        _MinMaxFloatRangeBounds ("MinMax (Float & Range bounds)", Vector) = (-1, 5, 0, 0)
+//
+//        [MinMaxSlider(_2, _MinMaxMaxRange)]
+//        _MinMaxConstAndField ("MinMax (-2..Range)", Vector) = (0, 5, 0, 0)
     }
 
     SubShader
