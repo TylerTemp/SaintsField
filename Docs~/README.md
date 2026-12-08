@@ -11564,7 +11564,7 @@ Because `,` is been treated as parameter separator, so use `_` to escape it for 
 
 example: 
 
-```shaderlab
+```hlsl
 [InfoBox(_color.red.Check the tint_., warning)]
 [LabelText(_color.FF8800._b..Tint_._. _size.10.r_, g_, b_, a_.)]
 [AboveText(_i..Choose a color)]
@@ -11580,7 +11580,7 @@ Result:
 
 Show a tooltip when hovering over the field. Supports the rich text DSL above.
 
-```shaderlab
+```hlsl
 [Tooltip(_color.yellow.Warning_. This changes the brightness)]
 _Intensity ("Intensity", Float) = 1
 ```
@@ -11593,7 +11593,7 @@ Result:
 
 Change the label text of a property. Supports rich text. The shader property name itself stays the same.
 
-```shaderlab
+```hlsl
 [LabelText(_color.FF8800._b..Tint_._.)]
 _Color ("Color", Color) = (1, 1, 1, 1)
 ```
@@ -11606,7 +11606,7 @@ Result:
 
 Draw text above/below the property. Supports rich text.
 
-```shaderlab
+```hlsl
 [AboveText(_b..Choose a color_.)]
 [BelowText(Hi_, there)]
 _Tint ("Tint", Color) = (1, 1, 1, 1)
@@ -11625,7 +11625,7 @@ Parameters:
 *   The text to display.
 *   Message type: `info` (default), `warning`, `error`, `none`.
 
-```shaderlab
+```hlsl
 [InfoBox(_color.red.Check the tint_., warning)]
 [BelowInfoBox(This color is multiplied with the texture, info)]
 _Tint ("Tint", Color) = (1, 1, 1, 1)
@@ -11643,7 +11643,7 @@ The parameter:
 *   number. use `_` (instead of `-`) for negative numbers, e.g. `_2.5` => `-2.5`.
 *   numeric property name. 
 
-```shaderlab
+```hlsl
 [Min(0)]
 [Max(10)]
 _Intensity ("Intensity", Float) = 1
@@ -11657,7 +11657,7 @@ _Value ("Value", Float) = 0
 
 For `Vector`/`Color`, `Min`/`Max` applyes to first number (`x`/`r`). Use `Min1`/`Max1`, `Min2`/`Max2`, `Min3`/`Max3` for the other numbers:
 
-```shaderlab
+```hlsl
 [Min(0)] [Max(1)]
 [Min1(0)] [Max1(2)]
 [Min2(0)] [Max2(3)]
@@ -11675,7 +11675,7 @@ Draw a min-max slider for a `Vector` property. `x` => min, `y` => max.
 
 Requires two parameters: the lower and upper bounds of the slider. Like `Min`/`Max`, each can be a number or a numeric property name. Use `_` for negative numbers.
 
-```shaderlab
+```hlsl
 [MinMaxSlider(_5, 5)]
 _Distance ("Distance", Vector) = (-2, 2, 0, 0)
 
@@ -11694,7 +11694,7 @@ Result:
 
 Show only two/three components of a `Vector` property. The shader still stores a four-component vector.
 
-```shaderlab
+```hlsl
 [Vector2] _Offset ("Offset", Vector) = (0, 0, 0, 0)
 [Vector3] _Direction ("Direction", Vector) = (0, 1, 0, 0)
 ```
@@ -11707,7 +11707,7 @@ Result:
 
 Draw a texture property in one line, with a small preview and an object picker. Tiling and offset fields are not shown.
 
-```shaderlab
+```hlsl
 [SingleLine]
 _BaseMap ("Base Map", 2D) = "white" {}
 ```
@@ -11725,7 +11725,7 @@ Enable/disable a shader keyword based on whether a texture is assigned. Only sup
 
 This updates the material keyword while the inspector is open. You still need to declare and use the keyword in your shader code.
 
-```shaderlab
+```hlsl
 [KeywordOn(_DETAIL_ON)]
 _DetailMap ("Detail Map", 2D) = "" {}
 
@@ -11744,7 +11744,7 @@ Each parameter needs a source prefix:
 
 For multiple parameters, `ShowIf` and `DisableIf` use AND, `HideIf` and `EnableIf` use OR. Multiple `ShowIf` attributes on the same property use OR between the attributes.
 
-```shaderlab
+```hlsl
 _DetailMap ("Detail Map", 2D) = "" {}
 [Toggle(_MY_CUSTOM_KEYWORD)] _UseDetail ("Use Detail", Float) = 0
 
@@ -11788,7 +11788,7 @@ Use `.` to combine layout types, e.g. `Horizontal.TitleBox`. `FoldoutBox` starts
 
 Start another group inside the current one to nest it. The same name under the same parent reopens the same group.
 
-```shaderlab
+```hlsl
 [LayoutStart(Surface, TitleBox)]
 _Tint ("Tint", Color) = (1, 1, 1, 1)
 
@@ -11811,7 +11811,7 @@ Result:
 
 **Horizontal**
 
-```shaderlab
+```hlsl
 [LayoutStart(Settings, Horizontal.TitleBox)]
 _Metallic ("Metallic", Range(0, 1)) = 0
 _Smoothness ("Smoothness", Range(0, 1)) = 0.5
@@ -11828,7 +11828,7 @@ Result:
 
 Each child group of a `Tab` group becomes a tab page. Use `LayoutPop` to leave the current page before starting the next one.
 
-```shaderlab
+```hlsl
 [LayoutStart(Settings, Tab)]
 [LayoutStart(_icon.AudioSpatializerMicrosoft Icon.Surface)]
 _Tint ("Tint", Color) = (1, 1, 1, 1)
@@ -11856,7 +11856,7 @@ Show/hide or enable/disable an entire layout group. Uses the same condition para
 
 Put the condition before the `LayoutStart` it should apply to. Disabling a group disables its contents, while the title/foldout stays usable.
 
-```shaderlab
+```hlsl
 _DetailMap ("Detail Map", 2D) = "" {}
 [Toggle(_DETAIL_ON)] _UseDetail ("Use Detail", Float) = 0
 
@@ -11887,7 +11887,7 @@ When the old saved value differs from the current value:
 *   `Fix <material name>`: Apply to current inspecting material(s)
 *   `Fix All Materials`: find material assets using this shader and apply
 
-```shaderlab
+```hlsl
 // Previously: _OldIntensity ("Intensity", Float) = 1
 [FormerlySerializedAs(_OldIntensity)]
 _Intensity ("Intensity", Float) = 1
