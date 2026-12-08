@@ -45,16 +45,17 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             VisualTreeAsset tree = SaintsField.Editor.Utils.Util.LoadResource<VisualTreeAsset>(
                 "UIToolkit/ShaderTextureField/ShaderTextureField.uxml");
-            VisualElement root = tree.CloneTree();
-            Add(root);
+            // VisualElement root = tree.CloneTree();
+            // Add(root);
+            tree.CloneTree(this);
 
-            _textureLock = root.Q<FieldRowLockableElement>("texture-lock");
-            _scaleOffsetLock = root.Q<FieldRowLockableElement>("scale-offset-lock");
+            _textureLock = this.Q<FieldRowLockableElement>("texture-lock");
+            _scaleOffsetLock = this.Q<FieldRowLockableElement>("scale-offset-lock");
 
-            _label = root.Q<Label>("property-label");
+            _label = this.Q<Label>("property-label");
             _label.text = property.displayName;
 
-            _field = root.Q<PreviewUnityObjectElement>("preview");
+            _field = this.Q<PreviewUnityObjectElement>("preview");
             _field.type = GetTextureType(property.textureDimension);
             _field.SetValueWithoutNotify(property.textureValue);
             _field.RegisterValueChangedCallback(OnFieldChanged);
@@ -65,17 +66,17 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             Vector4 scaleOffset = property.textureScaleAndOffset;
 
-            VisualElement scaleOffsetContainer = root.Q<VisualElement>("scale-offset-container");
+            VisualElement scaleOffsetContainer = this.Q<VisualElement>("scale-offset-container");
             scaleOffsetContainer.style.display = (property.propertyFlags & ShaderPropertyFlags.NoScaleOffset) != 0
                 ? DisplayStyle.None
                 : DisplayStyle.Flex;
 
-            _tilingField = root.Q<Vector2Field>("tiling-field");
+            _tilingField = this.Q<Vector2Field>("tiling-field");
             SetCompositeFieldHorizontal(_tilingField, false);
             _tilingField.SetValueWithoutNotify(new Vector2(scaleOffset.x, scaleOffset.y));
             _tilingField.RegisterValueChangedCallback(OnTilingChanged);
 
-            _offsetField = root.Q<Vector2Field>("offset-field");
+            _offsetField = this.Q<Vector2Field>("offset-field");
             SetCompositeFieldHorizontal(_offsetField, false);
             _offsetField.SetValueWithoutNotify(new Vector2(scaleOffset.z, scaleOffset.w));
             _offsetField.RegisterValueChangedCallback(OnOffsetChanged);
@@ -84,8 +85,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             #region normal map fix
 
-            _normalFixContainer = root.Q<VisualElement>("normal-fix-container");
-            root.Q<Button>("normal-fix-button").clicked += OnNormalFixClicked;
+            _normalFixContainer = this.Q<VisualElement>("normal-fix-container");
+            this.Q<Button>("normal-fix-button").clicked += OnNormalFixClicked;
 
             RefreshNormalFix();
 

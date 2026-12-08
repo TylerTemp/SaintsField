@@ -1,0 +1,228 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Material1Assigned
+  m_Shader: {fileID: 4800000, guid: e1e489522ed512344a397b3de38465f6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _MY_CUSTOM_KEYWORD
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: _AfterHeader _ColorValue _LHorz1 _NoteAndDrawer
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: ed2ccf1ec73cfe14fb64e1cd967474f1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CondHiddenTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CondTexA:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CondTexB:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LHorzTex3D:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LTTexture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NewMap:
+        m_Texture: {fileID: 2800000, guid: 477b9d8ae916c764b9a5d98b7832c246, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoTilingMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 193cdbddc6769a24eb34b676c10c23c7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PreMap:
+        m_Texture: {fileID: 2800000, guid: 477b9d8ae916c764b9a5d98b7832c246, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SingleBaseMap:
+        m_Texture: {fileID: 2800000, guid: e81096f2c9df1274983d41da90cca482, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Tex2DArray:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Tex3D:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _TexCube:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _TexCubeArray:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints:
+    - _IntValue: 9
+    - _IntValue2: 9
+    - _LTInt: 1
+    - _MaxInt: 5
+    - _MinInt: 2
+    - _MinMaxMaxInt: 10
+    - _MinMaxMinInt: -10
+    m_Floats:
+    - _AfterHeader: 1
+    - _CondDisable: 0
+    - _CondDisableKeyword: 0
+    - _CondEnable: 0
+    - _CondGroupDisabled: 0
+    - _CondHide: 0
+    - _CondInGroup1: 0
+    - _CondInGroup2: 0
+    - _CondShowAnd: 0
+    - _CondShowHidden: 0
+    - _CondShowMixed: 0
+    - _CondShowOr: 0
+    - _CondShowSingle: 0
+    - _CondToggle: 0
+    - _DrawerValue: 0.25
+    - _EscapedCommas: 0.41
+    - _FloatValue: 1.5
+    - _GammaFloat: 1
+    - _HexAndLiterals: 0
+    - _HiddenValue: 0
+    - _Intensity: 1
+    - _IntensityMinMax: 10
+    - _LBg1: 0
+    - _LColL1: 0
+    - _LColL2: 0
+    - _LColR1: 0
+    - _LColR2: 0
+    - _LColl1: 0
+    - _LCollBox1: 0
+    - _LFancy1: 0
+    - _LFold1: 0
+    - _LFold2: 0
+    - _LFoldBox1: 0
+    - _LHidden: 0
+    - _LHorz1: 0
+    - _LHorz2: 0
+    - _LHorz3: 0
+    - _LHorzBox1: -0.21
+    - _LHorzBox2: 0
+    - _LInner1: 0
+    - _LInner2: 0
+    - _LLabel1: 0
+    - _LLabel2: 0
+    - _LMarginNeg: 0
+    - _LMarginNoLayout: 0
+    - _LMarginPos: -0.06
+    - _LNoType1: 0
+    - _LNoType2: 0
+    - _LOuter1: 0
+    - _LOuter2: 0
+    - _LPair1: 0
+    - _LPair2: 1
+    - _LTFloat: 1.5
+    - _LTHFloat: 0
+    - _LTHToggle: 0
+    - _LTRange: 2.5
+    - _LTToggle: 0
+    - _LTabA1: 0
+    - _LTabB1: 5
+    - _LTail: 0.26
+    - _LTitle1: 0
+    - _LTitleBox1: 0
+    - _LTitleOut1: 0
+    - _LVert1: 0
+    - _LVert2: 0
+    - _LowerBound: 0
+    - _MaxBoundProp: 4.5
+    - _MaxByProp: 2
+    - _MaxFloat: 3
+    - _MaxNegFloat: -3
+    - _MaxRange: 5
+    - _MinBoundProp: -1.5
+    - _MinByProp: 0
+    - _MinFloat: 1.5
+    - _MinMaxMaxRange: 10
+    - _MinMaxMinFloat: -5.5
+    - _MinNegFloat: 0
+    - _MinRange: 2.5
+    - _NewValue: 9
+    - _NoteAndDrawer: 3
+    - _PassThroughTags: 0
+    - _PreValue: 9
+    - _RangeValue: 2.5
+    - _TestToggle: 0
+    - _TestTooltip: 0
+    - _TwoNotes: 2
+    - _UpperBound: 4.16
+    - _UpperBound2: 10
+    - _Value: 4.16
+    - _enableIfKeyword: 1.5
+    m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _ColorValue: {r: 0.4, g: 0.09803922, b: 1, a: 1}
+    - _ColorValue2: {r: 0.39999998, g: 0.09999997, b: 1, a: 1}
+    - _Direction: {r: 0, g: 1, b: 0, a: 0}
+    - _Distance: {r: -2, g: 2, b: 0, a: 0}
+    - _DynamicDistance: {r: 2, g: 8, b: 0, a: 0}
+    - _HdrColor: {r: 1, g: 1, b: 1, a: 1}
+    - _IntValue: {r: 0.19999996, g: 0.6, b: 1, a: 1}
+    - _LTColor: {r: 0.19999996, g: 0.6, b: 1, a: 1}
+    - _LTHColor: {r: 1, g: 1, b: 1, a: 1}
+    - _LTHVector2: {r: 1, g: 2, b: 0, a: 0}
+    - _LTVector2: {r: 1, g: 2, b: 0, a: 0}
+    - _LTVector3: {r: 1, g: 2, b: 3, a: 0}
+    - _LTVector4: {r: 1, g: 2, b: 3, a: 4}
+    - _LTabA2: {r: 1, g: 0, b: 0, a: 1}
+    - _LTabC1: {r: 1, g: 2, b: 3, a: 4}
+    - _LabelTextDsl: {r: 1, g: 1, b: 1, a: 1}
+    - _Limits: {r: 0, g: 2, b: 0, a: 0}
+    - _MaxColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 0.2}
+    - _MaxVector2: {r: 0, g: 0, b: 0, a: 0}
+    - _MaxVector3: {r: 0, g: 0, b: 0, a: 0}
+    - _MaxVector4: {r: 0, g: 0, b: 0, a: 0}
+    - _MinColor: {r: 0.1, g: 0.2, b: 0.3, a: 0.5}
+    - _MinMaxConst: {r: 2, g: 8, b: 0, a: 0}
+    - _MinMaxConstAndField: {r: 0, g: 5, b: 0, a: 0}
+    - _MinMaxFloatRangeBounds: {r: -1, g: 5, b: 0, a: 0}
+    - _MinMaxIntBounds: {r: -3, g: 4, b: 0, a: 0}
+    - _MinMaxNegFloat: {r: -0.5, g: 1.5, b: 0, a: 0}
+    - _MinMaxNegInt: {r: -2, g: 3, b: 0, a: 0}
+    - _MinVector2: {r: 1, g: 2, b: 0, a: 0}
+    - _MinVector3: {r: 1, g: 2, b: 3, a: 0}
+    - _MinVector4: {r: 1, g: 2, b: 3, a: 4}
+    - _Offset: {r: 0, g: 0, b: 0, a: 0}
+    - _PerRenderer: {r: 1, g: 1, b: 1, a: 1}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _TintBox: {r: 1, g: 1, b: 1, a: 1}
+    - _TintText: {r: 1, g: 1, b: 1, a: 1}
+    - _Vec2Value: {r: 1, g: 2, b: 0, a: 0}
+    - _Vec3Value: {r: 1, g: 2, b: 3, a: 0}
+    - _VectorValue: {r: 1, g: 2, b: 3, a: 4}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -7,12 +7,11 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: MaterialIntegerTest
+  m_Name: Material2
   m_Shader: {fileID: 4800000, guid: e1e489522ed512344a397b3de38465f6, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - _MY_CUSTOM_KEYWORD
+  m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -40,6 +39,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _DetailMap:
+        m_Texture: {fileID: 2800000, guid: e81096f2c9df1274983d41da90cca482, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _LHorzTex3D:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -48,12 +51,24 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _NewMap:
+        m_Texture: {fileID: 2800000, guid: 05cfe010378336646ad6c721f66543d1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _NoTilingMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _NormalMap:
         m_Texture: {fileID: 2800000, guid: 193cdbddc6769a24eb34b676c10c23c7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PreMap:
+        m_Texture: {fileID: 2800000, guid: 05cfe010378336646ad6c721f66543d1, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SingleBaseMap:
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Tex2DArray:
@@ -95,13 +110,17 @@ Material:
     - _CondShowOr: 0
     - _CondShowSingle: 0
     - _CondToggle: 0
+    - _DetailScale: 1
+    - _DetailStrength: 1
     - _DrawerValue: 0.25
     - _EscapedCommas: 0.41
+    - _FallbackStrength: 1
     - _FloatValue: 1.5
     - _GammaFloat: 1
     - _HexAndLiterals: 0
     - _HiddenValue: 0
     - _Intensity: 1
+    - _IntensityMinMax: 1
     - _LBg1: 0
     - _LColL1: 0
     - _LColL2: 0
@@ -145,6 +164,7 @@ Material:
     - _LTitleOut1: 0
     - _LVert1: 0
     - _LVert2: 0
+    - _LowerBound: 0
     - _MaxBoundProp: 4.5
     - _MaxByProp: 2
     - _MaxFloat: 3
@@ -157,18 +177,27 @@ Material:
     - _MinMaxMinFloat: -5.5
     - _MinNegFloat: 0
     - _MinRange: 2.5
-    - _NewValue: 3
+    - _NewValue: 12.8
     - _NoteAndDrawer: 3
     - _PassThroughTags: 0
-    - _PreValue: 11.15
+    - _PreValue: 12.8
     - _RangeValue: 2.5
     - _TestToggle: 0
     - _TestTooltip: 0
     - _TwoNotes: 2
+    - _UpperBound: 5
+    - _UpperBound2: 10
+    - _UseDetail: 0
+    - _Value: 0
     - _enableIfKeyword: 1.5
     m_Colors:
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _ColorValue: {r: 0.4, g: 0.09803922, b: 1, a: 1}
     - _ColorValue2: {r: 0.39999998, g: 0.09999997, b: 1, a: 1}
+    - _Direction: {r: 0, g: 1, b: 0, a: 0}
+    - _Distance: {r: -2, g: 2, b: 0, a: 0}
+    - _DynamicDistance: {r: 2, g: 8, b: 0, a: 0}
+    - _FallbackColor: {r: 1, g: 1, b: 1, a: 1}
     - _HdrColor: {r: 1, g: 1, b: 1, a: 1}
     - _IntValue: {r: 0.19999996, g: 0.6, b: 1, a: 1}
     - _LTColor: {r: 0.19999996, g: 0.6, b: 1, a: 1}
@@ -180,6 +209,7 @@ Material:
     - _LTabA2: {r: 1, g: 0, b: 0, a: 1}
     - _LTabC1: {r: 1, g: 2, b: 3, a: 4}
     - _LabelTextDsl: {r: 1, g: 1, b: 1, a: 1}
+    - _Limits: {r: 0, g: 0, b: 0, a: 0}
     - _MaxColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 0.2}
     - _MaxVector2: {r: 0, g: 0, b: 0, a: 0}
     - _MaxVector3: {r: 0, g: 0, b: 0, a: 0}
@@ -194,8 +224,11 @@ Material:
     - _MinVector2: {r: 1, g: 2, b: 0, a: 0}
     - _MinVector3: {r: 1, g: 2, b: 3, a: 0}
     - _MinVector4: {r: 1, g: 2, b: 3, a: 4}
+    - _Offset: {r: 0, g: 0, b: 0, a: 0}
     - _PerRenderer: {r: 1, g: 1, b: 1, a: 1}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _TintBox: {r: 1, g: 1, b: 1, a: 1}
+    - _TintText: {r: 1, g: 1, b: 1, a: 1}
     - _Vec2Value: {r: 1, g: 2, b: 0, a: 0}
     - _Vec3Value: {r: 1, g: 2, b: 3, a: 0}
     - _VectorValue: {r: 1, g: 2, b: 3, a: 4}

@@ -140,7 +140,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
 
         private static (bool has, float value) ParseMarginLeft(string raw)
         {
-            if (raw.StartsWith("."))
+            if (raw.StartsWith("_"))
             {
                 return (true, float.Parse("-" + raw.Substring(1), NumberStyles.Float, CultureInfo.InvariantCulture));
             }

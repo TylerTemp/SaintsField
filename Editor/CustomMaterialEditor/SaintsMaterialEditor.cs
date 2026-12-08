@@ -66,7 +66,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 DoubleSidedGIField();
             }));
 
-            root.schedule.Execute(Tick).Every(500);
+            root.schedule.Execute(Tick).Every(250);
 
             return root;
         }

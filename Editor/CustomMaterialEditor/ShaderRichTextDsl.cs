@@ -66,9 +66,15 @@ namespace SaintsField.Editor.CustomMaterialEditor
                         {
                             result.Append('=').Append(tagValue);
                         }
-                        result.Append('>');
-
-                        openTags.Add(tagName);
+                        if (tagName == "icon" || tagName == "label")
+                        {
+                            result.Append("/>");
+                        }
+                        else
+                        {
+                            result.Append('>');
+                            openTags.Add(tagName);
+                        }
                     }
 
                     index = afterTag;
@@ -107,7 +113,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 return true;
             }
 
-            if (!TryReadWordUntilDot(dsl, afterName, out string readValue, out int afterValue))
+            if (!TryReadWordUntilDot(dsl, afterName, out string readValue, out int afterValue, allowSpaces: true))
             {
                 return false;
             }
@@ -128,7 +134,8 @@ namespace SaintsField.Editor.CustomMaterialEditor
             return true;
         }
 
-        private static bool TryReadWordUntilDot(string dsl, int start, out string word, out int afterDot)
+        private static bool TryReadWordUntilDot(string dsl, int start, out string word, out int afterDot,
+            bool allowSpaces = false)
         {
             word = "";
             afterDot = start;
@@ -148,7 +155,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                     or >= 'A' and <= 'Z'
                     or >= '0' and <= '9'
                     or '_';
-                if (!isWordChar)
+                if (!isWordChar && !(allowSpaces && c == ' '))
                 {
                     return false;
                 }

@@ -15,6 +15,7 @@ namespace SaintsField.Editor.UIToolkitElements.PreviewObjElement
         private const string NullUssClassName = "null";
 
         private readonly ObjectField _objectField;
+        private readonly VisualElement _textContainer;
         private readonly Label _textType;
         private readonly Image _image;
         private Type _type = typeof(T);
@@ -32,7 +33,9 @@ namespace SaintsField.Editor.UIToolkitElements.PreviewObjElement
             _objectField.objectType = _type;
             _objectField.AddToClassList(NullUssClassName);
 
-            _textType = this.Q<Label>("textType");
+            _textContainer = this.Q<VisualElement>("textContainer");
+
+            _textType = _textContainer.Q<Label>("textType");
             _textType.text = $"({_type.Name})";
 
             _objectName = this.Q<Label>("objectName");
@@ -102,6 +105,7 @@ namespace SaintsField.Editor.UIToolkitElements.PreviewObjElement
             StopPreviewPolling();
 
             _objectField.EnableInClassList(NullUssClassName, !newValue);
+            _textContainer.style.opacity = newValue ? 0 : 1;
 
             if (!newValue)
             {

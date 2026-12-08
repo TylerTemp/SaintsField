@@ -4,10 +4,131 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 {
     Properties
     {
-        _PreValue ("Original Value", Float) = 0
-
+//        [InfoBox(_color.red.Check the tint_., warning)]
+//        [LabelText(_color.FF8800._b..Tint_._. _size.10.r_, g_, b_, a_.)]
+//        [AboveText(_i..Choose a color)]
+//        [BelowText(Hi_, there)]
+//        _Tint ("Tint", Color) = (1, 1, 1, 1)
+//
+//        [Tooltip(_color.yellow.Warning_. This changes the brightness)]
+//        _Intensity ("Intensity", Float) = 1
+//
+//        [LabelText(_color.FF8800._b..Tint_._.)]
+//        _Color ("Color", Color) = (1, 1, 1, 1)
+//
+//        [AboveText(_b..Choose a color_.)]
+//        [BelowText(Hi_, there)]
+//        _TintText ("Tint", Color) = (1, 1, 1, 1)
+//
+//        _PreValue ("Original Value", Float) = 0
+//
+//        [InfoBox(_color.red.Check the tint_., warning)]
+//        [BelowInfoBox(This color is multiplied with the texture, info)]
+//        _TintBox ("Tint", Color) = (1, 1, 1, 1)
+//
+//        [Min(0)]
+//        [Max(10)]
+//        _IntensityMinMax ("Intensity", Float) = 1
+//
+//        _UpperBound ("Upper Bound", Float) = 5
+//
+//        [Min(_2.5)]
+//        [Max(_UpperBound)]
+//        _Value ("Value", Float) = 0
+//
+//        [Min(0)] [Max(1)]
+//        [Min1(0)] [Max1(2)]
+//        [Min2(0)] [Max2(3)]
+//        [Min3(0)] [Max3(4)]
+//        _Limits ("Limits", Vector) = (0, 0, 0, 0)
+//
+//        [MinMaxSlider(_5, 5)]
+//        _Distance ("Distance", Vector) = (-2, 2, 0, 0)
+//
+//        _LowerBound ("Lower Bound", Float) = 0
+//        _UpperBound2 ("Upper Bound", Float) = 10
+//
+//        [MinMaxSlider(_LowerBound, _UpperBound2)]
+//        _DynamicDistance ("Dynamic Distance", Vector) = (2, 8, 0, 0)
+//
+//        [Vector2] _Offset ("Offset", Vector) = (0, 0, 0, 0)
+//        [Vector3] _Direction ("Direction", Vector) = (0, 1, 0, 0)
+//
+//        [SingleLine]
+//        _SingleBaseMap ("Base Map", 2D) = "white" {}
+//
         [FormerlySerializedAs(_PreValue)]
         _NewValue ("Updated Value", Float) = 0
+//
+//        _PreMap ("PreMap 2D (Texture)", 2D) = "white" {}
+//
+//        [FormerlySerializedAs(_PreMap)]
+//        _NewMap ("NewMap 2D (Texture)", 2D) = "white" {}
+//
+//        _DetailMap ("Detail Map", 2D) = "" {}
+//        [Toggle(_MY_CUSTOM_KEYWORD)] _UseDetail ("Use Detail", Float) = 0
+//
+//        [ShowIf(texture._DetailMap, keyword._MY_CUSTOM_KEYWORD)]
+//        _DetailStrength ("Detail Strength", Range(0, 1)) = 1
+//
+//        [HideIf(texture._DetailMap)]
+//        _FallbackColor ("Fallback Color", Color) = (1, 1, 1, 1)
+//
+//        [EnableIf(keyword._MY_CUSTOM_KEYWORD)]
+//        _DetailScale ("Detail Scale", Float) = 1
+//
+//        [DisableIf(texture._DetailMap, keyword._MY_CUSTOM_KEYWORD)]
+//        _FallbackStrength ("Fallback Strength", Float) = 1
+
+//        [LayoutStart(Surface, TitleBox)]
+//        _Tint ("Tint", Color) = (1, 1, 1, 1)
+//
+//        [LayoutStart(Details, FoldoutBox)]
+//        _DetailMap ("Detail Map", 2D) = "" {}
+//
+//        [LayoutPop]
+//        _Intensity ("Intensity", Float) = 1
+//
+//        [LayoutStart(Details)]
+//        _DetailStrength ("Detail Strength", Float) = 1
+//
+//        [LayoutEnd]
+//        _Outside ("Outside", Float) = 0
+
+//        [LayoutStart(Settings, Horizontal.TitleBox)]
+//        _Metallic ("Metallic", Range(0, 1)) = 0
+//        _Smoothness ("Smoothness", Range(0, 1)) = 0.5
+//
+//        [LayoutEnd]
+//        _Outside ("Outside", Float) = 0
+
+//        [LayoutStart(Settings, Tab)]
+//        [LayoutStart(_icon.AudioSpatializerMicrosoft Icon.Surface)]
+//        _Tint ("Tint", Color) = (1, 1, 1, 1)
+//
+//        [LayoutPop]
+//        [LayoutStart(_icon.d_AudioEchoFilter Icon.Details)]
+//        _DetailMap ("Detail Map", 2D) = "" {}
+//
+//        [LayoutPop]
+//        [LayoutStart(_icon.d_AudioRandomContainer Icon.More)]
+//        _Metallic ("Metallic", Range(0, 1)) = 0
+//        _Smoothness ("Smoothness", Range(0, 1)) = 0.5
+//
+//        [LayoutEnd]
+//        _Outside ("Outside", Float) = 0
+
+//        _DetailMap ("Detail Map", 2D) = "" {}
+//        [Toggle(_DETAIL_ON)] _UseDetail ("Use Detail", Float) = 0
+//
+//        [LayoutShowIf(texture._DetailMap)]
+//        [LayoutEnableIf(keyword._DETAIL_ON)]
+//        [LayoutStart(Details, FoldoutBox)]
+//        _DetailStrength ("Detail Strength", Range(0, 1)) = 1
+//        _DetailScale ("Detail Scale", Float) = 1
+//
+//        [LayoutEnd]
+//        _Outside ("Outside", Float) = 0
 
 //        [Tooltip(_Color.yellow.Warning_. This this tipped)]
 //        _TestTooltip ("Has Tooltip", Float) = 0
@@ -27,7 +148,7 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        _LMarginPos ("MarginLeft +16", Float) = 0
 //        [LayoutEnd]
 //
-//        [LayoutStart(MarginLeft Negative, TitleBox, .10)]
+//        [LayoutStart(MarginLeft Negative, TitleBox, _10)]
 //        _LMarginNeg ("MarginLeft -10", Float) = 0
 //        [LayoutEnd]
 //

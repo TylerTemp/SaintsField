@@ -11525,37 +11525,44 @@ Note about [OdinInspector](https://odininspector.com/): Odin is IMGUI based with
 
 ### Overview ###
 
+> [!WARNING]
+> Experimental Features. May have issues, please report. May get breaking changes without major version number pumping.
+
 Material Editor brings Layout System, `InfoBox`, `LabelText` etc into Material (Shader) Inspector
+
+Requries Unity 6000.1+
+
+Enable this feature: `Tools` - `Saints Field` - `Enable Saints Material Editor`
 
 ### Rich Text ###
 
-Attributes like `LabelText`, `InfoBox`, `AboveText`, and `BelowText` use a small DSL for rich text because
-ShaderLab attribute arguments restrict the characters available for writing rich text tags directly.
+Attributes like `LabelText`, `InfoBox`, etc. use a small DSL for rich text because
+ShaderLab/HLSL has some limitation on parameters. Some limitation is from Unity design where Rider IDE takes in (not an actual ShaderLab limit),
+but is still been counted in (e.g. `.5.6` is a fine syntax in ShaderLab, but Rider will reject it) so IDE won't complain.
 
-Use `_tag.value.` to open a tag and `_.` to close the most recently opened tag. For tags without a value,
-leave the value empty: `_b..` becomes `<b>`.
+*   Tag: `_tag.value.` to open a tag with value. `_.` to close the most recently opened tag.
+*   no value tag: `_b..` becomes `<b>`.
 
-| DSL | Rich text output | Description |
-| --- | --- | --- |
-| `_b..Bold_.` | `<b>Bold</b>` | Bold text |
-| `_i..Italic_.` | `<i>Italic</i>` | Italic text |
-| `_size.16.Large_.` | `<size=16>Large</size>` | Text size |
-| `_color.red.Red_.` | `<color=red>Red</color>` | Named color |
-| `_color.FF8800.Orange_.` | `<color=#FF8800>Orange</color>` | Hex color, without writing `#` |
-| `__MainTex` | `_MainTex` | Literal underscore |
-| `Hi_, there` | `Hi, there` | Literal comma inside a text argument |
+Support all builtin rich text tag of unity
 
-Tags can be nested. Each `_.` closes only the innermost open tag:
+Examples:
 
-```text
-_color.FF8800._b..Orange and bold_._. Normal
-```
+*   `_b..My Bold Text_.`: `<b>My Bold Text</b>`
+*   `_i..My Italic Text_.`: `<i>My Italic Text</i>`
+*   `_size.16.My Large Text_.`: `<size=16>My Large Text</size>`
+*   `_color.red.My Red Text_.`: `<color=red>My Red Text</color>`
+*   `_color.FF8800.My Orange Text_.`: `<color=#FF8800>My Orange Text</color>`
 
-This produces `<color=#FF8800><b>Orange and bold</b></color> Normal`.
-Any tags still open at the end of the text are closed automatically, so `_color.red.All red` is equivalent
-to `_color.red.All red_.`.
+Color supports:
+1. builtin color names
+2. SaintsField color names
+3. `FFF`, `FFFFFF`, `FFFFFFFF` styles
 
-For example, inside a shader's `Properties` block:
+Because `,` is been treated as parameter separator, so use `_` to escape it for text:
+
+*   `[AboveText(Hi_, there)]`: [AboveText("Hi, there")] 
+
+example: 
 
 ```shaderlab
 [InfoBox(_color.red.Check the tint_., warning)]
@@ -11565,16 +11572,331 @@ For example, inside a shader's `Properties` block:
 _Tint ("Tint", Color) = (1, 1, 1, 1)
 ```
 
-Use `_,` for commas that belong to the text, and an ordinary comma to separate attribute arguments,
-such as the `warning` argument above.
+Result:
 
-For `<color>`: adds `#` automatically to values containing exactly 3, 6, or 8 hexadecimal digits. 
+![](https://github.com/user-attachments/assets/00ebadbc-3fe7-4e6d-b435-4ed01c997d94)
 
-Supported tags are:
-1. Unity builtin tags
-2. SaintsField rich text tags (but many do not work here, e.g. `<field>`, `<container.Type>`)
-3. If the rendering target field is a 3rd party drawer (IMGUI), `LabelText` can only work as unity builtin tags
+### `Tooltip` ###
 
-Ordinary text, including spaces and dots, is copied as written. An underscore that does not begin a valid
-DSL sequence is also preserved (for example, `_MainTex`), but use `__` when you need to ensure a literal
-underscore. A closing `_.` with no open tag is kept as literal text.
+Show a tooltip when hovering over the field. Supports the rich text DSL above.
+
+```shaderlab
+[Tooltip(_color.yellow.Warning_. This changes the brightness)]
+_Intensity ("Intensity", Float) = 1
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/b30a8550-0a0a-45b8-99c6-678c5017a93f)
+
+### `LabelText` ###
+
+Change the label text of a property. Supports rich text. The shader property name itself stays the same.
+
+```shaderlab
+[LabelText(_color.FF8800._b..Tint_._.)]
+_Color ("Color", Color) = (1, 1, 1, 1)
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/d25646d8-bfee-4763-9f73-2643da9d943f)
+
+### `AboveText`/`BelowText` ###
+
+Draw text above/below the property. Supports rich text.
+
+```shaderlab
+[AboveText(_b..Choose a color_.)]
+[BelowText(Hi_, there)]
+_Tint ("Tint", Color) = (1, 1, 1, 1)
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/80efd998-ac90-42ea-a13a-78a938cf31df)
+
+### `InfoBox`/`BelowInfoBox` ###
+
+Draw an info box above/below the property. Supports rich text.
+
+Parameters:
+
+*   The text to display.
+*   Message type: `info` (default), `warning`, `error`, `none`.
+
+```shaderlab
+[InfoBox(_color.red.Check the tint_., warning)]
+[BelowInfoBox(This color is multiplied with the texture, info)]
+_Tint ("Tint", Color) = (1, 1, 1, 1)
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/f028ebe0-e6c8-407d-a0b1-1eddb4e185c4)
+
+### `Min`/`Max` ###
+
+Limit the minimum/maximum value of a property. Supports `Float`, `Range`, `Integer`, `Vector` and `Color`.
+
+The parameter: 
+*   number. use `_` (instead of `-`) for negative numbers, e.g. `_2.5` => `-2.5`.
+*   numeric property name. 
+
+```shaderlab
+[Min(0)]
+[Max(10)]
+_Intensity ("Intensity", Float) = 1
+
+_UpperBound ("Upper Bound", Float) = 5
+
+[Min(_2.5)]
+[Max(_UpperBound)]
+_Value ("Value", Float) = 0
+```
+
+For `Vector`/`Color`, `Min`/`Max` applyes to first number (`x`/`r`). Use `Min1`/`Max1`, `Min2`/`Max2`, `Min3`/`Max3` for the other numbers:
+
+```shaderlab
+[Min(0)] [Max(1)]
+[Min1(0)] [Max1(2)]
+[Min2(0)] [Max2(3)]
+[Min3(0)] [Max3(4)]
+_Limits ("Limits", Vector) = (0, 0, 0, 0)
+```
+
+Result:
+
+[![video](https://github.com/user-attachments/assets/54f290c6-f286-44ad-ae26-9927251c3f2d)](https://github.com/user-attachments/assets/6715cfe6-0f12-4b48-9680-37ec58b0df00)
+
+### `MinMaxSlider` ###
+
+Draw a min-max slider for a `Vector` property. `x` => min, `y` => max.
+
+Requires two parameters: the lower and upper bounds of the slider. Like `Min`/`Max`, each can be a number or a numeric property name. Use `_` for negative numbers.
+
+```shaderlab
+[MinMaxSlider(_5, 5)]
+_Distance ("Distance", Vector) = (-2, 2, 0, 0)
+
+_LowerBound ("Lower Bound", Float) = 0
+_UpperBound ("Upper Bound", Float) = 10
+
+[MinMaxSlider(_LowerBound, _UpperBound)]
+_DynamicDistance ("Dynamic Distance", Vector) = (2, 8, 0, 0)
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/87c6f35a-d9e8-4843-8905-6ccb8c2ca2d0)
+
+### `Vector2`/`Vector3` ###
+
+Show only two/three components of a `Vector` property. The shader still stores a four-component vector.
+
+```shaderlab
+[Vector2] _Offset ("Offset", Vector) = (0, 0, 0, 0)
+[Vector3] _Direction ("Direction", Vector) = (0, 1, 0, 0)
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/3454cd0c-c50c-414e-93ce-2dac3bf9326a)
+
+### `SingleLine` ###
+
+Draw a texture property in one line, with a small preview and an object picker. Tiling and offset fields are not shown.
+
+```shaderlab
+[SingleLine]
+_BaseMap ("Base Map", 2D) = "white" {}
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/a85a57cd-1acd-449e-895a-d57433015913)
+
+### `KeywordOn`/`KeywordOff` ###
+
+Enable/disable a shader keyword based on whether a texture is assigned. Only supports texture properties.
+
+*   `KeywordOn`: enable the keyword when a texture is assigned, disable it when empty.
+*   `KeywordOff`: disable the keyword when a texture is assigned, enable it when empty.
+
+This updates the material keyword while the inspector is open. You still need to declare and use the keyword in your shader code.
+
+```shaderlab
+[KeywordOn(_DETAIL_ON)]
+_DetailMap ("Detail Map", 2D) = "" {}
+
+[KeywordOff(_MASK_OFF)]
+_MaskMap ("Mask Map", 2D) = "" {}
+```
+
+### `ShowIf`/`HideIf`/`EnableIf`/`DisableIf` ###
+
+Show/hide or enable/disable a property based on a texture or shader keyword.
+
+Each parameter needs a source prefix:
+
+*   `texture._PropertyName`: true when the texture property has a texture assigned.
+*   `keyword._KEYWORD_NAME`: true when the material has this keyword enabled.
+
+For multiple parameters, `ShowIf` and `DisableIf` use AND, `HideIf` and `EnableIf` use OR. Multiple `ShowIf` attributes on the same property use OR between the attributes.
+
+```shaderlab
+_DetailMap ("Detail Map", 2D) = "" {}
+[Toggle(_MY_CUSTOM_KEYWORD)] _UseDetail ("Use Detail", Float) = 0
+
+[ShowIf(texture._DetailMap, keyword._MY_CUSTOM_KEYWORD)]
+_DetailStrength ("Detail Strength", Range(0, 1)) = 1
+
+[HideIf(texture._DetailMap)]
+_FallbackColor ("Fallback Color", Color) = (1, 1, 1, 1)
+
+[EnableIf(keyword._MY_CUSTOM_KEYWORD)]
+_DetailScale ("Detail Scale", Float) = 1
+
+[DisableIf(texture._DetailMap, keyword._MY_CUSTOM_KEYWORD)]
+_FallbackStrength ("Fallback Strength", Float) = 1
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/7aaa3a61-1f72-4e5f-8f38-9e67bbd7c9f9)
+
+### Layout System ###
+
+Group properties with `LayoutStart`, `LayoutPop` and `LayoutEnd`.
+
+*   `LayoutStart(name, [Optional] layoutType, [Optional] marginLeft)`: start a group.
+*   `LayoutPop`: leave the current group, go back to its parent.
+*   `LayoutEnd`: leave all groups, go back to root.
+
+Supported layout types:
+
+*   `Vertical` (default), `Horizontal`
+*   `Background`, `Title`, `TitleOut`, `LabelField`
+*   `Foldout`, `Collapse`, `Tab`
+*   `TitleBox`, `FoldoutBox`, `CollapseBox`
+
+Use `.` to combine layout types, e.g. `Horizontal.TitleBox`. `FoldoutBox` starts expanded, `CollapseBox` starts collapsed.
+
+`marginLeft` adds space on the left. Use a leading `_` for a negative margin, e.g. `_10` means `-10`. Useful for indent/dedent
+
+**Nested Groups**
+
+Start another group inside the current one to nest it. The same name under the same parent reopens the same group.
+
+```shaderlab
+[LayoutStart(Surface, TitleBox)]
+_Tint ("Tint", Color) = (1, 1, 1, 1)
+
+[LayoutStart(Details, FoldoutBox)]
+_DetailMap ("Detail Map", 2D) = "" {}
+
+[LayoutPop]
+_Intensity ("Intensity", Float) = 1
+
+[LayoutStart(Details)]
+_DetailStrength ("Detail Strength", Float) = 1
+
+[LayoutEnd]
+_Outside ("Outside", Float) = 0
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/6680e75e-ee15-43e5-bed4-9cde4f8d0e04)
+
+**Horizontal**
+
+```shaderlab
+[LayoutStart(Settings, Horizontal.TitleBox)]
+_Metallic ("Metallic", Range(0, 1)) = 0
+_Smoothness ("Smoothness", Range(0, 1)) = 0.5
+
+[LayoutEnd]
+_Outside ("Outside", Float) = 0
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/62b06ab5-f7a4-4294-aab0-17b04ba39186)
+
+**Tabs**
+
+Each child group of a `Tab` group becomes a tab page. Use `LayoutPop` to leave the current page before starting the next one.
+
+```shaderlab
+[LayoutStart(Settings, Tab)]
+[LayoutStart(_icon.AudioSpatializerMicrosoft Icon.Surface)]
+_Tint ("Tint", Color) = (1, 1, 1, 1)
+
+[LayoutPop]
+[LayoutStart(_icon.d_AudioEchoFilter Icon.Details)]
+_DetailMap ("Detail Map", 2D) = "" {}
+
+[LayoutPop]
+[LayoutStart(_icon.d_AudioRandomContainer Icon.More)]
+_Metallic ("Metallic", Range(0, 1)) = 0
+_Smoothness ("Smoothness", Range(0, 1)) = 0.5
+
+[LayoutEnd]
+_Outside ("Outside", Float) = 0
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/47c62738-63e4-4eac-93e5-d413c7f2b465)
+
+### `LayoutShowIf`/`LayoutHideIf`/`LayoutEnableIf`/`LayoutDisableIf` ###
+
+Show/hide or enable/disable an entire layout group. Uses the same condition parameters as `ShowIf` etc.
+
+Put the condition before the `LayoutStart` it should apply to. Disabling a group disables its contents, while the title/foldout stays usable.
+
+```shaderlab
+_DetailMap ("Detail Map", 2D) = "" {}
+[Toggle(_DETAIL_ON)] _UseDetail ("Use Detail", Float) = 0
+
+[LayoutShowIf(texture._DetailMap)]
+[LayoutEnableIf(keyword._DETAIL_ON)]
+[LayoutStart(Details, FoldoutBox)]
+_DetailStrength ("Detail Strength", Range(0, 1)) = 1
+_DetailScale ("Detail Scale", Float) = 1
+
+[LayoutEnd]
+_Outside ("Outside", Float) = 0
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/4a1afebb-6e8a-47ff-8638-9bc0c26f7a95)
+
+### `FormerlySerializedAs` ###
+
+Help restore saved material values after renaming a shader property. Pass the old property name, including its `_` prefix if it has one.
+
+> [!IMPORTANT]
+> This requires you to manually click the button due to limitation of Unity. It write the value in the new property. This behavior is different than Unity's default `[FormerlySerializedAs]`
+
+When the old saved value differs from the current value:
+
+*   `Fix <property label>`: Apply to this property
+*   `Fix <material name>`: Apply to current inspecting material(s)
+*   `Fix All Materials`: find material assets using this shader and apply
+
+```shaderlab
+// Previously: _OldIntensity ("Intensity", Float) = 1
+[FormerlySerializedAs(_OldIntensity)]
+_Intensity ("Intensity", Float) = 1
+
+// Previously: _OldMap ("Base Map", 2D) = "white" {}
+[FormerlySerializedAs(_OldMap)]
+_BaseMap ("Base Map", 2D) = "white" {}
+```
+
+Result:
+
+![](https://github.com/user-attachments/assets/6d15c70f-d097-4663-8dd8-ad8cb1835e35)

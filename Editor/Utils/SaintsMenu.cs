@@ -356,6 +356,31 @@ namespace SaintsField.Editor.Utils
         ;
         #endregion
 
+        #region Saints Material Editor
+        private const string EnableSaintsMaterialEditorPath = RuntimeUtil.MenuRoot + "Enable Saints Material Editor";
+        [MenuItem(EnableSaintsMaterialEditorPath, priority = 107)]
+        public static void EnableSaintsMaterialEditor()
+        {
+#if UNITY_6000_1_OR_NEWER
+#if SAINTSFIELD_MATERIAL_EDITOR_APPLY
+            RemoveCompileDefine
+#else
+            AddCompileDefine
+#endif
+                ("SAINTSFIELD_MATERIAL_EDITOR_APPLY");
+#endif
+        }
+
+        [MenuItem(EnableSaintsMaterialEditorPath, true)]
+        public static bool EnableSaintsMaterialEditorValidate() =>
+#if UNITY_6000_1_OR_NEWER
+            true
+#else
+            false
+#endif
+        ;
+        #endregion
+
         public const int EnableSaintsEditorToTargetPriority = 200;
 
         #region Header GUI
@@ -623,6 +648,14 @@ namespace SaintsField.Editor.Utils
 
             Menu.SetChecked(DisableNetcodeGameObjectsPath,
 #if SAINTSFIELD_NETCODE_GAMEOBJECTS && SAINTSFIELD_NETCODE_GAMEOBJECTS_DISABLED
+                true
+#else
+                false
+#endif
+            );
+
+            Menu.SetChecked(EnableSaintsMaterialEditorPath,
+#if UNITY_6000_1_OR_NEWER && SAINTSFIELD_MATERIAL_EDITOR_APPLY
                 true
 #else
                 false

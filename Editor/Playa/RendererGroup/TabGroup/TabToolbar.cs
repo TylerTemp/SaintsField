@@ -1,4 +1,5 @@
 #if UNITY_2021_3_OR_NEWER
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using SaintsField.Editor.Core;
@@ -19,7 +20,8 @@ namespace SaintsField.Editor.Playa.RendererGroup.TabGroup
         private string _curValue;
         private bool _ready;
 
-        public TabToolbar(IReadOnlyList<string> orderedKeys, bool hasExpand)
+        public TabToolbar(IReadOnlyList<string> orderedKeys, bool hasExpand,
+            Func<string, string> toRichText = null)
         {
             style.flexGrow = 1;
             style.flexShrink = 1;
@@ -94,7 +96,8 @@ namespace SaintsField.Editor.Playa.RendererGroup.TabGroup
                 orderedKeys
                     .Select(each =>
                         new ValueButtonRawInfo(
-                            RichTextDrawer.ParseRichXmlWithProvider(each, new RichTextDrawer.EmptyRichTextTagProvider()).ToArray(),
+                            RichTextDrawer.ParseRichXmlWithProvider(toRichText == null ? each : toRichText(each),
+                                new RichTextDrawer.EmptyRichTextTagProvider()).ToArray(),
                             false,
                             false,
                             each))

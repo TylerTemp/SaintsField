@@ -40,7 +40,7 @@
     text-overflow: ellipsis;
 }
 
-.preview-container {
+.saints-preview-container {
     width: var(--sf-preview-size);
     height: var(--sf-preview-size);
     flex-grow: 0;

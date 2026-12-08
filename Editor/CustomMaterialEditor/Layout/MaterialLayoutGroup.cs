@@ -443,7 +443,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
 
             TabToolbar SetupTabToolbar(bool hasExpand)
             {
-                TabToolbar tabToolbar = _tabToolbar = new TabToolbar(_orderedKeys, hasExpand);
+                TabToolbar tabToolbar = _tabToolbar = new TabToolbar(_orderedKeys, hasExpand, ShaderRichTextDsl.ToXml);
 
                 tabToolbar.OnValueChangedAddListener(SetDisplayGroups);
 

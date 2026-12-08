@@ -14,13 +14,10 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
     {
         public virtual bool IsBelow() => true;
 
-        public virtual void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)
-        {
-        }
-
         private readonly string _originalField;
         private readonly SaintsMaterialEditor _editor;
         private readonly IReadOnlyList<string> _bucketNames;
+        // private readonly MaterialProperty _prop;
         private readonly string _propName;
 
         private const string BucketFloats = "m_Floats";
@@ -30,72 +27,83 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
         {
             _originalField = init.AttrArgs;
             _editor = init.Editor;
+            // _prop = init.Prop;
             _propName = init.Prop.name;
 
-            ShaderPropertyType curType = init.Prop.propertyType;
-            _bucketNames = curType switch
-            {
-                ShaderPropertyType.Color => new[]{"m_Colors"},
-                ShaderPropertyType.Vector => new[]{"m_Colors"},
-                ShaderPropertyType.Float or ShaderPropertyType.Range => new[]{BucketFloats, BucketInts},
-                ShaderPropertyType.Texture => new[]{"m_TexEnvs"},
-                ShaderPropertyType.Int => new[]{BucketInts, BucketFloats},
-                _ => throw new ArgumentOutOfRangeException(nameof(curType), curType, null),
-            };
+            _bucketNames = FormerlyUtils.GetBucketNames(init.Prop.propertyType);
         }
+
+        private readonly Dictionary<Object, FormerlySerializedAsElement> _targetToElement = new Dictionary<Object, FormerlySerializedAsElement>();
+
+        private VisualElement _root;
 
         public VisualElement CreateElement()
         {
-            return new Button(() =>
+            _root = new VisualElement();
+            foreach (Object editorTarget in _editor.targets)
             {
+                FormerlySerializedAsElement element = new FormerlySerializedAsElement(
+                    _editor,
+                    MaterialEditor.GetMaterialProperty(new[] { editorTarget }, _propName),
+                    _originalField,
+                    editorTarget,
+                    _bucketNames
+                );
+                _root.Add(element);
+                _targetToElement[editorTarget] = element;
+            }
 
-                foreach (Object target in _editor.targets)
-                {
-                    using (SerializedObject so = new SerializedObject(target))
-                    {
-                        SerializedProperty savedProps = so.FindProperty("m_SavedProperties");
-                        if (savedProps == null)
-                        {
-#if SAINTSFIELD_DEBUG
-                            Debug.Log($"[{target.name}] m_SavedProperties not found");
-#endif
-                            continue;
-                        }
-
-                        foreach (string bucketName in _bucketNames)
-                        {
-                            SerializedProperty bucket = savedProps.FindPropertyRelative(bucketName);
-                            if (bucket == null)
-                            {
-                                continue;
-                            }
-
-                            for (int i = 0; i < bucket.arraySize; i++)
-                            {
-                                SerializedProperty elem = bucket.GetArrayElementAtIndex(i);
-                                string propName = elem.FindPropertyRelative("first")?.stringValue;
-                                if (propName == _originalField)
-                                {
-                                    SerializedProperty valProp = elem.FindPropertyRelative("second");
-                                    Debug.Log($"[{target}] {bucketName}.{_originalField} = {valProp}");
-                                    MaterialProperty thisProp = MaterialEditor.GetMaterialProperty(new[] { target }, _propName);
-                                    if (thisProp == null)
-                                    {
-                                        continue;
-                                    }
-
-                                    AssignValue(thisProp, valProp, bucketName);
-                                    _editor.PropertiesChanged();
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            })
-            {
-                text = _originalField,
-            };
+            return _root;
+//             return new Button(() =>
+//             {
+//
+//                 foreach (Object target in _editor.targets)
+//                 {
+//                     using (SerializedObject so = new SerializedObject(target))
+//                     {
+//                         SerializedProperty savedProps = so.FindProperty("m_SavedProperties");
+//                         if (savedProps == null)
+//                         {
+// #if SAINTSFIELD_DEBUG
+//                             Debug.Log($"[{target.name}] m_SavedProperties not found");
+// #endif
+//                             continue;
+//                         }
+//
+//                         foreach (string bucketName in _bucketNames)
+//                         {
+//                             SerializedProperty bucket = savedProps.FindPropertyRelative(bucketName);
+//                             if (bucket == null)
+//                             {
+//                                 continue;
+//                             }
+//
+//                             for (int i = 0; i < bucket.arraySize; i++)
+//                             {
+//                                 SerializedProperty elem = bucket.GetArrayElementAtIndex(i);
+//                                 string propName = elem.FindPropertyRelative("first")?.stringValue;
+//                                 if (propName == _originalField)
+//                                 {
+//                                     SerializedProperty valProp = elem.FindPropertyRelative("second");
+//                                     Debug.Log($"[{target}] {bucketName}.{_originalField} = {valProp}");
+//                                     MaterialProperty thisProp = MaterialEditor.GetMaterialProperty(new[] { target }, _propName);
+//                                     if (thisProp == null)
+//                                     {
+//                                         continue;
+//                                     }
+//
+//                                     AssignValue(thisProp, valProp, bucketName);
+//                                     _editor.PropertiesChanged();
+//                                     break;
+//                                 }
+//                             }
+//                         }
+//                     }
+//                 }
+//             })
+//             {
+//                 text = _originalField,
+//             };
         }
 
         private static void AssignValue(MaterialProperty thisProperty, SerializedProperty valProp, string bucketName)
@@ -138,6 +146,18 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(thisProperty.propertyType), thisProperty.propertyType, null);
+            }
+        }
+
+        public virtual void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)
+        {
+            // ReSharper disable once InvertIf
+            if (propsLookup.TryGetValue(_propName, out MaterialProperty prop))
+            {
+                foreach (FormerlySerializedAsElement element in _targetToElement.Values)
+                {
+                    element.TickProp(prop);
+                }
             }
         }
     }

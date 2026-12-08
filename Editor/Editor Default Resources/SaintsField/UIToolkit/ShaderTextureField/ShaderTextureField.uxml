@@ -15,7 +15,7 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="preview-container" class="preview-container">
+            <ui:VisualElement name="saints-preview-container" class="saints-preview-container">
                 <SaintsField.Editor.UIToolkitElements.PreviewObjElement.PreviewUnityObjectElement name="preview" class="preview"/>
             </ui:VisualElement>
         </ui:VisualElement>

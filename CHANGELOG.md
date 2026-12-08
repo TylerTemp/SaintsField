@@ -1,8 +1,9 @@
 # Changelog
 
-## 5.31.10 ##
+## 5.32.0 ##
 
-Fix: `LeftToggle` messy label text [#454](https://github.com/TylerTemp/SaintsField/issues/454)
+1.  Experimental: Material Editor [#358](https://github.com/TylerTemp/SaintsField/issues/358)
+2.  Fix: `LeftToggle` messy label text [#454](https://github.com/TylerTemp/SaintsField/issues/454)
 
 ## 5.31.9 ##
 
