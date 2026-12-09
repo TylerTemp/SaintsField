@@ -74,6 +74,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                     textOverflow = TextOverflow.Ellipsis,
                 },
             });
+
+            UpdateStatus(false).close?.Invoke();
         }
 
         private void FixThisShader()
@@ -116,6 +118,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
             MaterialProperty thisProp = MaterialEditor.GetMaterialProperty(new[] { _target }, _propName);
             if (thisProp == null)
             {
+                UIToolkitUtils.SetDisplayStyle(this, DisplayStyle.None);
                 return (null, null);
             }
 
@@ -125,21 +128,25 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
 
                 if (needUpdate && apply)
                 {
-                    updateCallback.Invoke();
+                    FormerlyUtils.DeleteOriginalProp(so, _bucketNames, _originalField);
                     so.ApplyModifiedProperties();
                     so.Dispose();
-                    style.display = DisplayStyle.None;
+                    updateCallback.Invoke();
+                    UIToolkitUtils.SetDisplayStyle(this, DisplayStyle.None);
                     return (null, null);
                 }
                 // _editor.PropertiesChanged();
                 UIToolkitUtils.SetDisplayStyle(this, needUpdate? DisplayStyle.Flex: DisplayStyle.None);
                 return (() =>
                 {
-                    updateCallback.Invoke();
+                    FormerlyUtils.DeleteOriginalProp(so, _bucketNames, _originalField);
                     so.ApplyModifiedProperties();
+                    updateCallback.Invoke();
                     _editor.PropertiesChanged();
                 }, so.Dispose);
             }
+
+            UIToolkitUtils.SetDisplayStyle(this, DisplayStyle.None);
 
             return (null, null);
         }

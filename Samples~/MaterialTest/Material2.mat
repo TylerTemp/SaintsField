@@ -177,10 +177,10 @@ Material:
     - _MinMaxMinFloat: -5.5
     - _MinNegFloat: 0
     - _MinRange: 2.5
-    - _NewValue: 12.8
+    - _NewValue: 3.13
     - _NoteAndDrawer: 3
     - _PassThroughTags: 0
-    - _PreValue: 12.8
+    - _PreValue: 100
     - _RangeValue: 2.5
     - _TestToggle: 0
     - _TestTooltip: 0

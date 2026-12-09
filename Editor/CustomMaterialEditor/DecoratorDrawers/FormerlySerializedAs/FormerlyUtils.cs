@@ -7,10 +7,10 @@ using UnityEngine.Rendering;
 
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySerializedAs
 {
-    internal class FormerlyUtils
+    internal static class FormerlyUtils
     {
-        internal const string BucketFloats = "m_Floats";
-        internal const string BucketInts = "m_Ints";
+        private const string BucketFloats = "m_Floats";
+        private const string BucketInts = "m_Ints";
 
         internal static IReadOnlyList<string> GetBucketNames(ShaderPropertyType curType)
         {
@@ -25,15 +25,15 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
             };
         }
 
-        internal static IEnumerable<(SerializedObject so, SerializedProperty valProp, string bucketName)> FindOriginalProp(UnityEngine.Object _target, IReadOnlyList<string> _bucketNames, string _originalField)
+        internal static IEnumerable<(SerializedObject so, SerializedProperty valProp, string bucketName)> FindOriginalProp(UnityEngine.Object target, IReadOnlyList<string> bucketNames, string originalField)
         {
-            SerializedObject so = new SerializedObject(_target);
+            SerializedObject so = new SerializedObject(target);
             SerializedProperty savedProps = so.FindProperty("m_SavedProperties");
 
             if (savedProps == null)
             {
 #if SAINTSFIELD_DEBUG
-                Debug.Log($"[{_target.name}] m_SavedProperties not found");
+                Debug.Log($"[{target.name}] m_SavedProperties not found");
 #endif
                 so.Dispose();
                 yield break;
@@ -41,7 +41,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
 
             bool found = false;
 
-            foreach (string bucketName in _bucketNames)
+            foreach (string bucketName in bucketNames)
             {
                 SerializedProperty bucket = savedProps.FindPropertyRelative(bucketName);
                 if (bucket == null)
@@ -53,7 +53,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                 {
                     SerializedProperty elem = bucket.GetArrayElementAtIndex(i);
                     string propName = elem.FindPropertyRelative("first")?.stringValue;
-                    if (propName == _originalField)
+                    if (propName == originalField)
                     {
                         SerializedProperty valProp = elem.FindPropertyRelative("second");
                         found = true;
@@ -67,6 +67,50 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                 so.Dispose();
             }
         }
+
+        internal static void DeleteOriginalProp(SerializedObject so, IReadOnlyList<string> bucketNames, string originalField)
+        {
+            SerializedProperty savedProps = so.FindProperty("m_SavedProperties");
+
+            if (savedProps == null)
+            {
+#if SAINTSFIELD_DEBUG
+                Debug.Log($"unable to find m_SavedProperties");
+#endif
+                return;
+            }
+
+            foreach (string bucketName in bucketNames)
+            {
+                SerializedProperty bucket = savedProps.FindPropertyRelative(bucketName);
+                if (bucket == null)
+                {
+#if SAINTSFIELD_DEBUG
+                    Debug.Log($"unable to find m_SavedProperties.bucketName in {bucketName}");
+#endif
+                    continue;
+                }
+
+                for (int i = 0; i < bucket.arraySize; i++)
+                {
+                    SerializedProperty elem = bucket.GetArrayElementAtIndex(i);
+                    string propName = elem.FindPropertyRelative("first")?.stringValue;
+                    if (propName == originalField)
+                    {
+#if SAINTSFIELD_DEBUG
+                        Debug.Log($"deleted {i} in {bucketName}");
+#endif
+                        bucket.DeleteArrayElementAtIndex(i);
+                        return;
+                    }
+                }
+            }
+
+#if SAINTSFIELD_DEBUG
+            Debug.Log($"unable to find {originalField}");
+#endif
+        }
+
 
         internal static void FixThisMaterial(Shader shader, IReadOnlyList<UnityEngine.Object> targets)
         {
@@ -84,7 +128,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                         int preLength = formerPrefix.Length;
                         formerly = attribute.Substring(preLength, attribute.Length - preLength - 1);
 #if SAINTSFIELD_DEBUG
-                        Debug.Log($"found {formerly}");
+                        Debug.Log($"found formerly {formerly}");
 #endif
                         break;
                     }
@@ -100,11 +144,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                 foreach (UnityEngine.Object editorTarget in targets)
                 {
                     MaterialProperty thisProp = MaterialEditor.GetMaterialProperty(new[] { editorTarget }, propName);
-                    IReadOnlyList<string> bucketNames = FormerlyUtils.GetBucketNames(thisProp.propertyType);
+                    IReadOnlyList<string> bucketNames = GetBucketNames(thisProp.propertyType);
 
                     SerializedObject foundSo = null;
                     foreach ((SerializedObject so, SerializedProperty valProp, string bucketName) in
-                             FormerlyUtils.FindOriginalProp(editorTarget, bucketNames, formerly))
+                             FindOriginalProp(editorTarget, bucketNames, formerly))
                     {
 #if SAINTSFIELD_DEBUG
                         Debug.Log($"found {valProp.propertyPath}");
@@ -113,8 +157,9 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                         (bool needUpdate, Action updateCallback) = AssignValue(thisProp, valProp, bucketName);
                         if (needUpdate)
                         {
-                            updateCallback.Invoke();
+                            DeleteOriginalProp(so, bucketNames, formerly);
                             so.ApplyModifiedProperties();
+                            updateCallback.Invoke();
                             break;
                         }
                     }
@@ -144,7 +189,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                 case ShaderPropertyType.Float:
                 case ShaderPropertyType.Range:
                 {
-                    float floatValue = bucketName == FormerlyUtils.BucketInts
+                    float floatValue = bucketName == BucketInts
                         ? valProp.intValue
                         : valProp.floatValue;
                     // ReSharper disable once CompareOfFloatsByEqualityOperator
@@ -166,7 +211,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                 }
                 case ShaderPropertyType.Int:
                 {
-                    int intValue = bucketName == FormerlyUtils.BucketFloats
+                    int intValue = bucketName == BucketFloats
                         ? (int)valProp.floatValue
                         : valProp.intValue;
                     return (thisProperty.intValue != intValue,

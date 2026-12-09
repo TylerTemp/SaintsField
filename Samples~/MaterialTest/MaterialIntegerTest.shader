@@ -20,7 +20,6 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        [BelowText(Hi_, there)]
 //        _TintText ("Tint", Color) = (1, 1, 1, 1)
 //
-//        _PreValue ("Original Value", Float) = 0
 //
 //        [InfoBox(_color.red.Check the tint_., warning)]
 //        [BelowInfoBox(This color is multiplied with the texture, info)]
@@ -57,6 +56,9 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        [SingleLine]
 //        _SingleBaseMap ("Base Map", 2D) = "white" {}
 //
+
+//        _PreValue ("Original Value", Float) = 0
+
         [FormerlySerializedAs(_PreValue)]
         _NewValue ("Updated Value", Float) = 0
 //
