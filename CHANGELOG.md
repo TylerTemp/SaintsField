@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.32.1 ##
+
+1.  MaterialEditor Fix: `FormerlySerializedAs` now drops the former field value after apply, make it behaves more like original
+2.  MaterialEditor Fix: refresh on changes, improve the behavior of Min/Max
+
 ## 5.32.0 ##
 
 1.  Experimental: Material Editor [#358](https://github.com/TylerTemp/SaintsField/issues/358)

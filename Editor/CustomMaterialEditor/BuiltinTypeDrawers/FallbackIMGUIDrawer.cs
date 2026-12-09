@@ -12,9 +12,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
     {
         private const float LockIconGutter = 27f;
 
-        private readonly MaterialEditor _materialEditor;
-        private MaterialProperty _property;
-        private readonly string _name;
         private readonly string _displayName;
 
         private string _label;
@@ -24,16 +21,14 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
         private readonly Label _labelElement;
 
-        public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
+        // public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
 
         public FallbackIMGUIDrawer(Init init)
         {
-            MaterialEditor editor = init.Editor;
+            SaintsMaterialEditor editor = init.Editor;
             MaterialProperty property = init.Prop;
-            _materialEditor = editor;
-            _property = property;
-            _name = property.name;
+            string name1 = property.name;
             _displayName = property.displayName;
             _label = property.displayName;
 
@@ -48,7 +43,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             IMGUIContainer field = new IMGUIContainer(() =>
             {
-                MaterialProperty live = MaterialEditor.GetMaterialProperty(editor.targets, _name);
+                MaterialProperty live = MaterialEditor.GetMaterialProperty(editor.targets, name1);
                 if (live == null)
                 {
                     return;
@@ -74,7 +69,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                         editor.ShaderProperty(rect, live, _label);
                         if (changed.changed)
                         {
-                            editor.PropertiesChanged();
+                            editor.SaintsPropertiesChanged();
                         }
                     }
 

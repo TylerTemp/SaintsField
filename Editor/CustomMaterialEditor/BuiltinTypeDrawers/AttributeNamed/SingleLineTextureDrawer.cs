@@ -12,9 +12,10 @@ using UnityEngine.UIElements;
 namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNamed
 {
     [SaintsMaterial("SingleLine")]
+    // ReSharper disable once UnusedType.Global
     public class SingleLineTextureDrawer: BuiltinTypeDrawer
     {
-        private readonly MaterialEditor _materialEditor;
+        private readonly SaintsMaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
         private readonly string _displayName;
@@ -33,7 +34,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNa
         private Texture _lastPreviewTexture;
         private IVisualElementScheduledItem _previewPolling;
 
-        public readonly UnityEvent<Texture, Texture> OnValueChanged = new UnityEvent<Texture, Texture>();
+        // public readonly UnityEvent<Texture, Texture> OnValueChanged = new UnityEvent<Texture, Texture>();
 
         public SingleLineTextureDrawer(Init init)
         {
@@ -188,8 +189,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNa
 
             _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
             _property.textureValue = newValue;
-            OnValueChanged.Invoke(evt.previousValue as Texture, newValue);
-            _materialEditor.PropertiesChanged();
+            // OnValueChanged.Invoke(evt.previousValue as Texture, newValue);
+            _materialEditor.SaintsPropertiesChanged();
 
             RefreshNormalFix();
         }

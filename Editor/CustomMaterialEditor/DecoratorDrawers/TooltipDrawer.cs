@@ -6,6 +6,7 @@ using UnityEngine.UIElements;
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
 {
     [SaintsMaterialDecorator("Tooltip")]
+    // ReSharper disable once UnusedType.Global
     public class TooltipDrawer: ISaintsMaterialDecorator
     {
         private readonly bool _error;

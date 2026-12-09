@@ -27,10 +27,10 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private bool _selfBare;
         private bool _selfSplit;
 
-        public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
+        // public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
 
-        public WrapIMGUIDrawer(MaterialEditor editor, MaterialProperty property, Type drawerType, string attrArgs)
+        public WrapIMGUIDrawer(SaintsMaterialEditor editor, MaterialProperty property, Type drawerType, string attrArgs)
         {
             string propName = property.name;
             _displayName = property.displayName;
@@ -77,7 +77,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
                         if (changed.changed)
                         {
-                            editor.PropertiesChanged();
+                            editor.SaintsPropertiesChanged();
                         }
                     }
 

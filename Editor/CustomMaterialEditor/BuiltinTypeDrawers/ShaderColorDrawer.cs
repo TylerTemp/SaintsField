@@ -11,14 +11,14 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 {
     public class ShaderColorDrawer: BuiltinTypeDrawer
     {
-        private readonly MaterialEditor _materialEditor;
+        private readonly SaintsMaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
         private readonly string _displayName;
         private readonly ColorField _field;
 
         private readonly FieldRowLockableElement _lock;
-        public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
+        // public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
         public ShaderColorDrawer(Init init)
         {
@@ -78,8 +78,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
             _property.colorValue = newValue;
-            OnValueChanged.Invoke(evt.previousValue, newValue);
-            _materialEditor.PropertiesChanged();
+            // OnValueChanged.Invoke(evt.previousValue, newValue);
+            _materialEditor.SaintsPropertiesChanged();
         }
 
 

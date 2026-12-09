@@ -1,7 +1,6 @@
 #if UNITY_6000_1_OR_NEWER
 using System;
 using System.Collections.Generic;
-using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
@@ -29,7 +28,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
 
         private readonly string _propName;
         private readonly SaintsMaterialEditor _editor;
-        private readonly BuiltinTypeDrawer _drawer;
         private HelpBox _helpBox;
 
         protected MinBaseDrawer(Init init)
@@ -41,7 +39,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
 
             _propName = init.Prop.name;
             _editor = init.Editor;
-            _drawer = init.Drawer;
         }
 
         public bool IsBelow() => false;
@@ -82,7 +79,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Min
             }
             editor.RegisterPropertyChangeUndo(prop.displayName);
             apply.Invoke();
-            editor.PropertiesChanged();
+            editor.SaintsPropertiesChanged();
         }
 
         public VisualElement CreateElement()

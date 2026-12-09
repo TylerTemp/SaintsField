@@ -13,17 +13,20 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
     public class KeywordOnDrawer: ISaintsMaterialDecorator
     {
         public bool IsBelow() => true;
-        public virtual bool Reverse => false;
+        protected virtual bool Reverse => false;
 
         // private readonly BuiltinTypeDrawer _drawer;
+        private readonly SaintsMaterialEditor _editor;
         private readonly bool _initError;
         private readonly string _initErrorMessage;
         private readonly string _keyword;
 
         private readonly string _propName;
 
-        public KeywordOnDrawer(Init init)
+        protected KeywordOnDrawer(Init init)
         {
+            _editor = init.Editor;
+
             ShaderTextureDrawer textDrawer =
                 // _drawer = init.Drawer;
                 init.Drawer as ShaderTextureDrawer;
@@ -98,6 +101,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
                 }
 
                 EditorUtility.SetDirty(material);
+                _editor.SaintsPropertiesChanged();
+
             }
         }
     }

@@ -1,12 +1,12 @@
-// using UnityEditor;
-// using UnityEngine;
-// using UnityEngine.Events;
-//
-// namespace SaintsField.Editor.Core
-// {
-//     public class SaintsAssetPostprocessor: AssetPostprocessor
-//     {
-//         public static readonly UnityEvent OnAnyEvent = new UnityEvent();
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace SaintsField.Editor.Core
+{
+    public class SaintsAssetPostprocessor: AssetPostprocessor
+    {
+        public static readonly UnityEvent OnAnyEvent = new UnityEvent();
 //
 //         public class OnAssignMaterialModelEventClass: UnityEvent<Material, Renderer>{}
 //         public static readonly OnAssignMaterialModelEventClass OnAssignMaterialModelEvent = new OnAssignMaterialModelEventClass();
@@ -17,15 +17,15 @@
 //             return null;
 //         }
 //
-//         public class OnPostprocessAllAssetsEventClass: UnityEvent<string[], string[], string[], string[]>{}
-//         public static readonly OnPostprocessAllAssetsEventClass OnPostprocessAllAssetsEvent = new OnPostprocessAllAssetsEventClass();
-//         private static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets,
-//             string[] movedAssets,
-//             string[] movedFromAssetPaths)
-//         {
-//             OnPostprocessAllAssetsEvent.Invoke(importedAssets, deletedAssets, movedAssets, movedFromAssetPaths);
-//             OnAnyEvent.Invoke();
-//         }
+        public class OnPostprocessAllAssetsEventClass: UnityEvent<string[], string[], string[], string[]>{}
+        public static readonly OnPostprocessAllAssetsEventClass OnPostprocessAllAssetsEvent = new OnPostprocessAllAssetsEventClass();
+        private static void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets,
+            string[] movedAssets,
+            string[] movedFromAssetPaths)
+        {
+            OnPostprocessAllAssetsEvent.Invoke(importedAssets, deletedAssets, movedAssets, movedFromAssetPaths);
+            OnAnyEvent.Invoke();
+        }
 //
 //         public class OnPostprocessAnimationEventClass: UnityEvent<GameObject, AnimationClip>{}
 //         public static readonly OnPostprocessAnimationEventClass OnPostprocessAnimationEvent = new OnPostprocessAnimationEventClass();
@@ -146,5 +146,5 @@
 //             OnPostprocessTexture3DEvent.Invoke(texture);
 //             OnAnyEvent.Invoke();
 //         }
-//     }
-// }
+    }
+}

@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using SaintsField.Editor.Core;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers;
 using SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNamed;
 using SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers;
@@ -27,16 +28,17 @@ namespace SaintsField.Editor.CustomMaterialEditor
         private string _allFieldId = "";
 
         private VisualElement _fieldsContainer;
+        private VisualElement _root;
 
         public override VisualElement CreateInspectorGUI()
         {
-            VisualElement root = new VisualElement();
+            _root = new VisualElement();
 
             _fieldsContainer = new VisualElement();
-            root.Add(_fieldsContainer);
+            _root.Add(_fieldsContainer);
             RefreshFieldsContainer();
 
-            root.Add(new VisualElement
+            _root.Add(new VisualElement
             {
                 name = "separator",
                 style =
@@ -47,7 +49,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 },
             });
 
-            root.Add(new IMGUIContainer(() =>
+            _root.Add(new IMGUIContainer(() =>
             {
                 if (target == null)
                 {
@@ -66,9 +68,27 @@ namespace SaintsField.Editor.CustomMaterialEditor
                 DoubleSidedGIField();
             }));
 
-            root.schedule.Execute(Tick).Every(250);
+            UIToolkitUtils.OnAttachToPanelOnceWithEnsure(_root, () =>
+            {
+                Undo.undoRedoPerformed += Tick;
+                SaintsAssetPostprocessor.OnPostprocessAllAssetsEvent.AddListener(Callback);
+                _root.RegisterCallback<DetachFromPanelEvent>(evt =>
+                {
+                    // ReSharper disable once InvertIf
+                    if (evt.target == _root)
+                    {
+                        SaintsAssetPostprocessor.OnPostprocessAllAssetsEvent.RemoveListener(Callback);
+                        Undo.undoRedoPerformed -= Tick;
+                    }
+                });
+                return;
 
-            return root;
+                void Callback(string[] importedAssets, string[] deletedAssets,
+                    string[] movedAssets,
+                    string[] movedFromAssetPaths) => Tick();
+            });
+
+            return _root;
         }
 
         private readonly HashSet<Type> _materialDrawerTypes = new HashSet<Type>();
@@ -103,6 +123,12 @@ namespace SaintsField.Editor.CustomMaterialEditor
             {
                 _allFieldId = "";
             }
+        }
+
+        public void SaintsPropertiesChanged()
+        {
+            PropertiesChanged();
+            _root.schedule.Execute(Tick);
         }
 
         private (bool rebuild, IReadOnlyDictionary<string, MaterialProperty> propsLookup) RefreshFieldsContainer()
@@ -223,7 +249,7 @@ namespace SaintsField.Editor.CustomMaterialEditor
 
         private void Tick()
         {
-            if (targets == null || targets.Length == 0 || _tickables.Count == 0)
+            if (targets == null || targets.Length == 0)
             {
                 return;
             }

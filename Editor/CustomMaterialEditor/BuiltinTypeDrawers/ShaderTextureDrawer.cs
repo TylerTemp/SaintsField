@@ -12,7 +12,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 {
     public class ShaderTextureDrawer: BuiltinTypeDrawer
     {
-        private readonly MaterialEditor _materialEditor;
+        private readonly SaintsMaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
         private readonly string _displayName;
@@ -29,7 +29,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
         private readonly bool _hintIfNormal;
         private bool _normalFixShown;
 
-        public readonly UnityEvent<ShaderTextureChanged, ShaderTextureChanged> OnValueChanged = new UnityEvent<ShaderTextureChanged, ShaderTextureChanged>();
+        // public readonly UnityEvent<ShaderTextureChanged, ShaderTextureChanged> OnValueChanged = new UnityEvent<ShaderTextureChanged, ShaderTextureChanged>();
 
         public ShaderTextureDrawer(Init init)
         {
@@ -206,7 +206,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _property.textureValue = newValue;
             // OnValueChanged.Invoke(evt.previousValue, newValue);
             OnChanged(evt.previousValue as Texture, newValue, _property.textureScaleAndOffset, _property.textureScaleAndOffset);
-            _materialEditor.PropertiesChanged();
 
             RefreshNormalFix();
         }
@@ -225,9 +224,13 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
                 new Vector4(previous.x, previous.y, newOffset.x, newOffset.y), evt.previousValue, newOffset);
         }
 
+        // ReSharper disable UnusedParameter.Local
         private void OnChanged(Texture oldTexture, Texture newTexture, Vector4 oldV4, Vector4 newV4)
+        // ReSharper enable UnusedParameter.Local
         {
-            OnValueChanged.Invoke(new ShaderTextureChanged(oldTexture, oldV4), new ShaderTextureChanged(newTexture, newV4));
+
+            _materialEditor.SaintsPropertiesChanged();
+            // OnValueChanged.Invoke(new ShaderTextureChanged(oldTexture, oldV4), new ShaderTextureChanged(newTexture, newV4));
         }
 
         private void ApplyScaleOffset(System.Func<Vector4, Vector4> combine, Vector4 previousValue, Vector4 newValue)
@@ -251,7 +254,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
             _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
             _property.textureScaleAndOffset = combined;
             OnChanged(_property.textureValue, _property.textureValue, previousValue, newValue);
-            _materialEditor.PropertiesChanged();
+            // _materialEditor.PropertiesChanged();
         }
 
         public override void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)

@@ -25,9 +25,9 @@ Shader "SaintsField/Samples/MaterialIntegerTest"
 //        [BelowInfoBox(This color is multiplied with the texture, info)]
 //        _TintBox ("Tint", Color) = (1, 1, 1, 1)
 //
-//        [Min(0)]
-//        [Max(10)]
-//        _IntensityMinMax ("Intensity", Float) = 1
+        [Min(0)]
+        [Max(10)]
+        _IntensityMinMax ("Intensity", Float) = 1
 //
 //        _UpperBound ("Upper Bound", Float) = 5
 //

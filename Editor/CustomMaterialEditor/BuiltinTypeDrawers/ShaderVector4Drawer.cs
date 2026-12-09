@@ -9,14 +9,14 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 {
     public class ShaderVector4Drawer: BuiltinTypeDrawer
     {
-        private readonly MaterialEditor _materialEditor;
+        private readonly SaintsMaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
         private readonly string _displayName;
         private readonly Vector4Field _field;
 
         private readonly FieldRowLockableElement _lock;
-        public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
+        // public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
         public ShaderVector4Drawer(Init init)
         {
@@ -75,8 +75,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 
             _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
             _property.vectorValue = newValue;
-            OnValueChanged.Invoke(evt.previousValue, newValue);
-            _materialEditor.PropertiesChanged();
+            // OnValueChanged.Invoke(evt.previousValue, newValue);
+            _materialEditor.SaintsPropertiesChanged();
         }
 
         public override void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)

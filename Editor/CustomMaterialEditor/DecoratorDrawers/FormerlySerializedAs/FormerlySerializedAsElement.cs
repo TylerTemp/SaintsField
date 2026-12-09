@@ -1,21 +1,17 @@
 #if UNITY_6000_1_OR_NEWER
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
-using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySerializedAs
 {
     public class FormerlySerializedAsElement: VisualElement
     {
-
-        private MaterialProperty _prop;
         private readonly IReadOnlyList<string> _bucketNames;
         private readonly string _originalField;
         private readonly string _propName;
@@ -25,7 +21,6 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
         public FormerlySerializedAsElement(SaintsMaterialEditor editor, MaterialProperty prop, string originalField, Object target, IReadOnlyList<string> bucketNames)
         {
             _editor = editor;
-            _prop = prop;
             _originalField = originalField;
             _bucketNames = bucketNames;
             _propName = prop.name;
@@ -104,12 +99,11 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
             }
 
             FormerlyUtils.FixThisMaterial(shader, seen.ToArray());
-            _editor.PropertiesChanged();
+            _editor.SaintsPropertiesChanged();
         }
 
         public void TickProp(MaterialProperty prop)
         {
-            _prop = prop;
             UpdateStatus(false).close?.Invoke();
         }
 
@@ -131,8 +125,10 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                     FormerlyUtils.DeleteOriginalProp(so, _bucketNames, _originalField);
                     so.ApplyModifiedProperties();
                     so.Dispose();
+                    _editor.RegisterPropertyChangeUndo(_propName);
                     updateCallback.Invoke();
                     UIToolkitUtils.SetDisplayStyle(this, DisplayStyle.None);
+                    _editor.SaintsPropertiesChanged();
                     return (null, null);
                 }
                 // _editor.PropertiesChanged();
@@ -142,7 +138,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                     FormerlyUtils.DeleteOriginalProp(so, _bucketNames, _originalField);
                     so.ApplyModifiedProperties();
                     updateCallback.Invoke();
-                    _editor.PropertiesChanged();
+                    _editor.SaintsPropertiesChanged();
                 }, so.Dispose);
             }
 

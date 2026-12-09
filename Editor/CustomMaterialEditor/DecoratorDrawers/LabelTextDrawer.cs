@@ -6,6 +6,7 @@ using UnityEngine.UIElements;
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers
 {
     [SaintsMaterialDecorator("LabelText")]
+    // ReSharper disable once UnusedType.Global
     public class LabelTextDrawer: ISaintsMaterialDecorator
     {
         public LabelTextDrawer(Init init)

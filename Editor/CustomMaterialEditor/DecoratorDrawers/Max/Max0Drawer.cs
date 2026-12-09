@@ -2,6 +2,7 @@
 namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.Max
 {
     [SaintsMaterialDecorator("Max")]
+    // ReSharper disable once UnusedType.Global
     public class Max0Drawer: MaxBaseDrawer
     {
         public Max0Drawer(Init init) : base(init)

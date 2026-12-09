@@ -10,14 +10,14 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNa
     [SaintsMaterial("Vector2")]
     public class ShaderVector2Drawer: BuiltinTypeDrawer
     {
-        private readonly MaterialEditor _materialEditor;
+        private readonly SaintsMaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
         private readonly string _displayName;
         private readonly Vector2Field _field;
 
         private readonly FieldRowLockableElement _lock;
-        public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
+        // public readonly UnityEvent<object, object> OnValueChanged = new UnityEvent<object, object>();
 
         public ShaderVector2Drawer(Init init)
         {
@@ -76,8 +76,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNa
 
             _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
             _property.vectorValue = newValue;
-            OnValueChanged.Invoke(evt.previousValue, evt.newValue);
-            _materialEditor.PropertiesChanged();
+            // OnValueChanged.Invoke(evt.previousValue, evt.newValue);
+            _materialEditor.SaintsPropertiesChanged();
         }
 
         public override void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)

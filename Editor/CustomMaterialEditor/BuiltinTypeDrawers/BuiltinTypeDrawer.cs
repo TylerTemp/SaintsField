@@ -7,9 +7,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 {
     public abstract class BuiltinTypeDrawer: BuiltinDrawer
     {
-        protected const string AlignedFieldUssClassName = "unity-base-field__aligned";
-
-        protected static readonly RichTextDrawer SharedRichTextDrawer = new RichTextDrawer();
+        private static readonly string AlignedFieldUssClassName = BaseField<UnityEngine.Object>.alignedFieldUssClassName;
+        private static readonly RichTextDrawer SharedRichTextDrawer = new RichTextDrawer();
 
         public abstract void SetLabel(string xml);
 

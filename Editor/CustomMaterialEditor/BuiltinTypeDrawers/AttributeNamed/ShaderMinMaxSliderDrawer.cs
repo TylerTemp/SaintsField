@@ -4,16 +4,16 @@ using SaintsField.Editor.Drawers.MinMaxSliderDrawer;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNamed
 {
     [SaintsMaterial("MinMaxSlider")]
+    // ReSharper disable once UnusedType.Global
     public class ShaderMinMaxSliderDrawer: BuiltinTypeDrawer
     {
-        private readonly MaterialEditor _materialEditor;
+        private readonly SaintsMaterialEditor _materialEditor;
         private MaterialProperty _property;
         private readonly string _name;
         private readonly string _displayName;
@@ -26,7 +26,7 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNa
         private readonly ShaderNumberSpec _minBound;
         private readonly ShaderNumberSpec _maxBound;
 
-        public readonly UnityEvent<Vector2, Vector2> OnValueChanged = new UnityEvent<Vector2, Vector2>();
+        // public readonly UnityEvent<Vector2, Vector2> OnValueChanged = new UnityEvent<Vector2, Vector2>();
 
         public ShaderMinMaxSliderDrawer(Init init)
         {
@@ -123,8 +123,8 @@ namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers.AttributeNa
 
             _materialEditor.RegisterPropertyChangeUndo(_property.displayName);
             _property.vectorValue = newValue;
-            OnValueChanged.Invoke(evt.previousValue, evt.newValue);
-            _materialEditor.PropertiesChanged();
+            // OnValueChanged.Invoke(evt.previousValue, evt.newValue);
+            _materialEditor.SaintsPropertiesChanged();
         }
 
         public override void Tick(IReadOnlyDictionary<string, MaterialProperty> propsLookup)
