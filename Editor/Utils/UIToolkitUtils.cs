@@ -51,48 +51,48 @@ namespace SaintsField.Editor.Utils
         }
 
         // will add uss for you
-        public static void SetKeepRotate(VisualElement element)
-        {
-            StyleSheet rotateUss = Util.LoadResource<StyleSheet>("UIToolkit/SaintsRotate.uss");
-            element.styleSheets.Add(rotateUss);
-            HelpKeepRotate(element);
-        }
+        // public static void SetKeepRotate(VisualElement element)
+        // {
+        //     StyleSheet rotateUss = Util.LoadResource<StyleSheet>("UIToolkit/SaintsRotate.uss");
+        //     element.styleSheets.Add(rotateUss);
+        //     HelpKeepRotate(element);
+        // }
 
         // already set up uss, just init the rotate processor
-        public static void HelpKeepRotate(VisualElement element)
-        {
-            element.AddToClassList("saints-rotate");
-            element.RegisterCallback<TransitionEndEvent>(_ =>
-            {
-                // Debug.Log(buttonRotator.style.rotate);
-                element.RemoveFromClassList("saints-rotate");
+        // public static void HelpKeepRotate(VisualElement element)
+        // {
+        //     element.AddToClassList("saints-rotate");
+        //     element.RegisterCallback<TransitionEndEvent>(_ =>
+        //     {
+        //         // Debug.Log(buttonRotator.style.rotate);
+        //         element.RemoveFromClassList("saints-rotate");
+        //
+        //         StyleRotate rotateReset = element.style.rotate;
+        //         rotateReset.value = new Rotate(0);
+        //         element.style.rotate = rotateReset;
+        //         // Debug.Log(buttonRotator.style.rotate);
+        //
+        //         element.schedule.Execute(() =>
+        //         {
+        //             element.AddToClassList("saints-rotate");
+        //             element.schedule.Execute(() =>
+        //             {
+        //                 TriggerRotate(element);
+        //                 // StyleRotate rotate = element.style.rotate;
+        //                 // rotate.value = new Rotate(360);
+        //                 // element.style.rotate = rotate;
+        //                 // Debug.Log($"restart to {buttonRotator.style.rotate}");
+        //             });
+        //         });
+        //     });
+        // }
 
-                StyleRotate rotateReset = element.style.rotate;
-                rotateReset.value = new Rotate(0);
-                element.style.rotate = rotateReset;
-                // Debug.Log(buttonRotator.style.rotate);
-
-                element.schedule.Execute(() =>
-                {
-                    element.AddToClassList("saints-rotate");
-                    element.schedule.Execute(() =>
-                    {
-                        TriggerRotate(element);
-                        // StyleRotate rotate = element.style.rotate;
-                        // rotate.value = new Rotate(360);
-                        // element.style.rotate = rotate;
-                        // Debug.Log($"restart to {buttonRotator.style.rotate}");
-                    });
-                });
-            });
-        }
-
-        public static void TriggerRotate(VisualElement element)
-        {
-            StyleRotate rotate = element.style.rotate;
-            rotate.value = new Rotate(360);
-            element.style.rotate = rotate;
-        }
+        // public static void TriggerRotate(VisualElement element)
+        // {
+        //     StyleRotate rotate = element.style.rotate;
+        //     rotate.value = new Rotate(360);
+        //     element.style.rotate = rotate;
+        // }
 
         // ReSharper disable once SuggestBaseTypeForParameter
         public static void FixLabelWidthUIToolkit(Label label)

@@ -31,6 +31,7 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
             public readonly CollectionFoldout Foldout;
             public readonly IntegerField ArraySizeField;
             public readonly ListView ListView;
+            public readonly VisualElement SearchRoot;
             public readonly ToolbarSearchField SearchField;
             public readonly VisualElement LoadingImage;
             public readonly ListViewPagerElement Pager;
@@ -44,36 +45,11 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
 
                 ArraySizeField = Foldout.ArraySizeField;
 
-                SearchField = new ToolbarSearchField
-                {
-                    style =
-                    {
-                        flexGrow = 1,
-                        flexShrink = 1,
-                        width = StyleKeyword.Auto,
-                    },
-                };
-                TextField searchTextField = SearchField.Q<TextField>();
-                searchTextField.style.position = Position.Relative;
-                LoadingImage = new Image
-                {
-                    image = Util.LoadResource<Texture2D>("refresh.png"),
-                    pickingMode = PickingMode.Ignore,
-                    tintColor = EColor.Gray.GetColor(),
-                    style =
-                    {
-                        position = Position.Absolute,
-                        right = 0,
-                        top = 1,
-                        width = 12,
-                        height = 12,
-                        visibility = Visibility.Hidden,
-                    },
-                };
-                searchTextField.Add(LoadingImage);
-                UIToolkitUtils.SetKeepRotate(LoadingImage);
-                LoadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(LoadingImage));
-                foldoutContent.Add(SearchField);
+                SearchContainerStruct searchContainer = SearchContainerStruct.Load();
+                SearchRoot = searchContainer.Root;
+                SearchField = searchContainer.ToolbarSearchField;
+                LoadingImage = searchContainer.LoadingImage;
+                foldoutContent.Add(SearchRoot);
 
                 VisualElement textInputElement = ArraySizeField.Q<VisualElement>(name: "unity-text-input");
                 if (textInputElement != null)
@@ -611,10 +587,10 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
                     }
                 });
 
-                bool curSearch = listViewWrapper.SearchField.style.display != DisplayStyle.None;
+                bool curSearch = listViewWrapper.SearchRoot.style.display != DisplayStyle.None;
                 menu.AddItem("Search", curSearch, () =>
                 {
-                    listViewWrapper.SearchField.style.display = curSearch ? DisplayStyle.None : DisplayStyle.Flex;
+                    listViewWrapper.SearchRoot.style.display = curSearch ? DisplayStyle.None : DisplayStyle.Flex;
                     if (curSearch)
                     {
                         listViewWrapper.SearchField.SetValueWithoutNotify("");
@@ -814,7 +790,7 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
             bool noSearch = !listDrawerSettingsAttribute.Searchable;
             if (noSearch)
             {
-                listViewWrapper.SearchField.style.display = DisplayStyle.None;
+                listViewWrapper.SearchRoot.style.display = DisplayStyle.None;
             }
 
             bool noPaging = listDrawerSettingsAttribute.NumberOfItemsPerPage <= 0;

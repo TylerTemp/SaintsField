@@ -108,39 +108,12 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
             }
             root.Add(foldout);
 
-            ToolbarSearchField searchField = new ToolbarSearchField
-            {
-                name = NameSearch(property),
-                style =
-                {
-                    display = attribute.Searchable ? DisplayStyle.Flex : DisplayStyle.None,
-                    flexGrow = 1,
-                    flexShrink = 1,
-                    width = StyleKeyword.Auto,
-                },
-            };
-            TextField searchTextField = searchField.Q<TextField>();
-            searchTextField.style.position = Position.Relative;
-            Image loadingImage = new Image
-            {
-                name = NameLoading(property),
-                image = Util.LoadResource<Texture2D>("refresh.png"),
-                pickingMode = PickingMode.Ignore,
-                tintColor = EColor.Gray.GetColor(),
-                style =
-                {
-                    position = Position.Absolute,
-                    right = 0,
-                    top = 1,
-                    width = 12,
-                    height = 12,
-                    visibility = Visibility.Hidden,
-                },
-            };
-            searchTextField.Add(loadingImage);
-            UIToolkitUtils.SetKeepRotate(loadingImage);
-            loadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(loadingImage));
-            foldout.Add(searchField);
+            SearchContainerStruct searchContainer = SearchContainerStruct.Load();
+            ToolbarSearchField searchField = searchContainer.ToolbarSearchField;
+            searchField.name = NameSearch(property);
+            searchContainer.Root.style.display = attribute.Searchable ? DisplayStyle.Flex : DisplayStyle.None;
+            searchContainer.LoadingImage.name = NameLoading(property);
+            foldout.Add(searchContainer.Root);
 
             ListView listView = new ListView
             {
@@ -197,7 +170,8 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
 
             CollectionFoldout foldout = container.Q<CollectionFoldout>(name: NameFoldout(property));
             ToolbarSearchField searchField = container.Q<ToolbarSearchField>(name: NameSearch(property));
-            Image loadingImage = container.Q<Image>(name: NameLoading(property));
+            VisualElement searchRoot = searchField.parent;
+            VisualElement loadingImage = container.Q<VisualElement>(name: NameLoading(property));
             ListView listView = container.Q<ListView>(name: NameListView(property));
             ListViewPagerElement pager = container.Q<ListViewPagerElement>(name: NamePager(property));
             ListViewFooterButtonsElement footerButtons =
@@ -548,7 +522,7 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
                     defaultSearch = true;
                 }
 
-                searchField.style.display = enabled ? DisplayStyle.Flex : DisplayStyle.None;
+                searchRoot.style.display = enabled ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!enabled)
                 {
                     searchField.value = "";
@@ -577,7 +551,7 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
                     }
                 });
 
-                bool searchEnabled = searchField.style.display != DisplayStyle.None;
+                bool searchEnabled = searchRoot.style.display != DisplayStyle.None;
                 menu.AddItem("Search", searchEnabled, () => SetSearchDisplay(!searchEnabled));
 
                 if (searchEnabled && extraSearchMethod.methodInfo != null)

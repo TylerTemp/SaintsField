@@ -227,16 +227,10 @@ namespace SaintsField.Editor.UIToolkitElements
 
             #region Search
 
-            ToolbarSearchField searchField = new ToolbarSearchField
-            {
-                style =
-                {
-                    display = listDrawerSettingsAttribute.Searchable ? DisplayStyle.Flex : DisplayStyle.None,
-                    flexGrow = 1,
-                    flexShrink = 1,
-                    width = StyleKeyword.Auto,
-                },
-            };
+            SearchContainerStruct searchContainer = SearchContainerStruct.Load();
+            ToolbarSearchField searchField = searchContainer.ToolbarSearchField;
+            VisualElement loadingImage = searchContainer.LoadingImage;
+            searchContainer.Root.style.display = listDrawerSettingsAttribute.Searchable ? DisplayStyle.Flex : DisplayStyle.None;
 
             searchField.RegisterCallback<KeyDownEvent>(evt =>
             {
@@ -250,28 +244,7 @@ namespace SaintsField.Editor.UIToolkitElements
                 }
             }, TrickleDown.TrickleDown);
 
-            TextField searchTextField = searchField.Q<TextField>();
-            searchTextField.style.position = Position.Relative;
-            Image loadingImage = new Image
-            {
-                image = Util.LoadResource<Texture2D>("refresh.png"),
-                pickingMode = PickingMode.Ignore,
-                tintColor = EColor.Gray.GetColor(),
-                style =
-                {
-                    position = Position.Absolute,
-                    right = 0,
-                    top = 1,
-                    width = 12,
-                    height = 12,
-                    visibility = Visibility.Hidden,
-                },
-            };
-            searchTextField.Add(loadingImage);
-            UIToolkitUtils.SetKeepRotate(loadingImage);
-            loadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(loadingImage));
-
-            listContent.Add(searchField);
+            listContent.Add(searchContainer.Root);
 
             #endregion
 
@@ -590,10 +563,10 @@ namespace SaintsField.Editor.UIToolkitElements
                     }
                 });
 
-                bool curSearch = searchField.style.display != DisplayStyle.None;
+                bool curSearch = searchContainer.Root.style.display != DisplayStyle.None;
                 genericDropdownMenu.AddItem("Search", curSearch, () =>
                 {
-                    searchField.style.display = curSearch ? DisplayStyle.None : DisplayStyle.Flex;
+                    searchContainer.Root.style.display = curSearch ? DisplayStyle.None : DisplayStyle.Flex;
                     if (curSearch)
                     {
                         searchField.SetValueWithoutNotify("");

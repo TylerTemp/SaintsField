@@ -111,10 +111,13 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.32.1**
+**5.32.2**
 
-1.  MaterialEditor Fix: `FormerlySerializedAs` now drops the former field value after apply, make it behaves more like original
-2.  MaterialEditor Fix: refresh on changes, improve the behavior of Min/Max
+1.  Fix: `ShowInInspector` now also back-write just like `Button`. Fix [#456](https://github.com/TylerTemp/SaintsField/issues/456)
+2.  Fix: Auto getters failed to get for GameObject fields
+3.  Imrpove: Toast now shows a timeout bar
+4.  Improve: improve the loading animation
+
 
 ## Usage ##
 

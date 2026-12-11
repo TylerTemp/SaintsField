@@ -191,8 +191,9 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
         private sealed class SaintsHashSetWrapper : VisualElement
         {
             public readonly CollectionFoldout Foldout;
+            public readonly VisualElement SearchRoot;
             public readonly ToolbarSearchField SearchField;
-            public readonly Image LoadingImage;
+            public readonly VisualElement LoadingImage;
             public readonly ListView ListView;
             public readonly ListViewPagerElement Pager;
             public readonly ListViewFooterButtonsElement FooterButtons;
@@ -207,36 +208,11 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
                 });
                 Foldout.contentContainer.style.marginLeft = 0;
 
-                SearchField = new ToolbarSearchField
-                {
-                    style =
-                    {
-                        flexGrow = 1,
-                        flexShrink = 1,
-                        width = StyleKeyword.Auto,
-                    },
-                };
-                TextField searchTextField = SearchField.Q<TextField>();
-                searchTextField.style.position = Position.Relative;
-                LoadingImage = new Image
-                {
-                    image = Util.LoadResource<Texture2D>("refresh.png"),
-                    pickingMode = PickingMode.Ignore,
-                    tintColor = EColor.Gray.GetColor(),
-                    style =
-                    {
-                        position = Position.Absolute,
-                        right = 0,
-                        top = 1,
-                        width = 12,
-                        height = 12,
-                        visibility = Visibility.Hidden,
-                    },
-                };
-                searchTextField.Add(LoadingImage);
-                UIToolkitUtils.SetKeepRotate(LoadingImage);
-                LoadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(LoadingImage));
-                Foldout.Add(SearchField);
+                SearchContainerStruct searchContainer = SearchContainerStruct.Load();
+                SearchRoot = searchContainer.Root;
+                SearchField = searchContainer.ToolbarSearchField;
+                LoadingImage = searchContainer.LoadingImage;
+                Foldout.Add(SearchRoot);
 
                 ListView = new ListView
                 {
@@ -321,7 +297,7 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
             SaintsHashSetWrapper wrapper = new SaintsHashSetWrapper(label, payload, inHorizontalLayout, targets,
                 richTextTagProvider, foldoutViewKey);
             wrapper.ListView.userData = payload;
-            wrapper.SearchField.style.display = attribute.Searchable ? DisplayStyle.Flex : DisplayStyle.None;
+            wrapper.SearchRoot.style.display = attribute.Searchable ? DisplayStyle.Flex : DisplayStyle.None;
             wrapper.Pager.style.display = attribute.NumberOfItemsPerPage > 0
                 ? DisplayStyle.Flex
                 : DisplayStyle.None;
@@ -524,14 +500,14 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
                 }
             });
 
-            bool searching = wrapper.SearchField.style.display != DisplayStyle.None;
+            bool searching = wrapper.SearchRoot.style.display != DisplayStyle.None;
             menu.AddItem("Search", searching, () =>
             {
                 if (!searching && !payload.DefaultSearch && !payload.ExtraSearch)
                 {
                     payload.DefaultSearch = true;
                 }
-                wrapper.SearchField.style.display = searching ? DisplayStyle.None : DisplayStyle.Flex;
+                wrapper.SearchRoot.style.display = searching ? DisplayStyle.None : DisplayStyle.Flex;
                 if (searching)
                 {
                     wrapper.SearchField.value = "";
@@ -546,7 +522,7 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
                     payload.DefaultSearch = !payload.DefaultSearch;
                     if (!payload.DefaultSearch && !payload.ExtraSearch)
                     {
-                        wrapper.SearchField.style.display = DisplayStyle.None;
+                        wrapper.SearchRoot.style.display = DisplayStyle.None;
                         wrapper.SearchField.value = "";
                     }
                     else
@@ -582,7 +558,7 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
                         payload.ExtraSearch = !payload.ExtraSearch;
                         if (!payload.DefaultSearch && !payload.ExtraSearch)
                         {
-                            wrapper.SearchField.style.display = DisplayStyle.None;
+                            wrapper.SearchRoot.style.display = DisplayStyle.None;
                             wrapper.SearchField.value = "";
                         }
                         else

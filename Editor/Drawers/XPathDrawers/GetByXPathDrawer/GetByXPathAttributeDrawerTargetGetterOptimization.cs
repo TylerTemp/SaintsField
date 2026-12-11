@@ -79,7 +79,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             Object[] results = componentsOnSelf
                 .Where(each => typeIsGameObject || interfaceType == null || interfaceType.IsInstanceOfType(each))
-                .SelectMany(each => SceneFilterComponent(each, type, fieldType))
+                .SelectMany(each => !typeIsGameObject && fieldType.IsInstanceOfType(each)
+                    ? new Object[] { each }
+                    : SceneFilterComponent(each, type, fieldType))
                 .Where(each => interfaceType == null || interfaceType.IsInstanceOfType(each))
                 .ToArray();
 

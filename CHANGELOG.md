@@ -3,7 +3,10 @@
 ## 5.32.2 ##
 
 1.  Fix: `ShowInInspector` now also back-write just like `Button`. Fix [#456](https://github.com/TylerTemp/SaintsField/issues/456)
-2.  Improve: improve the loading animation
+2.  Fix: Auto getters failed to get for GameObject fields
+3.  Imrpove: Toast now shows a timeout bar
+4.  Improve: improve the loading animation
+
 
 ## 5.32.1 ##
 

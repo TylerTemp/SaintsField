@@ -586,36 +586,10 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                 RefreshList();
             });
 
-            Image keyLoadingImage = new Image
-            {
-                image = Util.LoadResource<Texture2D>("refresh.png"),
-                pickingMode = PickingMode.Ignore,
-                tintColor = EColor.Gray.GetColor(),
-                style =
-                {
-                    position = Position.Absolute,
-                    right = 0,
-                    top = 1,
-                    width = 12,
-                    height = 12,
-                    visibility = Visibility.Hidden,
-                },
-            };
-            Image valueLoadingImage = new Image
-            {
-                image = Util.LoadResource<Texture2D>("refresh.png"),
-                pickingMode = PickingMode.Ignore,
-                tintColor = EColor.Gray.GetColor(),
-                style =
-                {
-                    position = Position.Absolute,
-                    right = 0,
-                    top = 1,
-                    width = 12,
-                    height = 12,
-                    visibility = Visibility.Hidden,
-                },
-            };
+            SearchContainerStruct keySearchContainer = SearchContainerStruct.Load();
+            SearchContainerStruct valueSearchContainer = SearchContainerStruct.Load();
+            VisualElement keyLoadingImage = keySearchContainer.LoadingImage;
+            VisualElement valueLoadingImage = valueSearchContainer.LoadingImage;
 
             ResponsiveLength keyWidth = saintsDictionaryAttribute?.KeyWidth ?? default;
 #if UNITY_6000_0_OR_NEWER
@@ -646,29 +620,12 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                             },
                         });
                     }
-                    ToolbarSearchField keySearch = keySearchField = new ToolbarSearchField
-                    {
-                        style =
-                        {
-                            display = saintsDictionaryAttribute?.Searchable ?? true
-                                ? DisplayStyle.Flex
-                                : DisplayStyle.None,
-                            marginRight = 3,
-                            width = StyleKeyword.None,
-                            minWidth = StyleKeyword.None,
-                            flexGrow = 1,
-                            flexShrink = 1,
-                        },
-                    };
-
-                    TextField searchTextField = keySearch.Q<TextField>();
-                    searchTextField.style.position = Position.Relative;
-
-                    searchTextField.Add(keyLoadingImage);
-                    UIToolkitUtils.SetKeepRotate(keyLoadingImage);
-                    keyLoadingImage.RegisterCallback<AttachToPanelEvent>(_ => keyLoadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(keyLoadingImage)));
-
-                    header.Add(keySearch);
+                    ToolbarSearchField keySearch = keySearchField = keySearchContainer.ToolbarSearchField;
+                    keySearchContainer.Root.style.display = saintsDictionaryAttribute?.Searchable ?? true
+                        ? DisplayStyle.Flex
+                        : DisplayStyle.None;
+                    keySearchContainer.Root.style.marginRight = 3;
+                    header.Add(keySearchContainer.Root);
                     keySearch.RegisterValueChangedCallback(evt =>
                     {
                         _asyncSearchItems.KeySearchText = evt.newValue;
@@ -815,29 +772,12 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                     }
 
                     // header.Add(new Label("Values"));
-                    ToolbarSearchField valueSearch = valueSearchField = new ToolbarSearchField
-                    {
-                        style =
-                        {
-                            display = saintsDictionaryAttribute?.Searchable ?? true
-                                ? DisplayStyle.Flex
-                                : DisplayStyle.None,
-                            marginRight = 3,
-                            width = StyleKeyword.None,
-                            minWidth = StyleKeyword.None,
-                            flexGrow = 1,
-                            flexShrink = 1,
-                        },
-                    };
-
-                    TextField searchTextField = valueSearch.Q<TextField>();
-                    searchTextField.style.position = Position.Relative;
-
-                    searchTextField.Add(valueLoadingImage);
-                    UIToolkitUtils.SetKeepRotate(valueLoadingImage);
-                    valueLoadingImage.RegisterCallback<AttachToPanelEvent>(_ => valueLoadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(valueLoadingImage)));
-
-                    header.Add(valueSearch);
+                    ToolbarSearchField valueSearch = valueSearchField = valueSearchContainer.ToolbarSearchField;
+                    valueSearchContainer.Root.style.display = saintsDictionaryAttribute?.Searchable ?? true
+                        ? DisplayStyle.Flex
+                        : DisplayStyle.None;
+                    valueSearchContainer.Root.style.marginRight = 3;
+                    header.Add(valueSearchContainer.Root);
                     valueSearch.RegisterValueChangedCallback(evt =>
                     {
                         // Debug.Log($"value search {evt.newValue}");
@@ -1024,7 +964,7 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                 // multiColumnListView.Rebuild();
             };
 
-            void RefreshSearchingStatus()
+            void RefreshSearchingStatusLocal()
             {
                 if (string.IsNullOrEmpty(_asyncSearchItems.KeySearchText) &&
                     string.IsNullOrEmpty(_asyncSearchItems.ValueSearchText))
@@ -1069,7 +1009,7 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                 }
 
                 DisplayStyle display = enabled ? DisplayStyle.Flex : DisplayStyle.None;
-                keySearchField.style.display = valueSearchField.style.display = display;
+                keySearchContainer.Root.style.display = valueSearchContainer.Root.style.display = display;
                 if (!enabled)
                 {
                     keySearchField.value = "";
@@ -1103,7 +1043,7 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
 
                 if(keySearchField != null && valueSearchField != null)
                 {
-                    bool searchOn = keySearchField.style.display != DisplayStyle.None;
+                    bool searchOn = keySearchContainer.Root.style.display != DisplayStyle.None;
 
                     genericDropdownMenu.AddItem("Search", searchOn, () =>
                     {
@@ -1123,7 +1063,7 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                                 }
                                 else
                                 {
-                                    RefreshSearchingStatus();
+                                    RefreshSearchingStatusLocal();
                                 }
                             });
                         }
@@ -1142,7 +1082,7 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                         genericDropdownMenu.AddItem("Object Search", objectNestedSearch, () =>
                         {
                             objectNestedSearch = !objectNestedSearch;
-                            RefreshSearchingStatus();
+                            RefreshSearchingStatusLocal();
                         });
                     }
                     else
@@ -1163,7 +1103,7 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                                 }
                                 else
                                 {
-                                    RefreshSearchingStatus();
+                                    RefreshSearchingStatusLocal();
                                 }
                             });
                         }
@@ -1238,8 +1178,6 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
                     {
                         valueLoadingImage.style.visibility = Visibility.Hidden;
                     }
-
-                    // Debug.Log("Search wait");
                     return;
                 }
 

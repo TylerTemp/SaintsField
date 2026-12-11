@@ -20,10 +20,8 @@
 }
 
 .saints-field-object-picker-loading {
-    /*width: 16px;*/
     height: 2px;
-    /*align-self: center;*/
-    /*visibility: hidden;*/
+    visibility: hidden;
 }
 
 .saints-field-object-picker-slider {

@@ -6,6 +6,7 @@ using System.Reflection;
 using SaintsField.Editor.Drawers.SaintsRowDrawer;
 using SaintsField.Editor.Drawers.SaintsWrapTypeDrawer;
 using SaintsField.Editor.Playa.Renderer.BaseRenderer;
+using SaintsField.Editor.UIToolkitElements;
 using SaintsField.Editor.Utils;
 using SaintsField.Playa;
 using SaintsField.Utils;
@@ -1070,31 +1071,26 @@ namespace SaintsField.Editor.Playa.Renderer.Table
                 DebounceSearchTime = double.MaxValue,
             };
 
-            _searchField = MakeSearchField("", SearchableAll, _ =>
+            SearchContainerStruct searchContainer = MakeSearchField("", SearchableAll, _ =>
             {
                 _asyncSearchItems.CurPageIndex = 0;
                 RefreshSearchingStatus(true);
             });
-            Add(_searchField);
+            _searchField = searchContainer.ToolbarSearchField;
+            Add(searchContainer.Root);
             RegisterCallback<AttachToPanelEvent>(_ => RefreshSearchingStatus());
             RegisterCallback<DetachFromPanelEvent>(_ => StopSearch());
             schedule.Execute(AdvanceSearch).Every(1);
         }
 
-        private ToolbarSearchField MakeSearchField(string text, bool searchable, Action<string> changed)
+        private SearchContainerStruct MakeSearchField(string text, bool searchable, Action<string> changed)
         {
-            ToolbarSearchField searchField = new ToolbarSearchField
-            {
-                style =
-                {
-                    display = searchable ? DisplayStyle.Flex : DisplayStyle.None,
-                    marginRight = 3,
-                    width = StyleKeyword.Auto,
-                    minWidth = 0,
-                    flexGrow = 1,
-                    flexShrink = 1,
-                },
-            };
+            SearchContainerStruct searchContainer = SearchContainerStruct.Load();
+            searchContainer.Root.style.display = searchable ? DisplayStyle.Flex : DisplayStyle.None;
+            searchContainer.Root.style.marginRight = 3;
+            ToolbarSearchField searchField = searchContainer.ToolbarSearchField;
+            searchField.style.minWidth = 0;
+            searchContainer.LoadingImage.name = "saints-table-search-loading";
             searchField.SetValueWithoutNotify(text);
             searchField.RegisterValueChangedCallback(evt => changed(evt.newValue));
             searchField.RegisterCallback<KeyDownEvent>(evt =>
@@ -1105,28 +1101,7 @@ namespace SaintsField.Editor.Playa.Renderer.Table
                 }
             }, TrickleDown.TrickleDown);
 
-            TextField searchTextField = searchField.Q<TextField>();
-            searchTextField.style.position = Position.Relative;
-            Image loadingImage = new Image
-            {
-                name = "saints-table-search-loading",
-                image = Util.LoadResource<Texture2D>("refresh.png"),
-                pickingMode = PickingMode.Ignore,
-                tintColor = EColor.Gray.GetColor(),
-                style =
-                {
-                    position = Position.Absolute,
-                    right = 0,
-                    top = 1,
-                    width = 12,
-                    height = 12,
-                    visibility = Visibility.Hidden,
-                },
-            };
-            searchTextField.Add(loadingImage);
-            UIToolkitUtils.SetKeepRotate(loadingImage);
-            loadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(loadingImage));
-            return searchField;
+            return searchContainer;
         }
 
         private void RegisterSearchColumn(string id, IEnumerable<string> propertyNames)
@@ -1146,14 +1121,14 @@ namespace SaintsField.Editor.Playa.Renderer.Table
                 style = { marginLeft = 3, marginRight = 3 },
             });
             SearchColumn column = _searchColumns[id];
-            ToolbarSearchField searchField = MakeSearchField(column.SearchText, SearchableCols, text =>
+            SearchContainerStruct searchContainer = MakeSearchField(column.SearchText, SearchableCols, text =>
             {
                 column.SearchText = text;
                 _asyncSearchItems.CurPageIndex = 0;
                 RefreshSearchingStatus(true);
             });
-            searchField.SetEnabled(column.PropertyNames.Length > 0);
-            headerContainer.Add(searchField);
+            searchContainer.ToolbarSearchField.SetEnabled(column.PropertyNames.Length > 0);
+            headerContainer.Add(searchContainer.Root);
             return headerContainer;
         }
 
@@ -1180,7 +1155,7 @@ namespace SaintsField.Editor.Playa.Renderer.Table
                     continue;
                 }
                 bool searchable = ReferenceEquals(field, _searchField) ? searchableAll : searchableCols;
-                field.style.display = searchable ? DisplayStyle.Flex : DisplayStyle.None;
+                field.parent.style.display = searchable ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!searchable)
                 {
                     field.SetValueWithoutNotify("");
@@ -1311,7 +1286,7 @@ namespace SaintsField.Editor.Playa.Renderer.Table
                 _asyncSearchItems.CachedFullSources = new List<int>(_asyncSearchItems.FullSources);
                 LocalUpdatePage(_asyncSearchItems.CurPageIndex);
             }
-            foreach (Image loadingImage in this.Query<Image>(name: "saints-table-search-loading").Build())
+            foreach (VisualElement loadingImage in this.Query<VisualElement>(name: "saints-table-search-loading").Build())
             {
                 loadingImage.style.visibility = _asyncSearchItems.Started && !_asyncSearchItems.Finished
                     ? Visibility.Visible : Visibility.Hidden;

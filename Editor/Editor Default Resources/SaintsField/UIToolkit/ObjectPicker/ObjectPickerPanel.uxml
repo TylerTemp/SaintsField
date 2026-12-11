@@ -2,7 +2,7 @@
     <Style src="project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/UIToolkit/ObjectPicker/ObjectPickerPanelStyle.uss?fileID=7433441132597879392&amp;guid=c0cdc7b2773f452784350c7ad762a89d&amp;type=3#ObjectPickerPanelStyle"/>
     <uie:ToolbarSearchField focusable="true" placeholder-text="Search" name="saints-field-object-picker-search" class="saints-field-object-picker-search"/>
     <ui:VisualElement name="saints-field-object-picker-loading" class="saints-field-object-picker-loading">
-        <SaintsField.Editor.UIToolkitElements.LinearProgress.LinearProgressIndeterminate name="" class="saints-field-object-picker-loading"/>
+        <SaintsField.Editor.UIToolkitElements.LinearProgress.LinearProgressIndeterminate name="LinearProgressIndeterminate"/>
     </ui:VisualElement>
     <ui:VisualElement class="saints-field-object-picker-toolbar-row">
         <ui:VisualElement class="saints-field-object-picker-toolbar-controls">

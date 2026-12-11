@@ -438,14 +438,6 @@ namespace SaintsField.Editor.Drawers.SaintsArrayTypeDrawer
 
             ToolbarSearchField wrapSearch = payload.SearchPager.ToolbarSearchField;
 
-            TextField searchTextField = wrapSearch.Q<TextField>();
-            searchTextField.style.position = Position.Relative;
-
-            searchTextField.Add(loadingImage);
-            UIToolkitUtils.SetKeepRotate(loadingImage);
-            loadingImage.RegisterCallback<AttachToPanelEvent>(_ => loadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(loadingImage)));
-            // _asyncSearchItems.LoadingImage = loadingImage;
-
             wrapSearch.RegisterValueChangedCallback(evt =>
             {
                 _asyncSearchItems.SearchText = evt.newValue;
