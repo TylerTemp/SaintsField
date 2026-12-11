@@ -3,10 +3,8 @@ using System.Linq;
 using System.Reflection;
 using SaintsField.Editor.Playa.Renderer.BaseRenderer;
 using SaintsField.Editor.Utils;
-using SaintsField.Playa;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
 {
@@ -19,7 +17,7 @@ namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
         }
 
 #if UNITY_2021_3_OR_NEWER
-        private System.Func<string, bool> _searchFunc;
+        private Func<string, bool> _searchFunc;
 #endif
         public override bool OnSearchField(string searchString)
         {
@@ -81,7 +79,7 @@ namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
         private static string GetNiceName(SaintsFieldWithInfo fieldWithInfo) =>
             ObjectNames.NicifyVariableName(GetName(fieldWithInfo));
 
-        private static Action<object> GetSetterOrNull(SaintsFieldWithInfo fieldWithInfo)
+        private Action<object> GetSetterOrNull(SaintsFieldWithInfo fieldWithInfo)
         {
             OnValueChangedAttribute onValueChanged = fieldWithInfo.PlayaAttributes?.OfType<OnValueChangedAttribute>().FirstOrDefault();
             string callback = "";
@@ -98,16 +96,20 @@ namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
                 }
                 return value =>
                 {
-                    fieldWithInfo.FieldInfo.SetValue(fieldWithInfo.Targets[0], value);
+                    (object rawMemberValue, object useTarget) = GetRefreshedTarget(fieldWithInfo, fieldWithInfo.Targets[0]);
+                    fieldWithInfo.FieldInfo.SetValue(useTarget, value);
                     if (!string.IsNullOrEmpty(callback))
                     {
-                        (object _, object useTarget) = GetRefreshedTarget(fieldWithInfo, fieldWithInfo.Targets[0]);
                         (string error, MemberInfo _, object _) = Util.GetOf<object>(callback, null, fieldWithInfo.SerializedProperty,
                             (MemberInfo)fieldWithInfo.FieldInfo ?? fieldWithInfo.PropertyInfo, useTarget, new[]{value});
                         if (error != "")
                         {
                             Debug.LogError(error);
                         }
+                    }
+                    if (ReflectUtils.TypeIsStruct(fieldWithInfo.Targets[0].GetType()))
+                    {
+                        BackWriteCallback(rawMemberValue, useTarget);
                     }
                     // Debug.Log(fieldWithInfo.SaintsSerializedProp?.propertyPath);
                     // SetAndApplySaintsSerialization(fieldWithInfo.SaintsSerializedProp, fieldWithInfo.FieldInfo.Name, value);
@@ -118,10 +120,10 @@ namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
             {
                 return value =>
                 {
-                    fieldWithInfo.PropertyInfo.SetValue(fieldWithInfo.Targets[0], value);
+                    (object rawMemberValue, object useTarget) = GetRefreshedTarget(fieldWithInfo, fieldWithInfo.Targets[0]);
+                    fieldWithInfo.PropertyInfo.SetValue(useTarget, value);
                     if (!string.IsNullOrEmpty(callback))
                     {
-                        (object _, object useTarget) = GetRefreshedTarget(fieldWithInfo, fieldWithInfo.Targets[0]);
                         (string error, MemberInfo _, object _) = Util.GetOf<object>(callback, null, fieldWithInfo.SerializedProperty,
                             (MemberInfo)fieldWithInfo.FieldInfo ?? fieldWithInfo.PropertyInfo, useTarget,
                             new[] { value });
@@ -130,18 +132,14 @@ namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
                             Debug.LogError(error);
                         }
                     }
+                    if (ReflectUtils.TypeIsStruct(fieldWithInfo.Targets[0].GetType()))
+                    {
+                        BackWriteCallback(rawMemberValue, useTarget);
+                    }
                 };
             }
 
             return null;
-
-            // MethodInfo prop = fieldWithInfo.PropertyInfo?.GetSetMethod(true);
-            // if (prop != null)
-            // {
-            //     return value => prop.Invoke(fieldWithInfo.Target, new[] {value});
-            // }
-
-            // return null;
         }
 
 //         private static void SetAndApplySaintsSerialization(SerializedProperty saintsSerializedProp, string fieldInfoName, object value)
