@@ -1,5 +1,6 @@
 #if UNITY_2021_3_OR_NEWER
 using System;
+using SaintsField.Editor.UIToolkitElements.LinearProgress;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
@@ -31,8 +32,12 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
 
         private readonly VisualElement _toaster;
         private readonly Image _customIcon;
+        private readonly LinearProgressDeterminate _countdownBar;
+        private readonly LinearProgressIndeterminate _loadingBar;
         private IVisualElementScheduledItem _dismissTask;
+        private IVisualElementScheduledItem _progressTask;
         private Action _action;
+        private long _durationMilliseconds;
         private long _remainingMilliseconds;
         private double _dismissAt;
         private bool _pointerOver;
@@ -58,19 +63,14 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
 
             _toaster = root.Q<VisualElement>("toaster");
             // Icon = root.Q<VisualElement>("icon");
-            VisualElement loadingIcon = root.Q<VisualElement>("loading-icon");
+            _countdownBar = root.Q<LinearProgressDeterminate>();
+            _loadingBar = root.Q<LinearProgressIndeterminate>();
             _customIcon = root.Q<Image>("custom-icon");
             _customIcon.scaleMode = ScaleMode.ScaleToFit;
             Text = root.Q<Label>("text");
             Description = root.Q<Label>("description");
             ActionButton = root.Q<Button>("action");
             CloseButton = root.Q<Button>("close");
-
-            UIToolkitUtils.OnAttachToPanelOnceWithEnsure(this, () =>
-            {
-                UIToolkitUtils.HelpKeepRotate(loadingIcon);
-                schedule.Execute(() => UIToolkitUtils.TriggerRotate(loadingIcon)).StartingIn(200);
-            });
 
             ActionButton.clicked += OnActionClicked;
             CloseButton.clicked += Dismiss;
@@ -190,6 +190,7 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
             _closeRequested = false;
             _useDefaultDuration = type != ToasterType.Loading && durationMilliseconds <= 0;
             _remainingMilliseconds = type == ToasterType.Loading ? 0 : Math.Max(0, durationMilliseconds);
+            _durationMilliseconds = _remainingMilliseconds;
             Text.text = message ?? string.Empty;
             SetType(type);
             ShowIcon(showIcon);
@@ -207,6 +208,10 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
 
             Type = type;
             _toaster.AddToClassList(GetTypeClass(type));
+            Color progressColor = GetProgressColor(type);
+            _countdownBar.SetColor(progressColor);
+            _loadingBar.SetColor(progressColor);
+            UpdateProgress();
         }
 
         public void ShowIcon(bool show)
@@ -257,6 +262,7 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
 
             _useDefaultDuration = false;
             _remainingMilliseconds = Math.Max(0, durationMilliseconds);
+            _durationMilliseconds = _remainingMilliseconds;
             StartDismissTimer();
         }
 
@@ -267,6 +273,7 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
             _remainingMilliseconds = double.IsPositiveInfinity(durationMilliseconds) || durationMilliseconds <= 0
                 ? 0
                 : (long)Math.Min(long.MaxValue, Math.Ceiling(durationMilliseconds));
+            _durationMilliseconds = _remainingMilliseconds;
             StartDismissTimer();
         }
 
@@ -283,6 +290,7 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
 
         private void StartDismissTimer()
         {
+            UpdateProgress();
             if (_closeRequested || _pointerOver || panel == null || _dismissTask != null || _remainingMilliseconds <= 0)
             {
                 return;
@@ -292,21 +300,40 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
             _dismissTask = schedule.Execute(() =>
             {
                 _dismissTask = null;
+                _remainingMilliseconds = 0;
                 RequestClose(AutoClosed);
             }).StartingIn(_remainingMilliseconds);
+            _progressTask = schedule.Execute(UpdateProgress).Every(16);
         }
 
         private void PauseDismissTimer()
         {
-            if (_dismissTask == null)
+            if (_dismissTask != null)
             {
-                return;
+                _remainingMilliseconds = Math.Max(0,
+                    (long)Math.Ceiling((_dismissAt - EditorApplication.timeSinceStartup) * 1000d));
+                _dismissTask.Pause();
+                _dismissTask = null;
             }
 
-            _remainingMilliseconds = Math.Max(0,
-                (long)Math.Ceiling((_dismissAt - EditorApplication.timeSinceStartup) * 1000d));
-            _dismissTask.Pause();
-            _dismissTask = null;
+            _progressTask?.Pause();
+            _progressTask = null;
+            UpdateProgress();
+        }
+
+        private void UpdateProgress()
+        {
+            bool loading = Type == ToasterType.Loading && !_closeRequested;
+            _loadingBar.style.display = loading ? DisplayStyle.Flex : DisplayStyle.None;
+            _countdownBar.style.display = !loading && !_closeRequested && _durationMilliseconds > 0
+                ? DisplayStyle.Flex
+                : DisplayStyle.None;
+            double remaining = _dismissTask == null
+                ? _remainingMilliseconds
+                : Math.Max(0, (_dismissAt - EditorApplication.timeSinceStartup) * 1000d);
+            _countdownBar.Progress = _durationMilliseconds > 0
+                ? (float)(remaining / _durationMilliseconds)
+                : 0;
         }
 
         private void RequestClose(UnityEvent<ToasterElement> closeEvent)
@@ -319,6 +346,20 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
             _closeRequested = true;
             PauseDismissTimer();
             closeEvent.Invoke(this);
+        }
+
+        private static Color GetProgressColor(ToasterType type)
+        {
+            // Lighter shades keep the progress visible against each toast's background.
+            return type switch
+            {
+                ToasterType.Success => new Color32(112, 220, 139, 255),
+                ToasterType.Info => new Color32(103, 194, 245, 255),
+                ToasterType.Warning => new Color32(255, 195, 92, 255),
+                ToasterType.Error => new Color32(255, 137, 137, 255),
+                ToasterType.Loading => new Color32(151, 202, 255, 255),
+                _ => new Color32(210, 210, 210, 255),
+            };
         }
 
         private static string GetTypeClass(ToasterType type)

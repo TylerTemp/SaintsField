@@ -8,16 +8,15 @@
     width: 16px;
     height: 16px;
     position: absolute;
-    top: 1px;
-    bottom: 1px;
-    left: 1px;
-    right: 0;
+    top: 50%;
+    left: 3px;
+    translate: 0 -50%;
 }
 
-.loading {
-    background-image: url("project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/refresh.png?fileID=2800000&guid=bfdf848cb00f1544db8f6a367acd4d8e&type=3#refresh");
-    -unity-background-image-tint-color: rgb(100, 232, 255);
-}
+/*.loading {*/
+/*    background-image: url("project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/refresh.png?fileID=2800000&guid=bfdf848cb00f1544db8f6a367acd4d8e&type=3#refresh");*/
+/*    -unity-background-image-tint-color: rgb(100, 232, 255);*/
+/*}*/
 
 .ok {
     background-image: url("project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/check.png?fileID=2800000&guid=ed18320f902c7d847bc9df6a063170d0&type=3#check");
@@ -35,8 +34,6 @@
 }
 
 .warning {
-    /*background-image: resource("d_PauseButton");*/
-    /*-unity-background-image-tint-color: rgb(151, 23, 255);*/
     background-image: resource("console.warnicon");
 }
 
@@ -75,17 +72,18 @@
 
 .progressBarContainer {
     position: absolute;
-    top: 0;
+    /*top: 0;*/
     bottom: 0;
     left: 0;
     right: 0;
-    height: 100%;
+    /*height: 100%;*/
     justify-content: flex-end;
+    height: 2px;
 }
 
-.progressBar {
-    background-color: rgb(0, 182, 255);
-    height: 2px;
-    opacity: 0.75;
-    width: 0;
-}
+/*.progressBar {*/
+/*    background-color: rgb(0, 182, 255);*/
+/*    height: 2px;*/
+/*    opacity: 0.75;*/
+/*    width: 0;*/
+/*}*/

@@ -1,5 +1,6 @@
 #if UNITY_2021_3_OR_NEWER
 using System.Collections.Generic;
+using SaintsField.Editor.UIToolkitElements.LinearProgress;
 using SaintsField.Editor.Utils;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -21,7 +22,8 @@ namespace SaintsField.Editor.UIToolkitElements
         private readonly VisualElement _error;
         private readonly VisualElement _pause;
         private readonly VisualElement _warning;
-        private readonly VisualElement _progressBar;
+        private readonly LinearProgressDeterminate _progressBar;
+        private readonly LinearProgressIndeterminate _loadingBar;
 
         // ReSharper disable once MemberCanBePrivate.Global
         public StatusIndicatorElement()
@@ -29,12 +31,13 @@ namespace SaintsField.Editor.UIToolkitElements
             _treeRowTemplate ??= Util.LoadResource<VisualTreeAsset>("UIToolkit/StatusIndicator/StatusIndicator.uxml");
             TemplateContainer root = _treeRowTemplate.CloneTree();
             root.pickingMode = PickingMode.Ignore;
-            Loading = root.Q<VisualElement>("Loading");
+            Loading = root.Q<VisualElement>("ProgressBarContainer");
+            _loadingBar = root.Q<LinearProgressIndeterminate>();
             _ok = root.Q<VisualElement>("OK");
             _error = root.Q<VisualElement>("Error");
             _pause = root.Q<VisualElement>("Pause");
             _warning = root.Q<VisualElement>("Warning");
-            _progressBar = root.Q<VisualElement>("ProgressBar");
+            _progressBar = root.Q<LinearProgressDeterminate>();
 
             _pendingTasks[Loading] = new List<IVisualElementScheduledItem>();
             _pendingTasks[_ok] = new List<IVisualElementScheduledItem>();
@@ -48,50 +51,33 @@ namespace SaintsField.Editor.UIToolkitElements
             _displayStatus[_warning] = false;
 
             hierarchy.Add(root);
-
-            UIToolkitUtils.OnAttachToPanelOnceWithEnsure(this, () =>
-            {
-                UIToolkitUtils.HelpKeepRotate(Loading);
-                schedule.Execute(() => UIToolkitUtils.TriggerRotate(Loading)).StartingIn(200);
-            });
+            EnsureHide(Loading);
         }
 
         // private bool _isLoading;
 
         public void EnsureLoading(bool needLoading, float progress)
         {
-            if (_displayStatus[Loading] == needLoading)
+            if (!needLoading)
             {
-                if (needLoading && progress >= 0)
-                {
-                    _progressBar.style.width = Length.Percent(progress * 100);
-                }
-                else
-                {
-                    _progressBar.style.width = 0;
-                }
-
+                EnsureHide(Loading);
                 return;
             }
 
-            _displayStatus[Loading] = needLoading;
-            // Debug.Log($"set to {needLoading}");
-            if(needLoading)
+            if (!_displayStatus[Loading])
             {
                 EnsureHide(_ok);
                 EnsureHide(_error);
                 EnsureHide(_pause);
                 EnsureHide(_warning);
                 PlayShow(Loading);
-                if (progress >= 0)
-                {
-                    _progressBar.style.width = Length.Percent(progress * 100);
-                }
             }
-            else
+
+            UIToolkitUtils.SetDisplayStyle(_progressBar, progress >= 0 ? DisplayStyle.Flex : DisplayStyle.None);
+            UIToolkitUtils.SetDisplayStyle(_loadingBar, progress >= 0 ? DisplayStyle.None : DisplayStyle.Flex);
+            if (progress >= 0)
             {
-                EnsureHide(Loading);
-                _progressBar.style.width = 0;
+                _progressBar.Progress = progress;
             }
         }
 
@@ -117,6 +103,8 @@ namespace SaintsField.Editor.UIToolkitElements
             }
 
             _displayStatus[Loading] = true;
+            UIToolkitUtils.SetDisplayStyle(_progressBar, DisplayStyle.None);
+            UIToolkitUtils.SetDisplayStyle(_loadingBar, DisplayStyle.Flex);
         }
 
         public void PlayOk()
@@ -235,6 +223,10 @@ namespace SaintsField.Editor.UIToolkitElements
         {
             _displayStatus[el] = true;
             CleanTasks(el);
+            if (el == Loading)
+            {
+                UIToolkitUtils.SetDisplayStyle(Loading, DisplayStyle.Flex);
+            }
 
             el.RemoveFromClassList("show");
 
@@ -264,6 +256,13 @@ namespace SaintsField.Editor.UIToolkitElements
             _displayStatus[el] = false;
             CleanTasks(el);
             el.RemoveFromClassList("show");
+            if (el == Loading)
+            {
+                UIToolkitUtils.SetDisplayStyle(Loading, DisplayStyle.None);
+                UIToolkitUtils.SetDisplayStyle(_loadingBar, DisplayStyle.None);
+                UIToolkitUtils.SetDisplayStyle(_progressBar, DisplayStyle.None);
+                _progressBar.Progress = 0;
+            }
         }
     }
 }

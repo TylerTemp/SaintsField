@@ -1,0 +1,32 @@
+:root {
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    flex-shrink: 0;
+    background-color: rgba(167, 202, 237, 0.25);
+}
+
+.saints-linear-progress__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(25, 118, 210);
+}
+
+#bar {
+    left: 0;
+    width: 0;
+    transition-property: width;
+    transition-duration: 0.4s;
+    transition-timing-function: linear;
+}
+
+.saints-linear-progress__bar--first {
+    left: -35%;
+    right: 100%;
+}
+
+.saints-linear-progress__bar--second {
+    left: -200%;
+    right: 100%;
+}

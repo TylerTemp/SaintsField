@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="LinearProgress.uss" />
+    <ui:VisualElement name="bar1" class="saints-linear-progress__bar saints-linear-progress__bar--first" picking-mode="Ignore" />
+    <ui:VisualElement name="bar2" class="saints-linear-progress__bar saints-linear-progress__bar--second" picking-mode="Ignore" />
+</ui:UXML>

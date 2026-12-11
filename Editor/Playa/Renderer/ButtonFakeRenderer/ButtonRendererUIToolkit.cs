@@ -257,9 +257,9 @@ namespace SaintsField.Editor.Playa.Renderer.ButtonFakeRenderer
                                 buttonUserData.WaiterHasError = true;
                             }
 
-                            (bool hasReturnValue, MethodRunnerUtil.ReturnValueInfo returnValue) =
+                            (bool runnerHasReturnValue, MethodRunnerUtil.ReturnValueInfo returnValue) =
                                 MethodRunnerUtil.GetReturnValue(methodRunner);
-                            if (!_buttonAttribute.HideReturnValue && hasReturnValue)
+                            if (!_buttonAttribute.HideReturnValue && runnerHasReturnValue)
                             {
                                 (VisualElement taskResult, bool taskIsNestedField) = UIToolkitEdit.UIToolkitValueEdit(
                                     null,

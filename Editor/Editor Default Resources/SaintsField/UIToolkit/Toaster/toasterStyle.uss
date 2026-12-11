@@ -77,16 +77,16 @@
     background-image: resource("console.infoicon");
 }
 
-.toaster__loading-icon {
+.toaster .toaster__progress {
     position: absolute;
-    top: 0;
     right: 0;
     bottom: 0;
     left: 0;
-    opacity: 0;
-    -unity-background-scale-mode: scale-to-fit;
-    background-image: url("project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/refresh.png?fileID=2800000&guid=bfdf848cb00f1544db8f6a367acd4d8e&type=3#refresh");
-    -unity-background-image-tint-color: rgb(230, 230, 230);
+    height: 2px;
+}
+
+.toaster__countdown #bar {
+    transition-duration: 0s;
 }
 
 .toaster__custom-icon {
@@ -100,10 +100,6 @@
 
 .toaster.toaster--custom-icon .toaster__icon {
     background-image: none;
-}
-
-.toaster--custom-icon .toaster__loading-icon {
-    display: none;
 }
 
 .toaster--custom-icon .toaster__custom-icon {
@@ -218,13 +214,14 @@
 
 .toaster--loading .toaster__icon {
     background-image: none;
+    display: none;
 }
 
-.toaster--loading .toaster__loading-icon {
-    opacity: 1;
+.toaster--loading.toaster--custom-icon .toaster__icon {
+    display: flex;
 }
 
-.toaster--hide-icon .toaster__icon,
+.toaster.toaster--hide-icon .toaster__icon,
 .toaster--hide-action .toaster__action,
 .toaster--hide-description .toaster__description,
 .toaster--hide-close .toaster__close {
