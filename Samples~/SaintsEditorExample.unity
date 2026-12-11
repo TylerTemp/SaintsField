@@ -5995,6 +5995,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb5c4c289077e214c96b88f8ff57242d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SaintsField.Samples::SaintsField.Issue456InspectorWriteBack
+  myStruct:
+    Direction: {x: -0.8941542, y: 0.44775912}
 --- !u!1 &690734318
 GameObject:
   m_ObjectHideFlags: 0
@@ -12399,6 +12401,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6a6fc18b0dead244a5a1d46a0e5885e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SaintsField.Samples::SaintsField.NewLoading
+  intDrop: 0
+  go: {fileID: 1872748882}
+  goCollider: {fileID: 2039869105}
 --- !u!1 &1276943131
 GameObject:
   m_ObjectHideFlags: 0

@@ -52,24 +52,6 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             Type type = compType ?? fieldType;
 
-            if(type == typeof(GameObject) || type.IsSubclassOf(typeof(GameObject)))
-            {
-                if (interfaceType != null)
-                {
-                    return ($"GameObject can not have interface type {interfaceType}", false, null);
-                }
-                if(property.serializedObject.targetObject is Component comp)
-                {
-                    // Debug.Log($"return go {go}");
-                    return ("", true, new[] { comp.gameObject });
-                }
-                if (property.serializedObject.targetObject is GameObject gameObject)
-                {
-                    return ("", true, new[] { gameObject });
-                }
-                return ("", false, Array.Empty<object>());
-            }
-
             Transform transform;
             switch (property.serializedObject.targetObject)
             {
@@ -86,15 +68,20 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             // Debug.Log($"{type}/{interfaceType}");
 
-            Component[] componentsOnSelf = transform.GetComponents(type);
+            bool typeIsGameObject = type == typeof(GameObject) || type.IsSubclassOf(typeof(GameObject));
+            Component[] componentsOnSelf = typeIsGameObject
+                ? new Component[] { transform }
+                : transform.GetComponents(type);
             if (componentsOnSelf.Length == 0)
             {
                 return ("", false, Array.Empty<object>());
             }
 
-            Component[] results = interfaceType == null
-                ? componentsOnSelf
-                : componentsOnSelf.Where(interfaceType.IsInstanceOfType).ToArray();
+            Object[] results = componentsOnSelf
+                .Where(each => typeIsGameObject || interfaceType == null || interfaceType.IsInstanceOfType(each))
+                .SelectMany(each => SceneFilterComponent(each, type, fieldType))
+                .Where(each => interfaceType == null || interfaceType.IsInstanceOfType(each))
+                .ToArray();
 
 #if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_GET_BY_XPATH
             Debug.Log($"#GetByXPath# GetComponentOptimized: {results.Length} valid values found: {string.Join<Object>(", ", results)}");
@@ -167,6 +154,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
 
             List<object> results = new List<object>();
+            bool typeIsGameObject = type == typeof(GameObject) || type.IsSubclassOf(typeof(GameObject));
 
             foreach (GameObject rootGameObject in scene.GetRootGameObjects())
             {
@@ -175,17 +163,34 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                     continue;
                 }
 
-                Component[] components = rootGameObject.GetComponentsInChildren(type, includeInactive);
-
-                if (interfaceType != null)
+                if (typeIsGameObject)
                 {
-                    components = components.Where(interfaceType.IsInstanceOfType).ToArray();
+                    Transform[] allGo = rootGameObject.GetComponentsInChildren<Transform>(includeInactive);
+                    foreach (Transform trans in allGo)
+                    {
+                        GameObject eachGo = trans.gameObject;
+                        if (!PrefabCanSignCheck(property.serializedObject.targetObject, eachGo))
+                        {
+                            continue;
+                        }
+                        results.AddRange(SceneFilterComponent(trans, type, fieldType)
+                            .Where(each => interfaceType == null || interfaceType.IsInstanceOfType(each)));
+                    }
                 }
+                else
+                {
+                    Component[] components = rootGameObject.GetComponentsInChildren(type, includeInactive);
 
-                results.AddRange(components
-                    .Where(each => PrefabCanSignCheck(property.serializedObject.targetObject, each))
-                    .SelectMany(each => SceneFilterComponent(each, type, fieldType))
-                );
+                    if (interfaceType != null)
+                    {
+                        components = components.Where(interfaceType.IsInstanceOfType).ToArray();
+                    }
+
+                    results.AddRange(components
+                        .Where(each => PrefabCanSignCheck(property.serializedObject.targetObject, each))
+                        .SelectMany(each => SceneFilterComponent(each, type, fieldType))
+                    );
+                }
             }
 
             // Debug.Log($"#GetByXPath# GetComponentInSceneOptimized: {results.Count} valid values found for {type}({interfaceType}), includeInactive={includeInactive}");
@@ -199,6 +204,12 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
         private static IEnumerable<Object> SceneFilterComponent(Component component, Type type, Type fieldType)
         {
+            if (type == typeof(GameObject) && fieldType.IsInstanceOfType(component.gameObject))
+            {
+                yield return component.gameObject;
+                yield break;
+            }
+
             if (fieldType != type)
             {
                 if(fieldType == typeof(GameObject))
@@ -245,15 +256,26 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                     continue;
                 }
 
-                Component findSelfComponent = interfaceType == null
-                    ? toCheck.GetComponent(type)
-                    : toCheck.GetComponents(type).FirstOrDefault(interfaceType.IsInstanceOfType);
+                Component findSelfComponent;
+                if (type == typeof(GameObject))
+                    findSelfComponent = toCheck.transform;
+                else if (interfaceType == null)
+                    findSelfComponent = toCheck.GetComponent(type);
+                else
+                    findSelfComponent = toCheck.GetComponents(type).FirstOrDefault(interfaceType.IsInstanceOfType);
 
                 if (findSelfComponent != null)
                 {
                     Object findResult = findSelfComponent;
 
-                    if (fieldType != type)
+                    if (type == typeof(GameObject) && fieldType.IsInstanceOfType(toCheck))
+                    {
+                        if (interfaceType == null || interfaceType.IsInstanceOfType(toCheck))
+                        {
+                            results.Add(toCheck);
+                        }
+                    }
+                    else if (fieldType != type)
                     {
                         if(fieldType == typeof(GameObject))
                         {
@@ -378,15 +400,11 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             if (typeIsGameObject)
             {
-                if (interfaceType != null)
-                {
-                    return ("", false, Array.Empty<object>());
-                }
-
                 results.AddRange(searchTargets
                     .Where(each => includeInactive || each.gameObject.activeInHierarchy)
                     .SelectMany(each => each.GetComponentsInChildren<Transform>(includeInactive))
-                    .Select(each => each.gameObject)
+                    .SelectMany(each => SceneFilterComponent(each, type, fieldType))
+                    .Where(each => interfaceType == null || interfaceType.IsInstanceOfType(each))
                     .Distinct()
                 );
 
@@ -570,7 +588,14 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             // Debug.Log($"fieldType={fieldType}, type={type}, propPath={targetProperty.propertyPath}");
             foreach (Component componentInParent in componentsInParents.Where(each => PrefabCanSignCheck(property.serializedObject.targetObject, each)))
             {
-                if (fieldType != type)
+                if (isGameObject && fieldType.IsInstanceOfType(componentInParent.gameObject))
+                {
+                    if (interfaceType == null || interfaceType.IsInstanceOfType(componentInParent.gameObject))
+                    {
+                        results.Add(componentInParent.gameObject);
+                    }
+                }
+                else if (fieldType != type)
                 {
                     if(fieldType == typeof(GameObject))
                     {
@@ -669,7 +694,14 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             // Debug.Log($"fieldType={fieldType}, type={type}, propPath={targetProperty.propertyPath}");
             foreach (Component componentInParent in fineComponents.Where(each => PrefabCanSignCheck(property.serializedObject.targetObject, each)))
             {
-                if (fieldType != type)
+                if (isGameObject && fieldType.IsInstanceOfType(componentInParent.gameObject))
+                {
+                    if (interfaceType == null || interfaceType.IsInstanceOfType(componentInParent.gameObject))
+                    {
+                        results.Add(componentInParent.gameObject);
+                    }
+                }
+                else if (fieldType != type)
                 {
                     if(fieldType == typeof(GameObject))
                     {

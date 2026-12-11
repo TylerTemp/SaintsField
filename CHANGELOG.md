@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.32.2 ##
+
+1.  Fix: `ShowInInspector` now also back-write just like `Button`. Fix [#456](https://github.com/TylerTemp/SaintsField/issues/456)
+2.  Improve: improve the loading animation
+
 ## 5.32.1 ##
 
 1.  MaterialEditor Fix: `FormerlySerializedAs` now drops the former field value after apply, make it behaves more like original

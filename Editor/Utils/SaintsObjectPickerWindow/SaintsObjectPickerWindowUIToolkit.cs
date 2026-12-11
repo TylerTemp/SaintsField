@@ -108,7 +108,7 @@ namespace SaintsField.Editor.Utils.SaintsObjectPickerWindow
         private ScrollView _blockView;
         private VisualElement _blockViewContent;
 
-        private Image _loadingImage;
+        private VisualElement _loadingImage;
 
         public static readonly ObjectBaseInfo NoneObjectInfo = new ObjectBaseInfo(null, "None", "", "");
 
@@ -217,10 +217,7 @@ namespace SaintsField.Editor.Utils.SaintsObjectPickerWindow
                 }
             });
 
-            _loadingImage = rootVisualElement.Q<Image>(name: "saints-field-object-picker-loading");
-            _loadingImage.image = Util.LoadResource<Texture2D>("refresh.png");
-            UIToolkitUtils.SetKeepRotate(_loadingImage);
-            _loadingImage.schedule.Execute(() => UIToolkitUtils.TriggerRotate(_loadingImage)).StartingIn(300);
+            _loadingImage = rootVisualElement.Q<VisualElement>(name: "saints-field-object-picker-loading");
 
             _pickerBody = rootVisualElement.Q<VisualElement>("saints-field-object-picker-body");
 
@@ -1071,18 +1068,15 @@ namespace SaintsField.Editor.Utils.SaintsObjectPickerWindow
 
         public readonly UnityEvent PleaseCloseMeEvent = new UnityEvent();
 
-        // private bool _closed;
+        private bool _closed;
         private void DoClose()
         {
-            // if (_closed)
-            // {
-            //     // Debug.Log("already closed");
-            //     return;
-            // }
+            if (!this || _closed)
+            {
+                return;
+            }
 
-            // Debug.Log("close!");
-            // _closed = true;
-            // Debug.Log("close this window");
+            _closed = true;
             // UI Toolkit has this weird issue that can not be close, but can be close from outside...
             // Close();
             PleaseCloseMeEvent.Invoke();
@@ -1136,12 +1130,19 @@ namespace SaintsField.Editor.Utils.SaintsObjectPickerWindow
 
         public void OnDestroy()
         {
+            _closed = true;
             OnDestroyEvent.Invoke();
         }
 
         public void OnLostFocus()
         {
-            DoClose();
+            EditorApplication.delayCall += () =>
+            {
+                if (this)
+                {
+                    DoClose();
+                }
+            };
         }
     }
 

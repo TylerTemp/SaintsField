@@ -85,5 +85,12 @@ namespace SaintsField.Samples.Scripts.IssueAndTesting.Testing
                 yield return new WaitForSeconds(3);
             }
         }
+
+        [Dropdown(nameof(Forever))] public int intDrop;
+
+        [GetInScene] public GameObject go;
+        [GetInScene(compType: typeof(Collider))] public GameObject goCollider;
+
+        public SaintsDictionary<int, string> dict;
     }
 }

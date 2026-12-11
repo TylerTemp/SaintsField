@@ -1195,20 +1195,7 @@ private async UniTask<string> AsyncUniTaskValue()
 
 [![video](https://github.com/user-attachments/assets/c6ee0aa7-2887-45f6-82dd-62e711893215)](https://github.com/user-attachments/assets/f131b677-f07c-409e-8bd6-a5237c501441)
 
-You can control each's show/hide/enable/disable with
-
-*   `AboveButtonShowIf`
-*   `AboveButtonHideIf`
-*   `BelowButtonShowIf`
-*   `BelowButtonHideIf`
-*   `PostFieldButtonShowIf`
-*   `PostFieldButtonHideIf`
-*   `AboveButtonDisableIf`
-*   `AboveButtonEnableIf`
-*   `BelowButtonDisableIf`
-*   `BelowButtonEnableIf`
-*   `PostFieldButtonDisableIf`
-*   `PostFieldButtonEnableIf`
+You can control each's show/hide/enable/disable with `[Above/Below]-Button-[Show/Hide/Enable/Disable]-If`
 
 They all shares the same syntax for show/hide/enable/disable-if
 
