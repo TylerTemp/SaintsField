@@ -105,7 +105,7 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
         private static bool ListItemPropertyFilter(Attribute each)
         {
             return each is not IPlayaSaintsEditorOnlyAttribute &&
-                   (each is IPlayaDownpourAttribute || each is PropertyAttribute);
+                   each is IPlayaDownpourAttribute or PropertyAttribute;
         }
 
         public override void OnDestroyUIToolkit()

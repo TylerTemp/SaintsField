@@ -178,10 +178,12 @@ namespace SaintsField.Editor.UIToolkitElements
 
                     evt.menu.AppendAction("Delete Element", _ =>
                     {
-                        if (CanRemove())
+                        if (!CanRemove())
                         {
-                            DeleteElement(propIndex);
+                            return;
                         }
+
+                        DeleteElement(propIndex);
                         property.serializedObject.ApplyModifiedProperties();
                     });
                 }));
@@ -472,7 +474,7 @@ namespace SaintsField.Editor.UIToolkitElements
 
                 if(property.arraySize != newSize)
                 {
-                    Resize(newSize);
+                    Resize(newSize, elementType);
                     LocalUpdatePage(_asyncSearchItems.CurPageIndex, numberOfItemsPerPageField.value);
                 }
                 else
@@ -502,7 +504,7 @@ namespace SaintsField.Editor.UIToolkitElements
                 {
                     return;
                 }
-                Resize(property.arraySize + 1);
+                Resize(property.arraySize + 1, elementType);
                 int totalVisiblePage = numberOfItemsPerPageField.value > 0
                     ? Mathf.CeilToInt((float)property.arraySize / numberOfItemsPerPageField.value)
                     : 1;
@@ -513,28 +515,42 @@ namespace SaintsField.Editor.UIToolkitElements
 
             listViewFooterButtons.RemoveButton.clicked += () =>
             {
-                List<int> curRemoveObjects = _listView.selectedIndices.ToList();
-                if (curRemoveObjects.Count == 0)
+                List<int> visibleIndices = _asyncSearchItems.ItemIndexToPropertyIndex;
+                int removable = property.arraySize - Mathf.Max(0, GetSizeLimits().min);
+                if (removable <= 0 || visibleIndices.Count == 0)
                 {
                     return;
                 }
 
-                int removable = GetSizeLimits().min < 0 ? property.arraySize : Mathf.Max(0, property.arraySize - GetSizeLimits().min);
-                foreach (int index in curRemoveObjects.Select(removeIndex => _asyncSearchItems.ItemIndexToPropertyIndex[removeIndex]).OrderByDescending(each => each).Take(removable))
+                List<int> selected = _listView.selectedIndices
+                    .Where(row => row >= 0 && row < visibleIndices.Count)
+                    .Select(row => visibleIndices[row])
+                    .Where(index => index < property.arraySize)
+                    .OrderByDescending(index => index)
+                    .Take(removable)
+                    .ToList();
+                // This is a Unity issue: the reported item, when nothing is selected, might get wrongly reported and it's kinda randomly
+                // so we always remove the last one
+                if (selected.Count == 0)
+                {
+                    int lastRow = visibleIndices.FindLastIndex(index => index < property.arraySize);
+                    if (lastRow < 0)
+                    {
+                        return;
+                    }
+                    selected.Add(visibleIndices[lastRow]);
+                }
+
+                foreach (int index in selected)
                 {
                     DeleteElement(index);
                 }
-
                 property.serializedObject.ApplyModifiedProperties();
-                property.serializedObject.Update();
-                numberOfItemsTopRightField.SetValueWithoutNotify(property.arraySize);
-                numberOfItemsTotalField.SetValueWithoutNotify(property.arraySize);
-
+                _listView.ClearSelection();
+                CheckArraySizeChange();
 #if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_LIST_DRAWER_SETTINGS
                 Debug.Log($"removed update page to {_asyncSearchItems.CurPageIndex}");
 #endif
-
-                _listView.schedule.Execute(() => LocalUpdatePage(_asyncSearchItems.CurPageIndex, numberOfItemsPerPageField.value));
             };
 
             #endregion
@@ -872,27 +888,84 @@ namespace SaintsField.Editor.UIToolkitElements
         private bool CanAdd() => GetSizeLimits().max < 0 || _property.arraySize < GetSizeLimits().max;
         private bool CanRemove() => _property.arraySize > Mathf.Max(0, GetSizeLimits().min);
 
-        private void Resize(int newSize)
+        private void Resize(int newSize, Type elementType)
         {
-            int oldSize = _property.arraySize;
-            _property.arraySize = newSize;
-            _property.serializedObject.ApplyModifiedProperties();
-            if (newSize > oldSize)
+            SerializedObject serializedObject = _property.serializedObject;
+            SerializedProperty size = _property.FindPropertyRelative("Array.size");
+            bool initializeDefaults = newSize > 0 && size.intValue == 0 && !size.hasMultipleDifferentValues;
+            if (serializedObject.isEditingMultipleObjects)
             {
-                for (int index = oldSize; index < newSize; index++)
+                serializedObject.ApplyModifiedProperties();
+                foreach (UnityEngine.Object target in serializedObject.targetObjects)
                 {
-                    UIToolkitUtils.UnlinkAddedArrayElementManagedReferences(_property, index, new HashSet<int> { index });
+                    using SerializedObject single = new SerializedObject(target);
+                    SerializedProperty array = single.FindProperty(_property.propertyPath);
+                    if (array is { isArray: true })
+                    {
+                        ResizeArray(array, newSize, elementType, initializeDefaults);
+                    }
                 }
+                serializedObject.Update();
+            }
+            else
+            {
+                ResizeArray(_property, newSize, elementType, initializeDefaults);
             }
             UpdateSizeLimits();
+        }
+
+        private static void ResizeArray(SerializedProperty array, int newSize, Type elementType, bool initializeDefaults)
+        {
+            int oldSize = array.arraySize;
+            if (oldSize == newSize)
+            {
+                return;
+            }
+            array.arraySize = newSize;
+            array.serializedObject.ApplyModifiedProperties();
+
+#if UNITY_2022_1_OR_NEWER  // START boxedValue
+            // for this we need to use the default value, while arraySize only fill default serialized value, not user code default value.
+            // for other cases, Unity's default behavior is to copy it's previous item, which need to be respected, thus only check 0 here
+            // initializeDefaults: for multiple targets editing
+            if (initializeDefaults && !typeof(UnityEngine.Object).IsAssignableFrom(elementType) &&
+                !elementType.IsPrimitive && !elementType.IsEnum)
+            {
+                for (int index = 0; index < newSize; index++)
+                {
+                    try
+                    {
+                        array.GetArrayElementAtIndex(index).boxedValue = Activator.CreateInstance(elementType, true);
+                        // Debug.Log($"set to {array.GetArrayElementAtIndex(index).boxedValue}");
+                    }
+#pragma warning disable CS0168 // Variable is declared but never used
+                    catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
+                    {
+                        // ignored
+#if SAINTSFIELD_DEBUG
+                        Debug.LogWarning(e);
+#endif
+                    }
+                }
+                array.serializedObject.ApplyModifiedProperties();
+            }
+#endif  // END boxedValue
+
+            for (int index = oldSize; index < newSize; index++)
+            {
+                UIToolkitUtils.UnlinkAddedArrayElementManagedReferences(array, index, new HashSet<int> { index });
+            }
         }
 
         private void DeleteElement(int index)
         {
             int oldSize = _property.arraySize;
             _property.DeleteArrayElementAtIndex(index);
+            // ReSharper disable once InvertIf
             if (_property.arraySize == oldSize)
             {
+                // Unity can clear an object reference on the first delete.
                 _property.DeleteArrayElementAtIndex(index);
             }
         }
