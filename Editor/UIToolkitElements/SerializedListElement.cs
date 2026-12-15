@@ -963,7 +963,8 @@ namespace SaintsField.Editor.UIToolkitElements
             int oldSize = _property.arraySize;
             _property.DeleteArrayElementAtIndex(index);
             // ReSharper disable once InvertIf
-            if (_property.arraySize == oldSize)
+            // In multi-object editing, an unchanged size can mean the user canceled Unity's delete dialog.
+            if (!_property.serializedObject.isEditingMultipleObjects && _property.arraySize == oldSize)
             {
                 // Unity can clear an object reference on the first delete.
                 _property.DeleteArrayElementAtIndex(index);

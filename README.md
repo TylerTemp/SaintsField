@@ -111,9 +111,10 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.32.3**
+**5.32.4**
 
-Fix: Struct value not got re-fetched for dropdown component [#457](https://github.com/TylerTemp/SaintsField/issues/457)
+1.  Fix: Unity Issue: when add element for an empty list, the default value is not used. [#449](https://github.com/TylerTemp/SaintsField/issues/449)
+2.  Fix: Possible OutOfIndex error when deleting elements from list/array
 
 ## Usage ##
 
