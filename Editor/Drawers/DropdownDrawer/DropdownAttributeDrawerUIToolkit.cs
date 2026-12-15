@@ -83,18 +83,19 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
                 () => Util.PropertyChangedCallback(property, info, onValueChangedCallback));
 
             // HelpBox helpBox = container.Q<HelpBox>(NameHelpBox(property));
+            bool alwaysRefreshParent = parent != null && parent.GetType().IsValueType;
 
             dropdownButtonField.FancyButton.MainButton.clicked += () =>
             {
                 object useParent = parent;
-                if(parent != null && parent.GetType().IsValueType)
+                if(alwaysRefreshParent)
                 {
                     (SerializedUtils.FieldOrProp _, object refreshedParent) =
                         SerializedUtils.GetFieldInfoAndDirectParent(property);
                     if (refreshedParent != null)
                     {
                         // Debug.Log($"rewrite parent {refreshedParent}");
-                        useParent = refreshedParent;
+                        parent = useParent = refreshedParent;
                     }
                 }
 

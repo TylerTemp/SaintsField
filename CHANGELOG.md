@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.32.3 ##
+
+Fix: Struct value not got re-fetched for dropdown component [#457](https://github.com/TylerTemp/SaintsField/issues/457)
+
 ## 5.32.2 ##
 
 1.  Fix: `ShowInInspector` now also back-write just like `Button`. Fix [#456](https://github.com/TylerTemp/SaintsField/issues/456)
