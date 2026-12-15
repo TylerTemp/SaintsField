@@ -86,6 +86,18 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
 
             dropdownButtonField.FancyButton.MainButton.clicked += () =>
             {
+                object useParent = parent;
+                if(parent != null && parent.GetType().IsValueType)
+                {
+                    (SerializedUtils.FieldOrProp _, object refreshedParent) =
+                        SerializedUtils.GetFieldInfoAndDirectParent(property);
+                    if (refreshedParent != null)
+                    {
+                        // Debug.Log($"rewrite parent {refreshedParent}");
+                        useParent = refreshedParent;
+                    }
+                }
+
                 AdvancedDropdownAttributeDrawer.GetMetaInfoAsync(
                     dropdownButtonField,
                     metaInfo =>
@@ -154,7 +166,7 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
                     property,
                     (PathedDropdownAttribute)saintsAttribute,
                     info,
-                    parent,
+                    useParent,
                     false
                 );
             };
