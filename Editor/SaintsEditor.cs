@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -27,6 +27,7 @@ using SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer;
 using SaintsField.Editor.Playa.Renderer.Table;
 using SaintsField.Editor.Playa.RendererGroup;
 using SaintsField.Editor.Playa.RendererGroup.DOTweenPlay;
+using SaintsField.Editor.Playa.Utils;
 using SaintsField.Editor.Utils;
 using SaintsField.Playa;
 using SaintsField.Utils;
@@ -719,270 +720,23 @@ namespace SaintsField.Editor
 
         public static IReadOnlyList<RendererGroupInfo> ChainSaintsFieldWithInfo(IReadOnlyList<SaintsFieldWithInfo> fieldWithInfosSorted, SerializedObject serializedObject, IMakeRenderer makeRenderer)
         {
-            List<RendererGroupInfo> rendererGroupInfos = new List<RendererGroupInfo>();
-            Dictionary<string, RendererGroupInfo> rootToRendererGroupInfo =
-                new Dictionary<string, RendererGroupInfo>();
-
-            RendererGroupInfo keepGroupingInfo = null;
-            string preAbsGroupBy = null;
-            // RendererGroupInfo lastGroupInfo = null;
-
-            int inherent = -1;
-            foreach (SaintsFieldWithInfo saintsFieldWithInfo in fieldWithInfosSorted)
+            var layout = new SaintsEditorUtils.LayoutWalk();
+            foreach (SaintsFieldWithInfo member in fieldWithInfosSorted)
             {
-                bool isNewInherent = saintsFieldWithInfo.InherentDepth != inherent;
-                inherent = saintsFieldWithInfo.InherentDepth;
-
-                // IReadOnlyList<ISaintsLayoutBase> layoutBases = saintsFieldWithInfo.LayoutBases;
-                // IReadOnlyList<ISaintsLayout> layouts = layoutBases.OfType<ISaintsLayout>().ToArray();
-
-                if (isNewInherent)
+                layout.BeginMember(member.InherentDepth);
+                foreach (SaintsFieldWithRenderer item in GetPlayaAndRenderer(member, serializedObject, makeRenderer))
                 {
-                    keepGroupingInfo = null;
-                    // Debug.Log($"set lastGroupInfo to null");
-                    // lastGroupInfo = null;
-                    preAbsGroupBy = null;
-                }
-
-                RendererGroupInfo useGroupInfo = keepGroupingInfo;
-
-                bool stopGrouping = false;
-
-                SaintsFieldWithRenderer[] playaAndRenderers = GetPlayaAndRenderer(saintsFieldWithInfo, serializedObject, makeRenderer).ToArray();
-                List<ISaintsLayoutToggle> layoutToggles = new List<ISaintsLayoutToggle>();
-
-                foreach (SaintsFieldWithRenderer rendererInfo in playaAndRenderers)
-                {
-                    // Debug.Log(rendererInfo);
-                    switch (rendererInfo.Playa)
+                    if (layout.TryApply(item.Playa, member.Targets))
                     {
-                        case ISaintsLayoutToggle layoutToggle:
-                            layoutToggles.Add(layoutToggle);
-                            break;
-                        case LayoutEndAttribute layoutEndAttribute:
-                        {
-                            // does not work with toggles, just clear it
-                            if(layoutToggles.Count > 0)
-                            {
-                                Debug.LogWarning($"layout toggles does not work with LayoutEnd. Please adjust the order of the attributes. ({string.Join(", ", layoutToggles)})");
-                                layoutToggles.Clear();
-                            }
-
-                            string endGroupBy = layoutEndAttribute.LayoutBy;
-                            if (endGroupBy == null)
-                            {
-                                useGroupInfo = null;
-                                stopGrouping = true;
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                Debug.Log($"Layout close null");
-#endif
-                            }
-                            else if (keepGroupingInfo == null)
-                            {
-                                // do nothing. End a layout when it's not in a layout is meaningless
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                Debug.Log($"Layout close with no scoop inside");
-#endif
-                            }
-                            else
-                            {
-                                if (endGroupBy.StartsWith("."))
-                                {
-                                    IReadOnlyList<string> closeGroupParts = JoinGroupBy(RuntimeUtil.SeparatePath(keepGroupingInfo.AbsGroupBy).ToArray(), RuntimeUtil.SeparatePath(endGroupBy).ToArray());
-                                    // string closeGroup;
-                                    // if(closeGroup.Contains('/'))
-                                    if(closeGroupParts.Count >= 2)
-                                    {
-                                        // List<string> splitCloseGroup = closeGroup.Split('/').ToList();
-                                        List<string> splitCloseGroup = new List<string>(closeGroupParts);
-                                        splitCloseGroup.RemoveAt(splitCloseGroup.Count - 1);
-                                        string openGroupTo = string.Join("/", splitCloseGroup);
-                                        if (!rootToRendererGroupInfo.TryGetValue(openGroupTo,
-                                                out keepGroupingInfo))
-                                        {
-                                            rootToRendererGroupInfo[openGroupTo] = keepGroupingInfo = new RendererGroupInfo
-                                            {
-                                                AbsGroupBy = openGroupTo,
-                                                Children = new List<RendererGroupInfo>(),
-                                                Config = new SaintsRendererGroup.Config(),
-                                                Targets = saintsFieldWithInfo.Targets,
-                                            };
-                                        }
-
-                                        useGroupInfo = keepGroupingInfo;
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                        Debug.Log($"keepGroupingInfo `{keepGroupingInfo.AbsGroupBy}`");
-#endif
-                                        stopGrouping = !useGroupInfo.Config.KeepGrouping;
-
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                        Debug.Log($"Layout close, {string.Join('/', closeGroupParts)}->{openGroupTo}: {keepGroupingInfo?.AbsGroupBy}");
-#endif
-                                    }
-                                    else
-                                    {
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                        Debug.Log($"Layout close, {string.Join('/', closeGroupParts)}: null");
-#endif
-                                        useGroupInfo = null;
-                                        stopGrouping = true;
-                                    }
-
-                                    // Debug.Log($"closeGroup={closeGroup}; endGroupBy={endGroupBy}; cur={string.Join(",", rootToRendererGroupInfo.Keys)}");
-                                }
-                                else
-                                {
-                                    string parentGroupBy;
-                                    if (endGroupBy.Contains('/'))
-                                    {
-                                        // List<string> endGroupBySplit = endGroupBy.Split('/').ToList();
-                                        List<string> endGroupBySplit = RuntimeUtil.SeparatePath(endGroupBy).ToList();
-                                        endGroupBySplit.RemoveAt(endGroupBySplit.Count - 1);
-                                        parentGroupBy = string.Join("/", endGroupBySplit);
-                                    }
-                                    else
-                                    {
-                                        parentGroupBy = "";
-                                    }
-
-                                    // Debug.Log($"parentGroupBy={parentGroupBy}/{endGroupBy}");
-
-                                    if (parentGroupBy != "" && rootToRendererGroupInfo.TryGetValue(parentGroupBy,
-                                            out RendererGroupInfo info))
-                                    {
-                                        keepGroupingInfo = useGroupInfo = info.Config.KeepGrouping
-                                            ? info
-                                            : null;
-
-                                        stopGrouping = !info.Config.KeepGrouping;
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                        Debug.Log($"Layout close, {endGroupBy}->{parentGroupBy}: {keepGroupingInfo?.AbsGroupBy}");
-#endif
-                                    }
-                                    else
-                                    {
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                        Debug.Log($"Layout close, {endGroupBy}: null");
-#endif
-                                        keepGroupingInfo = useGroupInfo = null;
-                                        stopGrouping = true;
-                                    }
-                                }
-                            }
-                        }
-                            break;
-
-                        case ISaintsLayout saintsGroup:
-                        {
-                            // Debug.Log(saintsGroup);
-                            string groupBy = saintsGroup.LayoutBy;
-                            if (groupBy.StartsWith("."))
-                            {
-                                string preGroupBy = keepGroupingInfo?.AbsGroupBy ?? preAbsGroupBy;
-                                if(preGroupBy != null)
-                                {
-                                    IReadOnlyList<string> joinGroupBy = JoinGroupBy(RuntimeUtil.SeparatePath(preGroupBy).ToArray(), RuntimeUtil.SeparatePath(groupBy).ToArray());
-                                    groupBy = string.Join('/', joinGroupBy);
-                                }
-                            }
-                            preAbsGroupBy = groupBy;
-                            // Debug.Log($"{saintsGroup}: {groupBy}({saintsGroup.LayoutBy})");
-
-                            (bool newRoot, RendererGroupInfo targetGroup) = GetOrCreateGroupInfo(rootToRendererGroupInfo, groupBy, saintsFieldWithInfo.Targets);
-                            if (newRoot)
-                            {
-                                // Debug.Log($"new root {saintsGroup}: {groupBy}({saintsGroup.LayoutBy})");
-                                rendererGroupInfos.Add(targetGroup);
-                            }
-                            // lastGroupInfo = targetGroup;
-                            // Debug.Log($"set lastGroupInfo to {targetGroup.AbsGroupBy}");
-
-                            SaintsRendererGroup.Config newConfig = new SaintsRendererGroup.Config
-                            {
-                                ELayout = saintsGroup.Layout,
-                                IsDoTween = saintsGroup is DOTweenPlayAttribute,
-                                MarginTop = saintsGroup.MarginTop,
-                                MarginBottom = saintsGroup.MarginBottom,
-                                PaddingLeft = saintsGroup.PaddingLeft,
-                                PaddingRight = saintsGroup.PaddingRight,
-                            };
-                            SaintsRendererGroup.Config oldConfig = targetGroup.Config;
-                            targetGroup.Config = new SaintsRendererGroup.Config
-                            {
-                                ELayout = newConfig.ELayout == 0? oldConfig.ELayout: newConfig.ELayout,
-                                IsDoTween = oldConfig.IsDoTween || newConfig.IsDoTween,
-                                MarginTop = newConfig.MarginTop >= 0? newConfig.MarginTop: oldConfig.MarginTop,
-                                MarginBottom = newConfig.MarginBottom >= 0? newConfig.MarginBottom: oldConfig.MarginBottom,
-                                PaddingLeft = Mathf.Approximately(newConfig.PaddingLeft, 0)? oldConfig.PaddingLeft: newConfig.PaddingLeft,
-                                PaddingRight = Mathf.Approximately(newConfig.PaddingRight, 0)? oldConfig.PaddingRight: newConfig.PaddingRight,
-                                KeepGrouping = saintsGroup.KeepGrouping,
-                                Toggles = (oldConfig?.Toggles ?? Array.Empty<ISaintsLayoutToggle>()).Concat(layoutToggles).ToArray(),
-                            };
-
-                            // Debug.Log($"targetGroup={targetGroup.AbsGroupBy}/Conf.Toggle={targetGroup.Config.Toggles.Count}");
-
-                            layoutToggles.Clear();
-
-                            stopGrouping = !targetGroup.Config.KeepGrouping;
-
-                            useGroupInfo = keepGroupingInfo = targetGroup;
-
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                            Debug.Log($"Layout item {groupBy}, newRoot={newRoot}, eLayout={targetGroup.Config.ELayout}, keepGroupingInfo={keepGroupingInfo?.AbsGroupBy}, useGroupInfo={useGroupInfo.AbsGroupBy}");
-#endif
-                        }
-                            break;
-                        default:
-                        {
-                            AbsRenderer renderer = rendererInfo.Renderer;
-                            if (renderer != null)
-                            {
-                                // bool isMethod = saintsFieldWithInfo.MethodInfo != null;
-                                // bool hasNoPlaya = saintsFieldWithInfo.PlayaAttributes.Count == 0;
-                                bool shouldDraw = SaintsFieldInfoShouldDraw(saintsFieldWithInfo);
-                                if(shouldDraw)
-                                {
-                                    // Debug.Log($"default item {renderer}/{rendererInfo.Playa}");
-
-                                    RendererGroupInfo endNode = new RendererGroupInfo
-                                    {
-                                        AbsGroupBy = preAbsGroupBy ?? "",
-                                        Children = new List<RendererGroupInfo>(),
-                                        Config = new SaintsRendererGroup.Config(),
-                                        Renderer = renderer,
-                                    };
-
-                                    if (useGroupInfo == null)
-                                    {
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                        Debug.Log($"Add normal field {saintsFieldWithInfo}/{rendererInfo.Playa}/{renderer}");
-#endif
-                                        rendererGroupInfos.Add(endNode);
-                                    }
-                                    else
-                                    {
-                                        useGroupInfo.Children.Add(endNode);
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                                        Debug.Log($"Add to `{useGroupInfo.AbsGroupBy}` group: {saintsFieldWithInfo}/{rendererInfo.Playa}; total={useGroupInfo.Children.Count}");
-#endif
-                                    }
-                                }
-                            }
-                        }
-                            break;
+                        continue;
+                    }
+                    if (item.Renderer != null && SaintsFieldInfoShouldDraw(member))
+                    {
+                        layout.AddRenderer(item.Renderer);
                     }
                 }
-
-                if (stopGrouping)
-                {
-                    keepGroupingInfo = null;
-                    preAbsGroupBy = null;
-                }
             }
-
-            // Debug.Log($"return rendererGroupInfos {rendererGroupInfos.Count}");
-
-            return rendererGroupInfos;
+            return layout.Roots;
         }
 
         public static bool SaintsFieldInfoShouldDraw(SaintsFieldWithInfo saintsFieldWithInfo)
@@ -1097,12 +851,12 @@ namespace SaintsField.Editor
                                 fieldWithInfo)));
                         continue;
                     }
-                    case LayoutTerminateHereAttribute _:
-                        tailRenderers.Add(new SaintsFieldWithRenderer(new LayoutEndAttribute(), null));
-                        continue;
-                    case LayoutCloseHereAttribute _:  // [Layout(".", keepGrouping: false), LayoutEnd(".")]
-                        tailRenderers.Add(new SaintsFieldWithRenderer(new LayoutEndAttribute("."), null));
-                        continue;
+                    // case LayoutTerminateHereAttribute _:
+                    //     tailRenderers.Add(new SaintsFieldWithRenderer(new LayoutEndAttribute(), null));
+                    //     continue;
+                    // case LayoutCloseHereAttribute _:
+                    //     tailRenderers.Add(new SaintsFieldWithRenderer(new LayoutEndAttribute("."), null));
+                    //     continue;
                 }
 
                 AbsRenderer attributeRenderer = null;
@@ -1307,106 +1061,6 @@ namespace SaintsField.Editor
                     }
                     break;
             }
-        }
-
-        private static (bool newRoot, RendererGroupInfo rendererGroupInfo) GetOrCreateGroupInfo(Dictionary<string, RendererGroupInfo> rootToRendererGroupInfo, string path, IReadOnlyList<object> targets)
-        {
-            bool newRoot = false;
-            if (!path.Contains('/'))
-            {
-                if(!rootToRendererGroupInfo.TryGetValue(path, out RendererGroupInfo info))
-                {
-                    newRoot = true;
-                    rootToRendererGroupInfo[path] = info = new RendererGroupInfo
-                    {
-                        AbsGroupBy = path,
-                        Children = new List<RendererGroupInfo>(),
-                        Config = new SaintsRendererGroup.Config(),
-                        Targets = targets,
-                    };
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                    Debug.Log($"Layout add node root default for {path}");
-#endif
-                }
-
-                return (newRoot, info);
-            }
-
-            // string[] groupByParts = path.Split('/');
-            string[] groupByParts = RuntimeUtil.SeparatePath(path).ToArray();
-            string rootGroup = groupByParts[0];
-            if (!rootToRendererGroupInfo.TryGetValue(rootGroup, out RendererGroupInfo accInfo))
-            {
-                newRoot = true;
-                rootToRendererGroupInfo[rootGroup] = accInfo = new RendererGroupInfo
-                {
-                    AbsGroupBy = rootGroup,
-                    Children = new List<RendererGroupInfo>(),
-                    Config = new SaintsRendererGroup.Config(),
-                    Targets = targets,
-                };
-
-
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                Debug.Log($"Layout add node root default for {rootGroup}");
-#endif
-            }
-
-            string pathAcc = rootGroup;
-
-            foreach (string part in groupByParts.Skip(1))
-            {
-                pathAcc += $"/{part}";
-                RendererGroupInfo found = accInfo.Children.FirstOrDefault(each => each.AbsGroupBy == pathAcc);
-                if (found == null)
-                {
-                    found = new RendererGroupInfo
-                    {
-                        AbsGroupBy = pathAcc,
-                        Children = new List<RendererGroupInfo>(),
-                        Config = new SaintsRendererGroup.Config(),
-                        Targets = targets,
-                    };
-                    accInfo.Children.Add(found);
-
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_LAYOUT
-                    Debug.Log($"Layout add node child default {pathAcc} under {accInfo.AbsGroupBy}");
-#endif
-                }
-                accInfo = found;
-            }
-
-            return (newRoot, accInfo);
-        }
-
-        // private static string JoinGroupBy(string layoutGroupByAcc, string curGroupBy)
-        private static IReadOnlyList<string> JoinGroupBy(IReadOnlyList<string> layoutGroupByAcc, IReadOnlyList<string> curGroupBy)
-        {
-            // List<string> ori = layoutGroupByAcc.Split('/').ToList();
-            List<string> ori = new List<string>(layoutGroupByAcc);
-
-            // foreach (string eachPart in curGroupBy.Split('/'))
-            foreach (string eachPart in curGroupBy)
-            {
-                switch (eachPart)
-                {
-                    case ".":
-                        break;
-                    case "..":
-                        if (ori.Count > 0)
-                        {
-                            ori.RemoveAt(ori.Count - 1);
-                        }
-
-                        break;
-                    default:
-                        ori.Add(eachPart);
-                        break;
-                }
-            }
-
-            // return ori.Count == 0? "": string.Join("/", ori);
-            return ori;
         }
 
         public static IEnumerable<string> GetSerializedProperties(SerializedObject serializedObject)

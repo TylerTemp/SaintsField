@@ -28,7 +28,7 @@ namespace SaintsField.Editor.Playa.RendererGroup
             public float MarginBottom;
             public float PaddingLeft;
             public float PaddingRight;
-            public IReadOnlyList<ISaintsLayoutToggle> Toggles;
+            public IReadOnlyList<ISaintsLayoutToggle> Toggles = Array.Empty<ISaintsLayoutToggle>();
         }
 
         private int _curSelected;
@@ -58,54 +58,20 @@ namespace SaintsField.Editor.Playa.RendererGroup
             _eLayout = config.ELayout;
             _foldout = !config.ELayout.HasFlagFast(ELayout.Collapse);
 
-            List<ToggleCheckInfo> toggleCheckInfos = new List<ToggleCheckInfo>(_config.Toggles.Count);
+            _toggleCheckInfos = config.Toggles.Select(toggle => GetToggleCheckInfo(toggle, containerObjects)).ToList();
+        }
 
-            foreach (ISaintsLayoutToggle configToggle in _config.Toggles)
+        internal static ToggleCheckInfo GetToggleCheckInfo(ISaintsLayoutToggle toggle, IReadOnlyList<object> targets)
+        {
+            ToggleType type = toggle switch
             {
-                switch (configToggle)
-                {
-                    case LayoutEnableIfAttribute layoutEnableIfAttribute:
-                        // layoutEnableIf.Add(layoutEnableIfAttribute);
-                        // Debug.Log(layoutEnableIfAttribute);
-                        toggleCheckInfos.Add(new ToggleCheckInfo
-                        (
-                            ToggleType.Enable,
-                            layoutEnableIfAttribute.ConditionInfos,
-                            containerObjects
-                        ));
-                        break;
-                    case LayoutReadOnlyAttribute layoutReadOnlyAttribute:
-                        toggleCheckInfos.Add(new ToggleCheckInfo
-                        (
-                            ToggleType.Disable,
-                            layoutReadOnlyAttribute.ConditionInfos,
-                            containerObjects
-                        ));
-                        break;
-
-                    case LayoutHideIfAttribute layoutHideIfAttribute:
-                        toggleCheckInfos.Add(new ToggleCheckInfo
-                        (
-                            ToggleType.Hide,
-                            layoutHideIfAttribute.ConditionInfos,
-                            containerObjects
-                        ));
-                        break;
-                    case LayoutShowIfAttribute layoutShowIfAttribute:
-                        toggleCheckInfos.Add(new ToggleCheckInfo
-                        (
-                            ToggleType.Show,
-                            layoutShowIfAttribute.ConditionInfos,
-                            containerObjects
-                        ));
-                        break;
-
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(configToggle), configToggle, null);
-                }
-            }
-
-            _toggleCheckInfos = toggleCheckInfos;
+                LayoutEnableIfAttribute _ => ToggleType.Enable,
+                LayoutReadOnlyAttribute _ => ToggleType.Disable,
+                LayoutHideIfAttribute _ => ToggleType.Hide,
+                LayoutShowIfAttribute _ => ToggleType.Show,
+                _ => throw new ArgumentOutOfRangeException(nameof(toggle), toggle, null),
+            };
+            return new ToggleCheckInfo(type, toggle.ConditionInfos, targets);
         }
 
         public void Add(string groupPath, ISaintsRenderer renderer)

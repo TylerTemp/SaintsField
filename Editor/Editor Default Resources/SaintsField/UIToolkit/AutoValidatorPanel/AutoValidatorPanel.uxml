@@ -1,0 +1,11 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <Style src="project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/UIToolkit/AutoValidatorPanel/AutoValidatorPanelStyle.uss?fileID=7433441132597879392&amp;guid=fc4d0aba1dac85240890a94dc0d1bb8c&amp;type=3#AutoValidatorPanelStyle"/>
+    <ui:Button text="Run" name="runButton"/>
+    <ui:VisualElement name="progress" class="progress">
+        <ui:VisualElement name="progressContainer" class="progressContainer">
+            <SaintsField.Editor.UIToolkitElements.LinearProgress.LinearProgressIndeterminate/>
+            <SaintsField.Editor.UIToolkitElements.LinearProgress.LinearProgressDeterminate/>
+        </ui:VisualElement>
+        <ui:Label name="progressText" text="89/100" class="progressText"/>
+    </ui:VisualElement>
+</ui:UXML>

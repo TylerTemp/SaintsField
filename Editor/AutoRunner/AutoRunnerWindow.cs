@@ -18,9 +18,6 @@ namespace SaintsField.Editor.AutoRunner
 {
     public class AutoRunnerWindow: AutoRunnerWindowBase
     {
-#if !UNITY_2019_4_OR_NEWER
-        [ListDrawerSettings]
-#endif
         [DefaultExpand] public SceneAsset[] sceneList = {};
 
         protected override IEnumerable<SceneAsset> GetSceneList() => sceneList;

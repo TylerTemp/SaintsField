@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.UnitDrawer;
 using SaintsField.Editor.Utils;
@@ -14,7 +15,7 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(PropRangeAttribute), true)]
-    public partial class PropRangeAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class PropRangeAttributeDrawer: SaintsPropertyDrawer  //, IAutoRunnerFixDrawer is now deprecated and will be deleted later
     {
         private struct MetaInfo
         {
@@ -237,7 +238,9 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
             return Util.BoundIntStep(newValue, metaInfo.MinValue, metaInfo.MaxValue, (int)step);
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(PropRangeAttribute))]
+        // this will always be a static method. We just assume that. User who define this is response that it's a static method
+        public static AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             MetaInfo metaInfo = GetMetaInfo(property, (PropRangeAttribute)propertyAttribute, memberInfo, parent);

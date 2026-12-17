@@ -2,38 +2,38 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using SaintsField.Editor.AutoRunner;
 using SaintsField.Playa;
 using SaintsField.Utils;
 using UnityEditor;
 using UnityEngine;
 
-namespace SaintsField.Editor.AutoRunner
+namespace SaintsField.Editor.AutoValidator
 {
-    public class AutoRunnerMenu: SaintsEditorWindow
+    public class AutoValidatorMenu: SaintsEditorWindow
     {
         [MenuItem(RuntimeUtil.MenuRoot + "Auto Validator...")]
         public static void OpenWindow()
         {
-            EditorWindow window = GetWindow<AutoRunnerMenu>(false, "SaintsField Auto Runner");
+            EditorWindow window = GetWindow<AutoValidatorMenu>(false, "SaintsField Auto Validator");
             window.Show();
         }
 
-        [Layout("Dropdown", ELayout.Horizontal)]
+        [LayoutStart("Dropdown", ELayout.Horizontal)]
         [
-            AdvancedDropdown(nameof(ShowDropdown)),
+            Dropdown(nameof(ShowDropdown)),
             OnValueChanged(nameof(TargetChanged)),
-            FieldLabelText("Select Target"),
-            FieldBelowSeparator,
+            NoLabel,
+            // FieldBelowSeparator,
         ]
-        public AutoRunnerWindow inspectTarget;
+        public AutoValidatorTargets inspectTarget;
 
-        [Layout("Dropdown")]
         [Button("Save"), ShowIf(nameof(EditorInlineInspectNoFile))]
         // ReSharper disable once UnusedMember.Local
         private void SaveToProject()
         {
             string defaultPath;
-            AutoRunnerWindow existSo = GetAllSo().FirstOrDefault();
+            AutoValidatorTargets existSo = GetAllSo().FirstOrDefault();
             if (existSo)
             {
                 defaultPath = Path.GetDirectoryName(AssetDatabase.GetAssetPath(existSo));
@@ -53,9 +53,11 @@ namespace SaintsField.Editor.AutoRunner
 
             AssetDatabase.CreateAsset(editorInlineInspect, path);
             AssetDatabase.SaveAssets();
-            inspectTarget = editorInlineInspect = AssetDatabase.LoadAssetAtPath<AutoRunnerWindow>(path);
+            inspectTarget = editorInlineInspect = AssetDatabase.LoadAssetAtPath<AutoValidatorTargets>(path);
             EditorRefreshTarget();
         }
+
+        [LayoutEnd]
 
         private bool EditorInlineInspectNoFile()
         {
@@ -72,23 +74,23 @@ namespace SaintsField.Editor.AutoRunner
             return string.IsNullOrEmpty(AssetDatabase.GetAssetPath(editorInlineInspect));
         }
 
-        [WindowInlineEditor(typeof(AutoRunnerEditor))]
-        public AutoRunnerWindow editorInlineInspect;
+        [WindowInlineEditor(typeof(AutoValidatorTargetsEditor))]
+        public AutoValidatorTargets editorInlineInspect;
 
-        private AdvancedDropdownList<AutoRunnerWindow> ShowDropdown()
+        private Dropdown<AutoValidatorTargets> ShowDropdown()
         {
-            AdvancedDropdownList<AutoRunnerWindow> down = new AdvancedDropdownList<AutoRunnerWindow>();
+            Dropdown<AutoValidatorTargets> down = new Dropdown<AutoValidatorTargets>();
 
             down.Add("New...", null);
 
-            AutoRunnerWindow[] allSo = GetAllSo().ToArray();
+            AutoValidatorTargets[] allSo = GetAllSo().ToArray();
 
             // ReSharper disable once InvertIf
             if(allSo.Length > 0)
             {
                 down.AddSeparator();
 
-                foreach (AutoRunnerWindow scriptableObject in allSo)
+                foreach (AutoValidatorTargets scriptableObject in allSo)
                 {
                     down.Add(scriptableObject.name, scriptableObject);
                 }
@@ -97,14 +99,14 @@ namespace SaintsField.Editor.AutoRunner
             return down;
         }
 
-        private static IEnumerable<AutoRunnerWindow> GetAllSo()
+        private static IEnumerable<AutoValidatorTargets> GetAllSo()
         {
-            string[] guids = AssetDatabase.FindAssets($"t:{nameof(AutoRunnerWindow)}");
+            string[] guids = AssetDatabase.FindAssets($"t:{nameof(AutoValidatorTargets)}");
 
             foreach (string guid in guids)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                AutoRunnerWindow autoRunner = AssetDatabase.LoadAssetAtPath<AutoRunnerWindow>(path);
+                AutoValidatorTargets autoRunner = AssetDatabase.LoadAssetAtPath<AutoValidatorTargets>(path);
                 if(autoRunner != null)
                 {
                     yield return autoRunner;
@@ -112,10 +114,11 @@ namespace SaintsField.Editor.AutoRunner
             }
         }
 
-        private void TargetChanged(AutoRunnerWindow so)
+        private void TargetChanged(AutoValidatorTargets so)
         {
             // Debug.Log($"changed to {so}");
-            editorInlineInspect = so? so: CreateInstance<AutoRunnerWindow>();
+            editorInlineInspect = so? so: CreateInstance<AutoValidatorTargets>();
+            editorInlineInspect.hideFlags &= ~HideFlags.HideAndDontSave;
             titleContent = new GUIContent(!so? "Pick or Create Auto Runner": $"Auto Runner: {so.name}");
             EditorRefreshTarget();
         }
@@ -126,10 +129,11 @@ namespace SaintsField.Editor.AutoRunner
         {
             if (editorInlineInspect)
             {
+                editorInlineInspect.hideFlags &= ~HideFlags.HideAndDontSave;
                 return;
             }
 
-            AutoRunnerWindow first = GetAllSo().FirstOrDefault(each => each);
+            AutoValidatorTargets first = GetAllSo().FirstOrDefault(each => each);
             if (!first)
             {
                 TargetChanged(null);

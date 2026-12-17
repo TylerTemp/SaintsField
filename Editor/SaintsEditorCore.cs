@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using SaintsField.Editor.Playa;
-using SaintsField.Editor.Playa.Renderer.BaseRenderer;
 using UnityEditor;
 
 namespace SaintsField.Editor

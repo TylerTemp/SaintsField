@@ -3,9 +3,10 @@ using System.Diagnostics;
 
 namespace SaintsField.Playa
 {
+    [Obsolete("Use `[LayoutEnd]` on the next property/field/method instead")]
     [Conditional("UNITY_EDITOR")]
     [AttributeUsage(AttributeTargets.Field | AttributeTargets.Method | AttributeTargets.Property, AllowMultiple = true)]
-    public class LayoutTerminateHereAttribute: Attribute, IPlayaSaintsEditorOnlyAttribute, ISaintsLayout
+    public class LayoutTerminateHereAttribute: Attribute
     {
         public string LayoutBy { get; }
         public ELayout Layout { get; }

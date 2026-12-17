@@ -4,11 +4,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using SaintsField.Editor.Playa.Renderer.BaseRenderer;
+using SaintsField.Editor.Playa.RendererGroup;
 using SaintsField.Editor.Utils;
 using SaintsField.Playa;
 using SaintsField.SaintsSerialization;
+using SaintsField.Utils;
 using UnityEditor;
 using UnityEngine;
+using RendererGroupInfo = SaintsField.Editor.SaintsEditor.RendererGroupInfo;
 
 namespace SaintsField.Editor.Playa.Utils
 {
@@ -145,221 +149,250 @@ namespace SaintsField.Editor.Playa.Utils
             Debug.Log(
                 $"showIfResult={showIfResult} (hasShow={hasShow}, show={show}, hide={hide})");
 #endif
-// #if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_SAINTS_EDITOR_DISABLE_ENABLE
-//             Debug.Log(
-//                 $"disableIfResult={disableIfResult} (disable={disable}, enable={enable})");
-// #endif
 
             return (showIfResult, disableIfResult);
         }
 
-        // public static IReadOnlyList<SerializedInfo> GetSaintsSerialized(Type monoClass)
-        // {
-        //     List<Type> types = ReflectUtils.GetSelfAndBaseTypesFromType(monoClass);
-        //
-        //     List<SerializedInfo> results = new List<SerializedInfo>();
-        //
-        //     // Debug.Log($"main={monoClass}; types={string.Join(", ", types)}");
-        //     // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
-        //     foreach (Type type in types)
-        //     {
-        //         // Debug.Log(type);
-        //         MemberInfo[] memberLis = type
-        //             .GetMembers(BindingFlags.Instance | BindingFlags.NonPublic |
-        //                         BindingFlags.Public | BindingFlags.DeclaredOnly);
-        //
-        //         foreach (MemberInfo memberInfo in memberLis)
-        //         {
-        //             if (memberInfo.Name.StartsWith("<") && memberInfo.Name.EndsWith(">k__BackingField"))
-        //             {
-        //                 continue;
-        //             }
-        //
-        //             SerializedInfo result;
-        //             switch (memberInfo)
-        //             {
-        //                 case FieldInfo fi:
-        //                 {
-        //                     result = GetSerializedInfo(fi, false, fi.FieldType);
-        //                     // Debug.Log($"{fi.FieldType.IsArray}.{fi.FieldType}");
-        //                 }
-        //                     break;
-        //                 case PropertyInfo pi:
-        //                 {
-        //                     result = GetSerializedInfo(pi, true, pi.PropertyType);
-        //                     // Debug.Log($"{pi.PropertyType.IsArray}.{pi.PropertyType.IsArray}");
-        //                 }
-        //                     break;
-        //                 default:
-        //                     continue;
-        //             }
-        //
-        //             if (result != null)
-        //             {
-        //                 results.Add(result);
-        //             }
-        //         }
-        //     }
-        //
-        //     // return results.Count > 0? (mainFilePath, results): default;
-        //     return results;
-        // }
+        public static (IReadOnlyList<SaintsFieldWithInfo> visibleMembers, IReadOnlyList<string> errors) GetVisibleMembers(
+            IEnumerable<SaintsFieldWithInfo> orderedMembers)
+        {
+            LayoutWalk layout = new LayoutWalk();
+            List<(SaintsFieldWithInfo member, RendererGroupInfo group)> visits = new List<(SaintsFieldWithInfo member, RendererGroupInfo group)>();
+            foreach (SaintsFieldWithInfo member in orderedMembers)
+            {
+                layout.BeginMember(member.InherentDepth);
+                foreach (IPlayaAttribute attribute in member.PlayaAttributes)
+                {
+                    layout.TryApply(attribute, member.Targets);
+                }
 
-//         private static SerializedInfo GetSerializedInfo(MemberInfo memberInfo, bool isProperty, Type targetType)
-//         {
-//             if (targetType == typeof(SaintsSerializedProperty))
-//             {
-//                 return null;
-//             }
-//
-//             Attribute[] attributes = ReflectCache.GetCustomAttributes<Attribute>(memberInfo);
-//             bool hasNonSer = false;
-//             bool hasSaintsSer = false;
-//             foreach (Attribute attribute in attributes)
-//             {
-//                 switch (attribute)
-//                 {
-//                     case NonSerializedAttribute _:
-//                         hasNonSer = true;
-//                         break;
-//                     case SaintsSerializedAttribute _:
-//                         hasSaintsSer = true;
-//                         break;
-//                 }
-//             }
-//
-//             if (hasNonSer && !hasSaintsSer)
-//             {
-//                 return null;
-//             }
-//
-//             SaintsTargetCollection targetCollection = SaintsTargetCollection.FieldOrProperty;
-//             Type elementType = null;
-//             if (targetType.IsArray)
-//             {
-//                 targetCollection = SaintsTargetCollection.Array;
-//                 elementType = targetType.GetElementType();
-//             }
-//             else
-//             {
-//                 Type lisType = GetList(targetType);
-//                 // ReSharper disable once InvertIf
-//                 if (lisType != null)
-//                 {
-//                     targetCollection = SaintsTargetCollection.List;
-//                     elementType = lisType.GetGenericArguments()[0];
-//                 }
-//             }
-//
-//             Type checkingType = targetCollection == SaintsTargetCollection.FieldOrProperty
-//                 ? targetType
-//                 : elementType;
-//
-//             Debug.Assert(checkingType != null, targetType);
-//
-//             // ReSharper disable once PossibleNullReferenceException
-//             bool checkingIsEnum = checkingType.IsEnum;
-//
-//             // ReSharper disable once PossibleNullReferenceException
-//             string fillTypeNameWithNameSpace = checkingType.FullName.Replace('+', '.');
-//
-//             if (!checkingIsEnum && IsGeneralClassOrStruct(checkingType))
-//             {
-//                 if (!checkingType.IsDefined(typeof(SerializableAttribute)))
-//                 {
-//                     return null;
-//                 }
-//
-//                 SerializedInfo r = new SerializedInfo(memberInfo.Name, fillTypeNameWithNameSpace, isProperty, targetCollection, SaintsPropertyType.ClassOrStruct);
-//
-//                 // class/struct check
-//                 foreach (MemberInfo subMember in checkingType
-//                              .GetMembers(BindingFlags.Instance | BindingFlags.NonPublic |
-//                                          BindingFlags.Public | BindingFlags.DeclaredOnly))
-//                 {
-//                     SerializedInfo subSerInfo;
-//                     switch (subMember)
-//                     {
-//                         case FieldInfo fi:
-//                             subSerInfo = GetSerializedInfo(fi, false, fi.FieldType);
-//                             break;
-//                         case PropertyInfo pi:
-//                             subSerInfo = GetSerializedInfo(pi, true, pi.PropertyType);
-//                             break;
-//                         default:
-//                             continue;
-//                     }
-//
-//                     if (subSerInfo != null)
-//                     {
-//                         r.SubFields.Add(subSerInfo);
-//                     }
-//                 }
-//
-//                 return r.SubFields.Count > 0 ? r : null;
-//             }
-//
-//             if (!checkingIsEnum)
-//             {
-//                 return null;
-//             }
-//
-//             Type underType = checkingType.GetEnumUnderlyingType();
-//             bool isLong = underType == typeof(long);
-//             if (isLong)
-//             {
-//                 return new SerializedInfo(memberInfo.Name, fillTypeNameWithNameSpace, isProperty, targetCollection,
-//                     SaintsPropertyType.EnumLong);
-//             }
-//
-// #if UNITY_2022_1_OR_NEWER
-//             bool isULong = underType == typeof(ulong);
-//             if (isULong)
-//             {
-//                 return new SerializedInfo(memberInfo.Name, fillTypeNameWithNameSpace, isProperty, targetCollection,
-//                     SaintsPropertyType.EnumULong);
-//             }
-// #endif
-//
-//             return null;
-//         }
+                if ((member.FieldInfo != null || member.PropertyInfo != null || member.MethodInfo != null)
+                    && SaintsEditor.SaintsFieldInfoShouldDraw(member))
+                {
+                    visits.Add((member, layout.Current));
+                }
+            }
 
-        // public static Type GetList(Type currentType)
-        // {
-        //     if (!typeof(IEnumerable).IsAssignableFrom(currentType))
-        //     {
-        //         return null;
-        //     }
-        //
-        //     // ReSharper disable once LoopCanBeConvertedToQuery
-        //     foreach (Type baseType in ReflectUtils.GetGenBaseTypes(currentType))
-        //     {
-        //         if (baseType.GetGenericTypeDefinition() == typeof(List<>))
-        //         {
-        //             return baseType;
-        //         }
-        //     }
-        //
-        //     return null;
-        // }
-        //
-        // private static bool IsGeneralClassOrStruct(Type type)
-        // {
-        //     if (typeof(UnityEngine.Object).IsAssignableFrom(type))
-        //     {
-        //         return false;
-        //     }
-        //
-        //     if (type == typeof(SaintsSerializedProperty))
-        //     {
-        //         return false;
-        //     }
-        //
-        //     if (type.IsPrimitive || type == typeof(string) || type == typeof(decimal) || type.IsEnum)
-        //     {
-        //         return false;
-        //     }
-        //     return type.IsClass || (type.IsValueType && !type.IsPrimitive && !type.IsEnum);
-        // }
+            HashSet<RendererGroupInfo> visibleGroups = new HashSet<RendererGroupInfo>();
+            List<string> toggleErrors = new List<string>();
+            foreach (RendererGroupInfo root in layout.Roots)
+            {
+                CollectVisibleGroups(root, visibleGroups, toggleErrors);
+            }
+            SaintsFieldWithInfo[] visibleMembers = visits.Where(visit => visit.group == null || visibleGroups.Contains(visit.group))
+                .Select(visit => visit.member).ToArray();
+            return (visibleMembers, toggleErrors);
+        }
+
+        private static void CollectVisibleGroups(RendererGroupInfo group, HashSet<RendererGroupInfo> visible,
+            List<string> errors)
+        {
+            if (group.Config.Toggles.Count > 0)
+            {
+                List<ToggleCheckInfo> checks = new List<ToggleCheckInfo>();
+                foreach (ISaintsLayoutToggle toggle in group.Config.Toggles)
+                {
+                    ToggleCheckInfo check = SaintsRendererGroup.GetToggleCheckInfo(toggle, group.Targets);
+                    try
+                    {
+                        check = FillResult(check, null);
+                    }
+                    catch (Exception exception)
+                    {
+                        check = new ToggleCheckInfo(check, new[] { exception.Message }, Array.Empty<bool>());
+                    }
+                    // ReSharper disable once LoopCanBeConvertedToQuery
+                    foreach (string error in check.Errors)
+                    {
+                        errors.Add($"{group.AbsGroupBy}: {error}");
+                    }
+                    checks.Add(check);
+                }
+                if (!GetToggleResult(checks).show)
+                {
+                    return;
+                }
+            }
+
+            visible.Add(group);
+            foreach (RendererGroupInfo child in group.Children)
+            {
+                CollectVisibleGroups(child, visible, errors);
+            }
+        }
+
+        internal sealed class LayoutWalk
+        {
+            public readonly List<RendererGroupInfo> Roots = new List<RendererGroupInfo>();
+            public RendererGroupInfo Current { get; private set; }
+
+            private readonly Dictionary<string, RendererGroupInfo> _groups = new Dictionary<string, RendererGroupInfo>();
+            private readonly List<ISaintsLayoutToggle> _pendingToggles = new List<ISaintsLayoutToggle>();
+            private RendererGroupInfo _openGroup;
+            private string _lastPath;
+            private bool _stopAfterMember;
+            private int _inheritanceDepth = -1;
+
+            public void BeginMember(int inheritanceDepth)
+            {
+                if (_stopAfterMember || inheritanceDepth != _inheritanceDepth)
+                {
+                    _openGroup = null;
+                    _lastPath = null;
+                }
+                _inheritanceDepth = inheritanceDepth;
+                Current = _openGroup;
+                _stopAfterMember = false;
+                _pendingToggles.Clear();
+            }
+
+            public bool TryApply(IPlayaAttribute attribute, IReadOnlyList<object> targets)
+            {
+                switch (attribute)
+                {
+                    case ISaintsLayoutToggle toggle:
+                        _pendingToggles.Add(toggle);
+                        return true;
+                    case LayoutEndAttribute end:
+                        Close(end.LayoutBy, targets);
+                        return true;
+                    case ISaintsLayout layout:
+                        Open(layout, targets);
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+
+            public void AddRenderer(AbsRenderer renderer)
+            {
+                (Current?.Children ?? Roots).Add(new RendererGroupInfo
+                {
+                    AbsGroupBy = _lastPath ?? "",
+                    Renderer = renderer,
+                    Config = new SaintsRendererGroup.Config(),
+                    Children = new List<RendererGroupInfo>(),
+                });
+            }
+
+            private void Open(ISaintsLayout layout, IReadOnlyList<object> targets)
+            {
+                string path = layout.LayoutBy;
+                string previous = _openGroup?.AbsGroupBy ?? _lastPath;
+                if (path.StartsWith(".") && previous != null)
+                {
+                    path = string.Join("/", ResolveRelativePath(previous, path));
+                }
+                _lastPath = path;
+                Current = _openGroup = GetOrCreateGroup(path, targets);
+                SaintsRendererGroup.Config config = Current.Config;
+                if (layout.Layout != 0)
+                {
+                    config.ELayout = layout.Layout;
+                }
+                config.IsDoTween |= layout is DOTweenPlayAttribute;
+                config.MarginTop = layout.MarginTop >= 0 ? layout.MarginTop : config.MarginTop;
+                config.MarginBottom = layout.MarginBottom >= 0 ? layout.MarginBottom : config.MarginBottom;
+                config.PaddingLeft = Mathf.Approximately(layout.PaddingLeft, 0) ? config.PaddingLeft : layout.PaddingLeft;
+                config.PaddingRight = Mathf.Approximately(layout.PaddingRight, 0) ? config.PaddingRight : layout.PaddingRight;
+                config.KeepGrouping = layout.KeepGrouping;
+                if (_pendingToggles.Count > 0)
+                {
+                    config.Toggles = config.Toggles.Concat(_pendingToggles).ToArray();
+                    _pendingToggles.Clear();
+                }
+                _stopAfterMember = !config.KeepGrouping;
+            }
+
+            private void Close(string path, IReadOnlyList<object> targets)
+            {
+                if (_pendingToggles.Count > 0)
+                {
+                    Debug.LogWarning($"layout toggles does not work with LayoutEnd. Please adjust the order of the attributes. ({string.Join(", ", _pendingToggles)})");
+                    _pendingToggles.Clear();
+                }
+                if (path == null)
+                {
+                    Current = null;
+                    _stopAfterMember = true;
+                    return;
+                }
+                if (_openGroup == null)
+                {
+                    return;
+                }
+
+                bool relative = path.StartsWith(".");
+                IReadOnlyList<string> parts = relative
+                    ? ResolveRelativePath(_openGroup.AbsGroupBy, path)
+                    : RuntimeUtil.SeparatePath(path).ToArray();
+                string parent = string.Join("/", parts.Take(parts.Count - 1));
+                if (relative)
+                {
+                    Current = parts.Count < 2 ? null : GetOrCreateGroup(parent, targets);
+                    if (Current != null)
+                    {
+                        _openGroup = Current;
+                    }
+                }
+                else
+                {
+                    Current = _openGroup = parent != "" && _groups.TryGetValue(parent, out RendererGroupInfo group)
+                        && group.Config.KeepGrouping ? group : null;
+                }
+                _stopAfterMember = Current == null || !Current.Config.KeepGrouping;
+            }
+
+            private static IReadOnlyList<string> ResolveRelativePath(string previous, string path)
+            {
+                List<string> parts = RuntimeUtil.SeparatePath(previous).ToList();
+                foreach (string part in RuntimeUtil.SeparatePath(path))
+                {
+                    switch (part)
+                    {
+                        case ".":
+                            break;
+                        case "..":
+                            if (parts.Count > 0)
+                            {
+                                parts.RemoveAt(parts.Count - 1);
+                            }
+                            break;
+                        default:
+                            parts.Add(part);
+                            break;
+                    }
+                }
+                return parts;
+            }
+
+            private RendererGroupInfo GetOrCreateGroup(string path, IReadOnlyList<object> targets)
+            {
+                if (_groups.TryGetValue(path, out RendererGroupInfo existing))
+                {
+                    return existing;
+                }
+                RendererGroupInfo parent = null;
+                IEnumerable<string> parts = path.Contains('/') ? RuntimeUtil.SeparatePath(path) : new[] { path };
+                foreach (string part in parts)
+                {
+                    string fullPath = parent == null ? part : $"{parent.AbsGroupBy}/{part}";
+                    if (!_groups.TryGetValue(fullPath, out RendererGroupInfo group))
+                    {
+                        group = new RendererGroupInfo
+                        {
+                            AbsGroupBy = fullPath,
+                            Config = new SaintsRendererGroup.Config(),
+                            Children = new List<RendererGroupInfo>(),
+                            Targets = targets,
+                        };
+                        _groups.Add(fullPath, group);
+                        (parent?.Children ?? Roots).Add(group);
+                    }
+                    parent = group;
+                }
+                return parent;
+            }
+        }
     }
 }

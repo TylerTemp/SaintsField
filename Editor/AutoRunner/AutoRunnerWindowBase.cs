@@ -21,6 +21,12 @@ namespace SaintsField.Editor.AutoRunner
 {
     public abstract class AutoRunnerWindowBase: SaintsEditorWindow
     {
+        public override void OnEditorEnable()
+        {
+            base.OnEditorEnable();
+            hideFlags &= ~HideFlags.HideAndDontSave;
+        }
+
         public override Type EditorDrawerType => typeof(AutoRunnerEditor);
 
         [Serializable]
@@ -310,7 +316,7 @@ namespace SaintsField.Editor.AutoRunner
                         break;
                 }
 
-                Debug.Log(string.Join<Object>(", ", serializeObjects));
+                // Debug.Log(string.Join<Object>(", ", serializeObjects));
 
                 List<SerializedObject> serializedObjects = new List<SerializedObject>();
 

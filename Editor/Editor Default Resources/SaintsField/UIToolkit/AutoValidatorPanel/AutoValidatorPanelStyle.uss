@@ -1,0 +1,36 @@
+:root {
+}
+
+.progress {
+    flex-direction: row;
+    align-items: center;
+}
+
+.progressContainer {
+    height: 4px;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.linearProgressDeterminate #bar {
+    transition-property: width;
+    transition-duration: 120ms;
+    transition-timing-function: linear;
+}
+
+.progressText {
+    flex-grow: 0;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+    padding: 0;
+    margin: 0 2px;
+    min-width: 60px;
+}
+
+.displayNone {
+    display: none;
+}
+
+.hidden {
+    visibility: hidden;
+}
