@@ -3,6 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+#if UNITY_6000_1_OR_NEWER && SAINTSFIELD_MATERIAL_EDITOR_APPLY
+using SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySerializedAs;
+#endif
 using SaintsField.Editor.Drawers.VisibilityDrawers.VisibilityDrawer;
 using SaintsField.Editor.Playa;
 using SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer;
@@ -29,16 +32,6 @@ namespace SaintsField.Editor.AutoValidator
                 .ToLookup(entry => entry.registration.AttributeType, entry =>
                     ((PropertyValidator)entry.method.CreateDelegate(typeof(PropertyValidator)), entry.registration.ValidateArray));
 
-        private static IEnumerable<(PropertyValidator validate, bool validateArray)> GetValidators(Type type)
-        {
-            // Prefer a specific registration (e.g. MaxValue derives from MinValue).
-            while (type != typeof(PropertyAttribute) && !PropertyValidators.Contains(type))
-            {
-                type = type.BaseType;
-            }
-            return PropertyValidators[type];
-        }
-
         public readonly List<AutoValidatorFixerResult> Results = new List<AutoValidatorFixerResult>();
         private readonly HashSet<object> _validated;
         private readonly SerializedObject _serializedObject;
@@ -46,11 +39,16 @@ namespace SaintsField.Editor.AutoValidator
 
 
         public Validator(SerializedObject serializedObject, HashSet<object> validated)
+            : this(serializedObject, validated, targetAlreadyAdded: false)
+        {
+        }
+
+        internal Validator(SerializedObject serializedObject, HashSet<object> validated, bool targetAlreadyAdded)
         {
             _serializedObject = serializedObject;
             _validated = validated;
 
-            if (!_validated.Add(serializedObject.targetObject))
+            if (!targetAlreadyAdded && !_validated.Add(serializedObject.targetObject))
             {
                 return;
             }
@@ -67,7 +65,7 @@ namespace SaintsField.Editor.AutoValidator
         public readonly UnityEvent<int> OnTotalEvent = new UnityEvent<int>();
         public readonly UnityEvent<int> OnCurPumpEvent = new UnityEvent<int>();
 
-        public IEnumerator Run()
+        public IEnumerator RunAsSerialized()
         {
             (IReadOnlyList<SaintsFieldWithInfo> visibleMembers, IReadOnlyList<string> errors) = SaintsEditorUtils.GetVisibleMembers(_members);
             // RootErrors = string.Join("\n\n", errors);
@@ -149,7 +147,7 @@ namespace SaintsField.Editor.AutoValidator
                 {
                     foreach (PropertyAttribute attribute in attributes)
                     {
-                        foreach (var registration in GetValidators(attribute.GetType()))
+                        foreach ((PropertyValidator validate, bool validateArray) registration in PropertyValidators[attribute.GetType()])
                         {
                             if (registration.validateArray)
                             {
@@ -205,7 +203,7 @@ namespace SaintsField.Editor.AutoValidator
             yield return null;
             foreach (PropertyAttribute attribute in attributes)
             {
-                foreach (var (validate, validateArray) in GetValidators(attribute.GetType()))
+                foreach ((PropertyValidator validate, bool validateArray) in PropertyValidators[attribute.GetType()])
                 {
                     if (arrayElement && validateArray)
                     {
@@ -268,23 +266,95 @@ namespace SaintsField.Editor.AutoValidator
         public readonly UnityEvent<AutoValidatorResult> OnResultEvent = new UnityEvent<AutoValidatorResult>();
         private void AddResult(string path, AutoValidatorFixerResult result)
         {
+            AddTargetResult(_serializedObject.targetObject, path, result);
+        }
+
+        private void AddTargetResult(UnityEngine.Object target, string path, AutoValidatorFixerResult result)
+        {
             if (result != null)
             {
                 Results.Add(result);
                 OnResultEvent.Invoke(new AutoValidatorResult
                 {
-                    subTarget = _serializedObject.targetObject,
+                    subTarget = target,
                     propertyPath = path,
                     FixerResult = result,
                 });
             }
         }
 
-#if SAINTSFIELD_MATERIAL_EDITOR_APPLY
-        public Validator(Shader shaderFile)
+#if UNITY_6000_1_OR_NEWER && SAINTSFIELD_MATERIAL_EDITOR_APPLY
+        private readonly Material _material;
+        private readonly Shader _shader;
+
+        public Validator(Material material)
         {
-            // TODO
+            _material = material;
+        }
+
+        internal Validator(Shader shaderFile, HashSet<object> validated)
+        {
+            _shader = shaderFile;
+            _validated = validated;
+        }
+
+        private IEnumerator RunAsMaterial()
+        {
+            Shader shader = _material ? _material.shader : _shader;
+            if (!shader)
+            {
+                yield break;
+            }
+
+            (string property, string original)[] renames = FormerlyUtils.GetRenames(shader).ToArray();
+            if (renames.Length == 0)
+            {
+                yield break;
+            }
+
+            IEnumerable<Material> materials = _material ? new[] { _material } : Util.GetMaterialOfShader(shader);
+            foreach (Material material in materials)
+            {
+                if (!_material && !_validated.Add(material))
+                {
+                    continue;
+                }
+
+                OnTotalEvent.Invoke(renames.Length);
+                foreach ((string property, string original) in renames)
+                {
+                    if (FormerlyUtils.CheckRename(material, property, original))
+                    {
+                        AddTargetResult(material, property, new AutoValidatorFixerResult
+                        {
+                            CanFix = true,
+                            Error = $"Migrate saved value from {original} to {property}.",
+                            Callback = () =>
+                            {
+                                if (material && material.shader == shader)
+                                {
+                                    FormerlyUtils.CheckRename(material, property, original, true);
+                                }
+                            },
+                        });
+                    }
+
+                    OnCurPumpEvent.Invoke(1);
+                    yield return null;
+                }
+            }
         }
 #endif
+
+        public IEnumerator Run()
+        {
+#if UNITY_6000_1_OR_NEWER && SAINTSFIELD_MATERIAL_EDITOR_APPLY
+            if (_serializedObject == null)
+            {
+                return RunAsMaterial();
+            }
+#endif
+            return RunAsSerialized();
+        }
     }
 }

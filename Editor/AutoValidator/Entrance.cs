@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -6,6 +7,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.AutoValidator
 {
@@ -13,8 +15,12 @@ namespace SaintsField.Editor.AutoValidator
     {
         private sealed class ReferenceComparer : IEqualityComparer<object>
         {
-            bool IEqualityComparer<object>.Equals(object x, object y) => ReferenceEquals(x, y);
-            public int GetHashCode(object obj) => RuntimeHelpers.GetHashCode(obj);
+            // AssetDatabase can return different managed wrappers for the same Unity asset.
+            bool IEqualityComparer<object>.Equals(object x, object y) =>
+                ReferenceEquals(x, y) || (x is Material or Shader && y is Object && x.Equals(y));
+
+            public int GetHashCode(object obj) =>
+                obj is Material or Shader ? obj.GetHashCode() : RuntimeHelpers.GetHashCode(obj);
         }
 
         public static HashSet<object> ValidatedHashSet() => new HashSet<object>(new ReferenceComparer());
@@ -35,13 +41,8 @@ namespace SaintsField.Editor.AutoValidator
                     continue;
                 }
 
-                foreach ((FileAssetType assetType, IReadOnlyList<Object> targets) in Utils.GetSerializedObjectFromFolderSearch(folderSearch))
+                foreach (var (_, targets) in Utils.GetSerializedObjectFromFolderSearch(folderSearch))
                 {
-                    if (assetType != FileAssetType.ComponentOrScriptableObject)
-                    {
-                        continue;
-                    }
-
                     foreach (object step in ValidateTargets(watcher, mainTarget, targets, validated))
                     {
                         yield return step;
@@ -62,7 +63,11 @@ namespace SaintsField.Editor.AutoValidator
                 {
                     targets = Utils.GetComponentsToValidate(gameObject).ToArray();
                 }
-                else if (resource is Component or ScriptableObject)
+                else if (resource is Component or ScriptableObject
+#if UNITY_6000_1_OR_NEWER && SAINTSFIELD_MATERIAL_EDITOR_APPLY
+                         or Material or Shader
+#endif
+                        )
                 {
                     targets = new[] { resource };
                 }
@@ -104,10 +109,26 @@ namespace SaintsField.Editor.AutoValidator
             watcher.OnTotalEvent(targets.Count);
             foreach (Object target in targets)
             {
-                if (target && !validated.Contains(target))
+                if (target && validated.Add(target))
                 {
-                    SerializedObject serializedObject = new SerializedObject(target);
-                    Validator validator = new Validator(serializedObject, validated);
+                    SerializedObject serializedObject = null;
+                    Validator validator;
+#if UNITY_6000_1_OR_NEWER && SAINTSFIELD_MATERIAL_EDITOR_APPLY
+                    if (target is Material material)
+                    {
+                        validator = new Validator(material);
+                    }
+                    else if (target is Shader shader)
+                    {
+                        validator = new Validator(shader, validated);
+                    }
+                    else
+#endif
+                    {
+                        serializedObject = new SerializedObject(target);
+                        validator = new Validator(serializedObject, validated, targetAlreadyAdded: true);
+                    }
+
                     validator.OnTotalEvent.AddListener(watcher.OnTotalEvent);
                     validator.OnCurPumpEvent.AddListener(watcher.OnCurPumpEvent);
                     validator.OnErrorEvent.AddListener(msg => watcher.OnErrorEvent(mainTarget, msg));
@@ -119,12 +140,12 @@ namespace SaintsField.Editor.AutoValidator
                         {
                             yield return run.Current;
                         }
-                        serializedObject.ApplyModifiedProperties();
+                        serializedObject?.ApplyModifiedProperties();
                     }
                     finally
                     {
                         // Deferred fixes can capture a SerializedProperty that owns this object.
-                        if (!validator.Results.Any(result => result.CanFix))
+                        if (serializedObject != null && !validator.Results.Any(result => result.CanFix))
                         {
                             serializedObject.Dispose();
                         }

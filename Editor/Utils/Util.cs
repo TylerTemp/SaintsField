@@ -3175,5 +3175,22 @@ namespace SaintsField.Editor.Utils
             Type type = v.GetType();
             return $"{type.Name} <color=#{ColorUtility.ToHtmlStringRGB(Color.gray)}>{type.Namespace}</color>";
         }
+
+        public static IEnumerable<Material> GetMaterialOfShader(Shader shader)
+        {
+            foreach (string guid in AssetDatabase.FindAssets("t:Material"))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+
+                foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+                {
+                    if (asset is Material material
+                        && material.shader == shader)
+                    {
+                        yield return material;
+                    }
+                }
+            }
+        }
     }
 }
