@@ -1,10 +1,9 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
+using SaintsField.Interfaces;
 using UnityEditor;
-using UnityEngine;
 
 namespace SaintsField.Editor.Drawers.VisibilityDrawers.VisibilityDrawer
 {
@@ -13,30 +12,28 @@ namespace SaintsField.Editor.Drawers.VisibilityDrawers.VisibilityDrawer
         private static (string error, bool show) GetShow(SerializedProperty property, MemberInfo info)
         {
             (FieldShowIfAttribute[] attributes, object parent) = SerializedUtils.GetAttributesAndDirectParent<FieldShowIfAttribute>(property);
+            return GetShow(attributes, property, info, parent);
+        }
 
-            List<bool> showOrResults = new List<bool>();
-            string error = "";
-            foreach (FieldShowIfAttribute showIfAttribute in attributes)
+        internal static (string error, bool show) GetShow(IEnumerable<IVisibilityAttribute> attributes,
+            SerializedProperty property, MemberInfo info, object parent)
+        {
+            bool hasCondition = false;
+            bool show = false;
+            foreach (IVisibilityAttribute showIfAttribute in attributes)
             {
+                hasCondition = true;
                 (string error, bool shown) showResult = showIfAttribute.IsShow
                     ? FieldShowIfAttributeDrawer.HelperShowIfIsShown(showIfAttribute.ConditionInfos, property, info, parent)
                     : FieldHideIfAttributeDrawer.HelperHideIfIsShown(showIfAttribute.ConditionInfos, property, info, parent);
 
                 if (showResult.error != "")
                 {
-                    error = showResult.error;
-                    break;
+                    return (showResult.error, true);
                 }
-                showOrResults.Add(showResult.shown);
+                show |= showResult.shown;
             }
-
-            if (error != "")
-            {
-                return (error, true);
-            }
-
-            Debug.Assert(showOrResults.Count > 0);
-            return ("", showOrResults.Any(each => each));
+            return ("", !hasCondition || show);
         }
     }
 }

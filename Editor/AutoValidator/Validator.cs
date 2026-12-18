@@ -3,10 +3,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using SaintsField.Editor.Drawers.VisibilityDrawers.VisibilityDrawer;
 using SaintsField.Editor.Playa;
 using SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer;
 using SaintsField.Editor.Playa.Utils;
 using SaintsField.Editor.Utils;
+using SaintsField.Interfaces;
 using SaintsField.Playa;
 using UnityEditor;
 using UnityEngine;
@@ -75,9 +77,10 @@ namespace SaintsField.Editor.AutoValidator
             }
 
             // ReSharper disable once InvertIf
-            if (_serializedObject.targetObject is Component component)
+            UnityEngine.Object target = _serializedObject.targetObject;
+            if (target is Component or ScriptableObject)
             {
-                MethodInfo onValidateMethod = component.GetType()
+                MethodInfo onValidateMethod = target.GetType()
                     .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy)
                     .FirstOrDefault(method => method.Name == "OnValidate" && !method.IsGenericMethod &&
                                               method.ReturnType == typeof(void) && method.GetParameters().Length == 0);
@@ -87,7 +90,7 @@ namespace SaintsField.Editor.AutoValidator
                     using LogScoop logScoop = new LogScoop();
                     try
                     {
-                        onValidateMethod.Invoke(component, Array.Empty<object>());
+                        onValidateMethod.Invoke(target, Array.Empty<object>());
                     }
                     catch (Exception e)
                     {
@@ -132,6 +135,14 @@ namespace SaintsField.Editor.AutoValidator
 
                 MemberInfo declaration = member.AttributeMemberInfo ?? member.FieldInfo;
                 PropertyAttribute[] attributes = ReflectCache.GetCustomAttributes<PropertyAttribute>(declaration);
+                if (!IsVisible(member.PlayaAttributes.OfType<IVisibilityAttribute>(), property, declaration, owner)
+                    || !IsVisible(attributes.OfType<FieldShowIfAttribute>(), property, declaration, owner))
+                {
+                    OnCurPumpEvent.Invoke(1);
+                    yield return null;
+                    continue;
+                }
+
                 if (property.propertyType == SerializedPropertyType.Generic
                     && property.isArray
                     && !typeof(IDictionary).IsAssignableFrom(member.FieldInfo.FieldType))
@@ -173,6 +184,17 @@ namespace SaintsField.Editor.AutoValidator
                 OnCurPumpEvent.Invoke(1);
                 yield return null;
             }
+        }
+
+        private bool IsVisible(IEnumerable<IVisibilityAttribute> conditions, SerializedProperty property,
+            MemberInfo declaration, object owner)
+        {
+            (string error, bool show) = VisibilityAttributeDrawer.GetShow(conditions, property, declaration, owner);
+            if (error != "")
+            {
+                OnErrorEvent.Invoke($"{property.propertyPath}: {error}");
+            }
+            return show;
         }
 
         private IEnumerator ValidateProperty(SerializedProperty property, SaintsFieldWithInfo member, PropertyAttribute[] attributes, bool arrayElement = false)

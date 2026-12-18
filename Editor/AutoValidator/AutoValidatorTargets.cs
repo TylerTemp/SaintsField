@@ -36,8 +36,9 @@ namespace SaintsField.Editor.AutoValidator
         public bool includeAddressableScenes
 #if !SAINTSFIELD_ADDRESSABLE
             => false
-#endif
+#else
             = true
+#endif
         ;
 
 #if SAINTSFIELD_ADDRESSABLE

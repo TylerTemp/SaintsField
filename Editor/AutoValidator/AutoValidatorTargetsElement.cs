@@ -176,7 +176,7 @@ namespace SaintsField.Editor.AutoValidator
             _stopButton.RemoveFromClassList(DisplayNone);
             _progress.RemoveFromClassList(DisplayNone);
 
-            _runner = Entrance.RunWithWatcher(this, _targets.folderSearches, OpenScenes());
+            _runner = Entrance.RunWithWatcher(this, _targets.folderSearches, OpenScenes(), _targets.extraResources);
             TimeSpan timeSpan = TimeSpan.FromMilliseconds(8);
             _task = schedule.Execute(() =>
             {

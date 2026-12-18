@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Linq;
 using UnityEditor;
@@ -19,14 +20,21 @@ namespace SaintsField.Editor.AutoValidator
         public static HashSet<object> ValidatedHashSet() => new HashSet<object>(new ReferenceComparer());
 
         public static IEnumerator RunWithWatcher(IAutoValidatorWatcher watcher, IReadOnlyList<FolderSearch> folderSearches,
-            IEnumerable<Scene> scenes)
+            IEnumerable<Scene> scenes, IEnumerable<Object> extraResources = null)
         {
             HashSet<object> validated = ValidatedHashSet();
 
             watcher.OnTotalEvent(folderSearches.Count);
             foreach (FolderSearch folderSearch in folderSearches)
             {
-                MainTarget mainTarget = new MainTarget(folderSearch);
+                MainTarget mainTarget = new MainTarget(folderSearch ?? new FolderSearch());
+                if (string.IsNullOrWhiteSpace(folderSearch?.path) || !Directory.Exists(folderSearch.path))
+                {
+                    watcher.OnErrorEvent(mainTarget, $"Invalid or missing folder: '{folderSearch?.path}'.");
+                    watcher.OnCurPumpEvent(1);
+                    continue;
+                }
+
                 foreach ((FileAssetType assetType, IReadOnlyList<Object> targets) in Utils.GetSerializedObjectFromFolderSearch(folderSearch))
                 {
                     if (assetType != FileAssetType.ComponentOrScriptableObject)
@@ -40,6 +48,33 @@ namespace SaintsField.Editor.AutoValidator
                     }
                 }
                 watcher.OnCurPumpEvent(1);
+            }
+
+            foreach (Object resource in extraResources ?? Enumerable.Empty<Object>())
+            {
+                if (!resource)
+                {
+                    continue;
+                }
+
+                IReadOnlyList<Object> targets;
+                if (resource is GameObject gameObject)
+                {
+                    targets = Utils.GetComponentsToValidate(gameObject).ToArray();
+                }
+                else if (resource is Component or ScriptableObject)
+                {
+                    targets = new[] { resource };
+                }
+                else
+                {
+                    continue;
+                }
+
+                foreach (object step in ValidateTargets(watcher, new MainTarget(resource), targets, validated))
+                {
+                    yield return step;
+                }
             }
 
             foreach (Scene scene in scenes)
