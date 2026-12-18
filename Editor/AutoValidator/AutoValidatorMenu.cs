@@ -1,8 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using SaintsField.Editor.AutoRunner;
 using SaintsField.Playa;
 using SaintsField.Utils;
 using UnityEditor;
@@ -45,7 +43,7 @@ namespace SaintsField.Editor.AutoValidator
                     : "Assets";
             }
 
-            string path = EditorUtility.SaveFilePanelInProject("Save Auto Runner", "AutoRunner", "asset", "Save Auto Runner", defaultPath);
+            string path = EditorUtility.SaveFilePanelInProject("Save Auto Validator", "AutoValidator", "asset", "Save Auto Validator", defaultPath);
             if (string.IsNullOrEmpty(path))
             {
                 return;
@@ -106,10 +104,10 @@ namespace SaintsField.Editor.AutoValidator
             foreach (string guid in guids)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                AutoValidatorTargets autoRunner = AssetDatabase.LoadAssetAtPath<AutoValidatorTargets>(path);
-                if(autoRunner != null)
+                AutoValidatorTargets targets = AssetDatabase.LoadAssetAtPath<AutoValidatorTargets>(path);
+                if(targets != null)
                 {
-                    yield return autoRunner;
+                    yield return targets;
                 }
             }
         }
@@ -119,11 +117,9 @@ namespace SaintsField.Editor.AutoValidator
             // Debug.Log($"changed to {so}");
             editorInlineInspect = so? so: CreateInstance<AutoValidatorTargets>();
             editorInlineInspect.hideFlags &= ~HideFlags.HideAndDontSave;
-            titleContent = new GUIContent(!so? "Pick or Create Auto Runner": $"Auto Runner: {so.name}");
+            titleContent = new GUIContent(!so? "Pick or Create Auto Validator": $"Auto Validator: {so.name}");
             EditorRefreshTarget();
         }
-
-        public override Type EditorDrawerType => typeof(AutoRunnerEditor);
 
         public override void OnEditorEnable()
         {

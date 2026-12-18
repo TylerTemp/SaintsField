@@ -77,11 +77,14 @@ namespace SaintsField.Editor.AutoValidator
                 }
             }
 
-            foreach (string path in BuildScenesPath())
+            if (includeBuildScenes)
             {
-                if (scenePaths.Add(path))
+                foreach (string path in BuildScenesPath())
                 {
-                    yield return path;
+                    if (scenePaths.Add(path))
+                    {
+                        yield return path;
+                    }
                 }
             }
 

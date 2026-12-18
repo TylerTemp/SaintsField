@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Linq;
 using SaintsField.Editor.Utils;
 using SaintsField.Utils;
@@ -11,12 +11,40 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 {
-    public partial class GetByXPathAttributeDrawer: IAutoRunnerFixDrawer
+    public partial class GetByXPathAttributeDrawer
     {
-        // this will give array and array items; it needs to be processed separately
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        [AutoValidator(typeof(GetByXPathAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetComponentAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetComponentByPathAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetComponentInChildrenAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetInChildrenAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetComponentInParentAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetComponentInParentsAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetInSiblingsAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(FindComponentAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(FindObjectsByTypeAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetComponentInSceneAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetInSceneAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetMainCameraAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetPrefabWithComponentAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetScriptableObjectAttribute), ValidateArray = true)]
+        // ReSharper disable once UnusedMember.Global
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
+        {
+            return ValidateXPath(propertyAttribute, allAttributes, property, memberInfo, parent,
+                CalcXPathValues, ReadXPathValue, HelperDoSignPropertyCache);
+        }
+
+        protected delegate GetXPathValuesResult XPathResolver(IReadOnlyList<XPathResourceInfo> resources,
+            Type expectedType, Type expectedInterface, SerializedProperty property, MemberInfo info, object parent);
+
+        protected static AutoValidatorFixerResult ValidateXPath(PropertyAttribute propertyAttribute,
+            IReadOnlyList<PropertyAttribute> allAttributes, SerializedProperty property, MemberInfo memberInfo,
+            object parent, XPathResolver resolve,
+            Func<SerializedProperty, MemberInfo, object, (string error, object value)> readValue,
+            Action<PropertyCache> sign)
         {
             // ReSharper disable once UseNegatedPatternInIsExpression
             if(!(propertyAttribute is GetByXPathAttribute getByXPathAttribute))
@@ -39,22 +67,14 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             (string typeError, Type expectType, Type expectInterface) = GetExpectedTypeOfProp(property, memberInfo);
             if (typeError != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = "",
                     ExecError = typeError,
                 };
             }
 
-            GetByXPathGenericCache target = new GetByXPathGenericCache
-            {
-                // ImGuiRenderCount = 1,
-                Error = "",
-                ExpectedType = expectType,
-                ExpectedInterface = expectInterface,
-            };
-
-            GetXPathValuesResult iterResults = GetXPathValues(
+            GetXPathValuesResult iterResults = resolve(
                 getByXPathAttributes
                     .Select(xPathAttribute => new XPathResourceInfo
                     {
@@ -62,14 +82,14 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                         OrXPathInfoList = xPathAttribute.XPathInfoAndList.SelectMany(each => each).ToArray(),
                     })
                     .ToArray(),
-                target.ExpectedType,
-                target.ExpectedInterface,
+                expectType,
+                expectInterface,
                 property,
                 memberInfo,
                 parent);
             if(iterResults.XPathError != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = "",
                     ExecError = iterResults.XPathError,
@@ -77,20 +97,12 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
 
             object[] expandedResults = iterResults.Results.ToArray();
-            // Debug.Log($"#AUTO# {string.Join(",", expandedResults)}");
-            // Debug.Log($"#AUTO# {string.Join(",", getByXPathAttribute.XPathInfoAndList[0])}");
-            // Selection.activeObject = property.serializedObject.targetObject;
             int resultsLength = expandedResults.Length;
 
-            // Debug.Log(property.propertyPath);
-            if (property.isArray)
+            bool isArray = property.isArray;
+            if (isArray && property.arraySize != resultsLength)
             {
-                if (property.arraySize == resultsLength)
-                {
-                    return null;
-                }
-
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     ExecError = "",
                     Error =
@@ -104,24 +116,6 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 };
             }
 
-            // this is actually: isArrayItem
-            bool isArray = SerializedUtils.PropertyPathIndex(property.propertyPath) != -1;
-            if (isArray)
-            {
-                (SerializedProperty arrProperty, int _, string arrError) =
-                    Util.GetArrayProperty(property, memberInfo, parent);
-                if (arrError != "")
-                {
-                    return new AutoRunnerFixerResult
-                    {
-                        Error = "",
-                        ExecError = arrError,
-                    };
-                }
-
-                target.ArrayProperty = arrProperty;
-            }
-
             object[] useResult = isArray ? expandedResults : new[] { expandedResults.FirstOrDefault() };
 
             bool forceReOrder = getByXPathAttributes[0].ForceReOrder;
@@ -132,20 +126,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             // not directly array target
             foreach ((object targetResult, int index) in useResult.WithIndex())
             {
-                SerializedProperty processingProperty;
-                if (isArray)
-                {
-                    if (index >= target.ArrayProperty.arraySize)
-                    {
-                        return null; // let the array target to deal with this
-                    }
-
-                    processingProperty = target.ArrayProperty.GetArrayElementAtIndex(index);
-                }
-                else
-                {
-                    processingProperty = property;
-                }
+                SerializedProperty processingProperty = isArray ? property.GetArrayElementAtIndex(index) : property;
 
                 (SerializedUtils.FieldOrProp fieldOrProp, object fieldParent) =
                     SerializedUtils.GetFieldInfoAndDirectParent(processingProperty);
@@ -159,13 +140,11 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                     SerializedProperty = processingProperty,
                 };
 
-                // propertyCache.SerializedProperty = processingProperty;
-
-                (string originalValueError, object originalValue) = GetCurValue(processingProperty,
+                (string originalValueError, object originalValue) = readValue(processingProperty,
                     propertyCache.MemberInfo, propertyCache.Parent);
                 if (originalValueError != "")
                 {
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         Error = "",
                         ExecError = originalValueError,
@@ -219,14 +198,14 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
                     if (resign)
                     {
-                        return new AutoRunnerFixerResult
+                        return new AutoValidatorFixerResult
                         {
                             Error = $"{property.displayName}({property.propertyPath}): Value mismatch {propertyInfo.Value} -> {targetResult}",
                             ExecError = "",
                             CanFix = true,
                             Callback = () =>
                             {
-                                if (DoSignPropertyCache(propertyInfo.PropertyCache, true))
+                                if (DoSignPropertyCache(propertyInfo.PropertyCache, true, sign))
                                 {
                                     propertyInfo.PropertyCache.SerializedProperty.serializedObject.ApplyModifiedProperties();
                                 }

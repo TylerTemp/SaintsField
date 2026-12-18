@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using SaintsField.Addressable;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.AdvancedDropdownDrawer;
 using SaintsField.Editor.Utils;
@@ -18,7 +18,7 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSceneDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(AddressableSceneAttribute), true)]
-    public partial class AddressableSceneAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class AddressableSceneAttributeDrawer: SaintsPropertyDrawer
     {
         private static (string error, AddressableAssetEntry sceneEntry) GetSceneEntry(string value, AddressableSceneAttribute addressableSceneAttribute)
         {
@@ -159,7 +159,8 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSceneDrawer
             };
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(AddressableSceneAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             AddressableSceneAttribute addressableSceneAttribute = (AddressableSceneAttribute)propertyAttribute;
@@ -170,7 +171,7 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSceneDrawer
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 ExecError = "",
                 Error = error,

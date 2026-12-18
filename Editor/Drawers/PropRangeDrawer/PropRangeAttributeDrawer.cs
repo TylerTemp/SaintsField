@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
 using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.UnitDrawer;
@@ -15,7 +14,7 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(PropRangeAttribute), true)]
-    public partial class PropRangeAttributeDrawer: SaintsPropertyDrawer  //, IAutoRunnerFixDrawer is now deprecated and will be deleted later
+    public partial class PropRangeAttributeDrawer: SaintsPropertyDrawer
     {
         private struct MetaInfo
         {
@@ -240,7 +239,7 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
 
         [AutoValidator(typeof(PropRangeAttribute))]
         // this will always be a static method. We just assume that. User who define this is response that it's a static method
-        public static AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             MetaInfo metaInfo = GetMetaInfo(property, (PropRangeAttribute)propertyAttribute, memberInfo, parent);
@@ -251,7 +250,7 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 ExecError = "",
                 Error = $"Expect {parsedValue}, but got {curPropValue}",

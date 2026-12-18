@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.AdvancedDropdownDrawer;
 using UnityEditor;
@@ -16,7 +16,7 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderKeywordDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(ShaderKeywordAttribute), true)]
-    public partial class ShaderKeywordAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class ShaderKeywordAttributeDrawer: SaintsPropertyDrawer
     {
         private static string GetTypeMismatchError(SerializedProperty property)
         {
@@ -66,13 +66,14 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderKeywordDrawer
 
 
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(ShaderKeywordAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             string mismatchError = GetTypeMismatchError(property);
             if (mismatchError != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     ExecError = "",
                     Error = mismatchError,
@@ -83,7 +84,7 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderKeywordDrawer
             (string error, Shader shader) = ShaderUtils.GetShader(shaderKeywordAttribute.TargetName, shaderKeywordAttribute.Index, property, memberInfo, parent);
             if(error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     ExecError = error,
                     Error = "",
@@ -97,7 +98,7 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderKeywordDrawer
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 ExecError = "",
                 Error = $"Shader keyword `{selectedShaderKeyword}` not found in shader {shader.name}",

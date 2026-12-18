@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.AdvancedDropdownDrawer;
 using SaintsField.Spine;
@@ -17,7 +17,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineSkinPickerDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(SpineSkinPickerAttribute), true)]
-    public partial class SpineSkinPickerAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class SpineSkinPickerAttributeDrawer: SaintsPropertyDrawer
     {
 
 
@@ -76,14 +76,15 @@ namespace SaintsField.Editor.Drawers.Spine.SpineSkinPickerDrawer
             };
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(SpineSkinPickerAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             SpineSkinPickerAttribute spineSkinPickerAttribute = (SpineSkinPickerAttribute)propertyAttribute;
             string error = Validate(spineSkinPickerAttribute.SkeletonTarget, property, memberInfo, parent);
             return error == ""
                 ? null
-                : new AutoRunnerFixerResult
+                : new AutoValidatorFixerResult
                 {
                     ExecError = "",
                     Error = error,

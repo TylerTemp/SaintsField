@@ -1,18 +1,19 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Spine;
 using Spine;
 using Spine.Unity;
 using UnityEditor;
 using UnityEngine;
 
-namespace SaintsField.Editor.Drawers.Spine.SpineEventPickerDrawer
+namespace SaintsField.Editor.Drawers.Spine.SpineBonePickerDrawer
 {
-    public partial class SpineEventPickerAttributeDrawer: IAutoRunnerFixDrawer
+    public partial class SpineBonePickerAttributeDrawer
     {
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(SpineBonePickerAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (string.IsNullOrEmpty(property.stringValue))
@@ -20,13 +21,13 @@ namespace SaintsField.Editor.Drawers.Spine.SpineEventPickerDrawer
                 return null;
             }
 
-            SpineEventPickerAttribute spineBonePickerAttribute = allAttributes.OfType<SpineEventPickerAttribute>().First();
+            SpineBonePickerAttribute spineBonePickerAttribute = allAttributes.OfType<SpineBonePickerAttribute>().First();
 
             (string error, SkeletonDataAsset skeletonDataAsset) = SpineUtils.GetSkeletonDataAsset(spineBonePickerAttribute.SkeletonTarget, property, memberInfo,
                 parent);
             if (error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -37,7 +38,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineEventPickerDrawer
             SkeletonData skeletonData = skeletonDataAsset.GetSkeletonData(false);
             if (skeletonData == null)
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -46,18 +47,19 @@ namespace SaintsField.Editor.Drawers.Spine.SpineEventPickerDrawer
             }
 
             HashSet<string> foundNames = new HashSet<string>();
-            foreach (EventData skeletonDataEvent in skeletonData.Events)
+            for (int i = 0; i < skeletonData.Bones.Count; i++)
             {
-                string eventName = skeletonDataEvent.Name;
-                if (eventName == property.stringValue)
+                BoneData bone = skeletonData.Bones.Items[i];
+                string boneName = bone.Name;
+                if (boneName == property.stringValue)
                 {
                     return null;
                 }
 
-                foundNames.Add(eventName);
+                foundNames.Add(boneName);
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 CanFix = false,
                 ExecError = "",

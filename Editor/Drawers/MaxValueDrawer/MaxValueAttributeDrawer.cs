@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using SaintsField.Utils;
@@ -15,7 +15,7 @@ namespace SaintsField.Editor.Drawers.MaxValueDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(MaxValueAttribute), true)]
-    public partial class MaxValueAttributeDrawer : SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class MaxValueAttributeDrawer : SaintsPropertyDrawer
     {
         private static (IReadOnlyList<string> errors, IReadOnlyList<(string message, Action fix)> checkerResults) CheckPropertyValue(SerializedProperty property, MaxValueAttribute maxValueAttribute, Action<object> onValueChangedCallback, MemberInfo info, object parent)
         {
@@ -800,7 +800,8 @@ namespace SaintsField.Editor.Drawers.MaxValueDrawer
             return Mathf.Clamp(intValue / 255f, 0f, 1f);
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(MaxValueAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
 
@@ -817,7 +818,7 @@ namespace SaintsField.Editor.Drawers.MaxValueDrawer
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 Error = string.Join("\n", checkerResults.Select(each => each.message).Concat(errors)),
                 CanFix = checkerResults.Count > 0,

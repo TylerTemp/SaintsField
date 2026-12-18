@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.AdvancedDropdownDrawer;
 using SaintsField.Spine;
@@ -17,7 +17,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineSlotPickerDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(SpineSlotPickerAttribute), true)]
-    public partial class SpineSlotPickerAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class SpineSlotPickerAttributeDrawer: SaintsPropertyDrawer
     {
         private static string Validate(bool containsBoundingBoxes, string callback, SerializedProperty property, MemberInfo info, object parent)
         {
@@ -149,14 +149,15 @@ namespace SaintsField.Editor.Drawers.Spine.SpineSlotPickerDrawer
             };
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(SpineSlotPickerAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             SpineSlotPickerAttribute spineSlotPickerAttribute = (SpineSlotPickerAttribute)propertyAttribute;
             string error = Validate(spineSlotPickerAttribute.ContainsBoundingBoxes, spineSlotPickerAttribute.SkeletonTarget, property, memberInfo, parent);
             return error == ""
                 ? null
-                : new AutoRunnerFixerResult
+                : new AutoValidatorFixerResult
                 {
                     ExecError = "",
                     Error = error,

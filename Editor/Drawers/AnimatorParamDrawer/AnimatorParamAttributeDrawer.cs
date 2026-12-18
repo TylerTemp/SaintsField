@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using SaintsField.Interfaces;
@@ -19,7 +19,7 @@ namespace SaintsField.Editor.Drawers.AnimatorParamDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(AnimatorParamAttribute), true)]
-    public partial class AnimatorParamAttributeDrawer : SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class AnimatorParamAttributeDrawer : SaintsPropertyDrawer
     {
         private struct MetaInfo
         {
@@ -167,13 +167,14 @@ namespace SaintsField.Editor.Drawers.AnimatorParamDrawer
             };
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(AnimatorParamAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             MetaInfo metaInfo = GetMetaInfo(property, (AnimatorParamAttribute)propertyAttribute, memberInfo, parent);
             if (metaInfo.Error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     ExecError = metaInfo.Error,
                     Error = "",
@@ -191,7 +192,7 @@ namespace SaintsField.Editor.Drawers.AnimatorParamDrawer
                         return null;
                     }
 
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         ExecError = "",
                         Error = $"Parameter {property.stringValue} not found in {metaInfo.Animator.name}",
@@ -204,7 +205,7 @@ namespace SaintsField.Editor.Drawers.AnimatorParamDrawer
                         return null;
                     }
 
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         ExecError = "",
                         Error = $"Parameter {property.intValue} not found in {metaInfo.Animator.name}",
@@ -212,7 +213,7 @@ namespace SaintsField.Editor.Drawers.AnimatorParamDrawer
                 }
 
                 default:
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         ExecError = "",
                         Error = $"Invalid property type: expect integer or string, get {property.propertyType}",

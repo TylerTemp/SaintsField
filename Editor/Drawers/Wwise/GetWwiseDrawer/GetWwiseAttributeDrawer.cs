@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer;
 using SaintsField.Editor.Linq;
 using SaintsField.Editor.Utils;
@@ -21,6 +22,15 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
     [CustomPropertyDrawer(typeof(GetWwiseAttribute), true)]
     public partial class GetWwiseAttributeDrawer: GetByXPathAttributeDrawer
     {
+        [AutoValidator(typeof(GetWwiseAttribute), ValidateArray = true)]
+        private static AutoValidatorFixerResult ValidateWwise(UnityEngine.PropertyAttribute propertyAttribute,
+            IReadOnlyList<UnityEngine.PropertyAttribute> allAttributes,
+            SerializedProperty property, MemberInfo memberInfo, object parent)
+        {
+            return ValidateXPath(propertyAttribute, allAttributes, property, memberInfo, parent,
+                ResolveWwiseValues, ReadWwiseValue, HelperDoSignPropertyCache);
+        }
+
         private const string PropNameWwiseObjectReference = "WwiseObjectReference";
 
         private static (bool isReadable, string error, SerializedProperty wwiseProperty)
@@ -132,6 +142,11 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
 
         protected override (string error, object value) GetCurValue(SerializedProperty property, MemberInfo memberInfo, object parent)
         {
+            return ReadWwiseValue(property, memberInfo, parent);
+        }
+
+        private static (string error, object value) ReadWwiseValue(SerializedProperty property, MemberInfo memberInfo, object parent)
+        {
             SerializedProperty prop = property.FindPropertyRelative(PropNameWwiseObjectReference);
             if(prop != null)
             {
@@ -159,6 +174,12 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
 
         protected override GetXPathValuesResult GetXPathValues(IReadOnlyList<XPathResourceInfo> andXPathInfoList, Type expectedType, Type expectedInterface,
             SerializedProperty property, MemberInfo info, object parent)
+        {
+            return ResolveWwiseValues(andXPathInfoList, expectedType, expectedInterface, property, info, parent);
+        }
+
+        private static GetXPathValuesResult ResolveWwiseValues(IReadOnlyList<XPathResourceInfo> andXPathInfoList,
+            Type expectedType, Type expectedInterface, SerializedProperty property, MemberInfo info, object parent)
         {
             return CalcXPathValues(GetWwiseAttributeDrawerHelper.GetWwiseObjectType(expectedType), andXPathInfoList, expectedType, expectedInterface, property, info, parent);
         }

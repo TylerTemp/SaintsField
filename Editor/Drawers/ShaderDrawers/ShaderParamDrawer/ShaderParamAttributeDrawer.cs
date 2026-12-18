@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.AdvancedDropdownDrawer;
 using UnityEditor;
@@ -15,7 +15,7 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderParamDrawer
 #endif
     [CustomPropertyDrawer(typeof(ShaderParamAttribute), true)]
     [CustomPropertyDrawer(typeof(ShaderParam), true)]
-    public partial class ShaderParamAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class ShaderParamAttributeDrawer: SaintsPropertyDrawer
     {
         private static string GetTypeMismatchError(SerializedProperty property)
         {
@@ -95,13 +95,14 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderParamDrawer
             };
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(ShaderParamAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             string mismatchError = GetTypeMismatchError(property);
             if (mismatchError != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = mismatchError,
                     ExecError = "",
@@ -112,7 +113,7 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderParamDrawer
             (string error, Shader shader) = ShaderUtils.GetShader(shaderParamAttribute.TargetName, shaderParamAttribute.Index, property, memberInfo, parent);
             if(error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = "",
                     ExecError = error,
@@ -124,7 +125,7 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderParamDrawer
             if (!foundShaderInfo)
             {
                 SerializedProperty nameProperty = GetShaderParamNameProperty(property);
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = $"No shader params found for {nameProperty?.stringValue} in {shader.name}",
                     ExecError = "",

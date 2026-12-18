@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Playa.Renderer.BaseRenderer;
 using SaintsField.Editor.Utils;
@@ -447,7 +447,7 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
             return ("", fieldInfo.GetValue(instance));
         }
 
-        public static AutoRunnerFixerResult AutoRunFix(IPlayaMethodBindAttribute playaMethodBindAttribute, MethodInfo methodInfo, Object serializedTarget, object target)
+        public static AutoValidatorFixerResult AutoRunFix(IPlayaMethodBindAttribute playaMethodBindAttribute, MethodInfo methodInfo, Object serializedTarget, object target)
         {
             string error;
             Action fixer;
@@ -458,7 +458,7 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
             }
             catch (Exception e)
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -468,7 +468,7 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
 
             if (error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = error,
@@ -481,7 +481,7 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 CanFix = true,
                 Callback = fixer,

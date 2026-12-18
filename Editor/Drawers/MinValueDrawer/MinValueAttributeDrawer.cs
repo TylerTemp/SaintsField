@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using SaintsField.Utils;
@@ -15,7 +15,7 @@ namespace SaintsField.Editor.Drawers.MinValueDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(MinValueAttribute), true)]
-    public partial class MinValueAttributeDrawer : SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class MinValueAttributeDrawer : SaintsPropertyDrawer
     {
         private static (IReadOnlyList<string> errors, IReadOnlyList<(string message, Action fix)> checkerResults) CheckPropertyValue(SerializedProperty property, MinValueAttribute minValueAttribute, Action<object> onValueChangedCallback, MemberInfo info, object parent)
         {
@@ -801,7 +801,8 @@ namespace SaintsField.Editor.Drawers.MinValueDrawer
             return Mathf.Clamp(intValue / 255f, 0f, 1f);
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(MinValueAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
 
@@ -818,7 +819,7 @@ namespace SaintsField.Editor.Drawers.MinValueDrawer
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 Error = string.Join("\n", checkerResults.Select(each => each.message).Concat(errors)),
                 CanFix = checkerResults.Count > 0,

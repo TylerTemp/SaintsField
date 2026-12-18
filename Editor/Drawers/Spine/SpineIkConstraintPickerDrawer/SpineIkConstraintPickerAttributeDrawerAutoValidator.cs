@@ -1,18 +1,19 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Spine;
 using Spine;
 using Spine.Unity;
 using UnityEditor;
 using UnityEngine;
 
-namespace SaintsField.Editor.Drawers.Spine.SpineTransformConstraintPickerDrawer
+namespace SaintsField.Editor.Drawers.Spine.SpineIkConstraintPickerDrawer
 {
-    public partial class SpineTransformConstraintPickerAttributeDrawer: IAutoRunnerFixDrawer
+    public partial class SpineIkConstraintPickerAttributeDrawer
     {
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(SpineIkConstraintPickerAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (string.IsNullOrEmpty(property.stringValue))
@@ -26,7 +27,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineTransformConstraintPickerDrawer
                 parent);
             if (error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -37,7 +38,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineTransformConstraintPickerDrawer
             SkeletonData skeletonData = skeletonDataAsset.GetSkeletonData(false);
             if (skeletonData == null)
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -47,9 +48,9 @@ namespace SaintsField.Editor.Drawers.Spine.SpineTransformConstraintPickerDrawer
 
             HashSet<string> foundNames = new HashSet<string>();
 
-            foreach (TransformConstraintData transformConstraints in GetTransformConstraintData(skeletonData))
+            foreach (IkConstraintData ikConstraint in GetIkConstraintData(skeletonData))
             {
-                string ikConstraintName = transformConstraints.Name;
+                string ikConstraintName = ikConstraint.Name;
                 if (ikConstraintName == property.stringValue)
                 {
                     return null;
@@ -58,7 +59,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineTransformConstraintPickerDrawer
                 foundNames.Add(ikConstraintName);
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 CanFix = false,
                 ExecError = "",
@@ -66,14 +67,14 @@ namespace SaintsField.Editor.Drawers.Spine.SpineTransformConstraintPickerDrawer
             };
         }
 
-        private static IEnumerable<TransformConstraintData> GetTransformConstraintData(SkeletonData skeletonData)
+        private static IEnumerable<IkConstraintData> GetIkConstraintData(SkeletonData skeletonData)
         {
 #if SAINTSFIELD_SPINE_UNITY_4_3_0_OR_NEWER
-            return SpineUtils.GetConstraintData<TransformConstraintData>(skeletonData);
+            return SpineUtils.GetConstraintData<IkConstraintData>(skeletonData);
 #else
-            for (int i = 0; i < skeletonData.TransformConstraints.Count; i++)
+            for (int i = 0; i < skeletonData.IkConstraints.Count; i++)
             {
-                yield return skeletonData.TransformConstraints.Items[i];
+                yield return skeletonData.IkConstraints.Items[i];
             }
 #endif
         }

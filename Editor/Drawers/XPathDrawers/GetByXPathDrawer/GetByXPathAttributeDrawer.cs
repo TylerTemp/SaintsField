@@ -713,16 +713,26 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
         // no longer process with element remove, because we'll always adjust array size to correct size.
         private bool DoSignPropertyCache(PropertyCache propertyCache, bool notice)
         {
+            return DoSignPropertyCache(propertyCache, notice, ActualSignPropertyCache);
+        }
+
+        private static bool DoSignPropertyCache(PropertyCache propertyCache, bool notice, Action<PropertyCache> sign)
+        {
             if (!HelperPreDoSignPropertyCache(propertyCache, notice))
             {
                 return false;
             }
-            ActualSignPropertyCache(propertyCache);
+            sign(propertyCache);
             HelperPostDoSignPropertyCache(propertyCache);
             return true;
         }
 
         protected virtual (string error, object value) GetCurValue(SerializedProperty property, MemberInfo memberInfo, object parent)
+        {
+            return ReadXPathValue(property, memberInfo, parent);
+        }
+
+        private static (string error, object value) ReadXPathValue(SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             (string getValueError, int _, object curValue) = Util.GetValue(property, memberInfo, parent);
             if (getValueError == "")

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.ColorPalette;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
@@ -15,7 +15,7 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ColorPaletteAttribute), true)]
-    public partial class ColorPaletteAttributeDrawer : SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class ColorPaletteAttributeDrawer : SaintsPropertyDrawer
     {
         private static Texture2D _colorPaletteIcon;
         private static Texture2D _colorPaletteWarningIcon;
@@ -174,13 +174,14 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
             return foundLabels;
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        [AutoValidator(typeof(ColorPaletteAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (!EnsureColorPaletteArray())
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = ErrorMessageMissingPalette,
                     ExecError = "",
@@ -190,7 +191,7 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
             // Debug.Log($"{property.propertyPath}/{property.propertyType}");
             if (property.propertyType != SerializedPropertyType.Color)
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = "ColorPaletteAttribute can only be used on Color fields",
                     ExecError = "",
@@ -208,7 +209,7 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
                 eachPalettes.color == selectedColor);
             return anySelected
                 ? null
-                : new AutoRunnerFixerResult
+                : new AutoValidatorFixerResult
                 {
                     Error =
                         "Color not found in any of the selected ColorPalettes",

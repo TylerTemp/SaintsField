@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using SaintsField.Addressable;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using UnityEditor;
 using UnityEngine;
@@ -12,7 +12,7 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSubAssetRequiredDraw
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(AddressableSubAssetRequiredAttribute))]
-    public partial class AddressableSubAssetRequiredAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class AddressableSubAssetRequiredAttributeDrawer: SaintsPropertyDrawer
     {
         private const string MSubObjectName = "m_SubObjectName";
 
@@ -42,7 +42,8 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSubAssetRequiredDraw
             return ("", "");
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        [AutoValidator(typeof(AddressableSubAssetRequiredAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
@@ -50,7 +51,7 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSubAssetRequiredDraw
             (string error, string result) = ValidateProperty(property);
             if (error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -63,7 +64,7 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSubAssetRequiredDraw
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 CanFix = false,
                 Error = $"{property.displayName}({property.propertyPath}): {result}",

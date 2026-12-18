@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using UnityEditor;
 using UnityEngine;
@@ -11,9 +11,10 @@ namespace SaintsField.Editor.Drawers.SortingLayerDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(SortingLayerAttribute), true)]
-    public partial class SortingLayerAttributeDrawer : SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class SortingLayerAttributeDrawer : SaintsPropertyDrawer
     {
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(SortingLayerAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             switch (property.propertyType)
@@ -29,7 +30,7 @@ namespace SaintsField.Editor.Drawers.SortingLayerDrawer
                         }
                     }
 
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         ExecError = "",
                         Error = $"{property.stringValue} not found in layers"
@@ -46,14 +47,14 @@ namespace SaintsField.Editor.Drawers.SortingLayerDrawer
                         }
                     }
 
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         ExecError = "",
                         Error = $"{property.intValue}(id) not found in layers",
                     };
                 }
                 default:
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         ExecError = $"{property.propertyType} is not a string or integer",
                         Error = "",

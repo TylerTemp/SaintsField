@@ -9,6 +9,7 @@ namespace SaintsField.Editor.AutoValidator
     {
         public override VisualElement CreateInspectorGUI()
         {
+            EditorShowMonoScript = false;
             VisualElement root = new VisualElement();
 
             root.Add(base.CreateInspectorGUI());  // fill the default fields

@@ -6,7 +6,7 @@ using TMPro;
 
 namespace SaintsField.Utils
 {
-    public abstract class AbsInputFieldAttribute: Attribute, IPlayaSaintsEditorOnlyAttribute, IPlayaMethodAttribute, IPlayaMethodBindAttribute, IPlayaAutoRunnerFix
+    public abstract class AbsInputFieldAttribute: Attribute, IPlayaSaintsEditorOnlyAttribute, IPlayaMethodAttribute, IPlayaMethodBindAttribute
     {
         public MethodBind MethodBind => MethodBind.ComponentTypeAndName;
 

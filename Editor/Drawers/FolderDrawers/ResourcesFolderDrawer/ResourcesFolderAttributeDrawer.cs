@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using UnityEditor;
 using UnityEngine;
 
@@ -13,7 +13,7 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.ResourcesFolderDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ResourcesFolderAttribute), true)]
-    public partial class ResourcesFolderAttributeDrawer: FolderDrawerBase, IAutoRunnerFixDrawer
+    public partial class ResourcesFolderAttributeDrawer: FolderDrawerBase
     {
         protected override (string error, string actualFolder) ValidateFullFolder(string folderValue)
         {
@@ -122,12 +122,13 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.ResourcesFolderDrawer
                 .Where(path => path.EndsWith("/Resources"));
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(ResourcesFolderAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (property.propertyType != SerializedPropertyType.String)
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = $"{property.propertyPath}({property.propertyType}) is not string type",
                     ExecError = "",
@@ -136,7 +137,7 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.ResourcesFolderDrawer
                 };
             }
             string err = CheckFolder(property.stringValue);
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 Error = err,
                 ExecError = "",

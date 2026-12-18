@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using UnityEditor;
@@ -19,7 +19,7 @@ namespace SaintsField.Editor.Drawers.RequiredDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(RequiredAttribute), true)]
-    public partial class RequiredAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class RequiredAttributeDrawer: SaintsPropertyDrawer
     {
         private static (string error, bool result) Truly(SerializedProperty property, MemberInfo field, object target)
         {
@@ -29,14 +29,15 @@ namespace SaintsField.Editor.Drawers.RequiredDrawer
                 : ("", string.IsNullOrEmpty(ValidateValue(curValue)));
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        [AutoValidator(typeof(RequiredAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             (string curError, int _, object curValue) = Util.GetValue(property, memberInfo, parent);
             if (curError != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -50,7 +51,7 @@ namespace SaintsField.Editor.Drawers.RequiredDrawer
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 CanFix = false,
                 Error = $"{property.displayName}({property.propertyPath}): {validateInfo}",

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using SaintsField.Utils;
@@ -20,7 +20,7 @@ namespace SaintsField.Editor.Drawers.AnimatorStateDrawer
     [CustomPropertyDrawer(typeof(AnimatorStateAttribute), true)]
     [CustomPropertyDrawer(typeof(AnimatorStateBase), true)]
     [CustomPropertyDrawer(typeof(AnimatorState), true)]
-    public partial class AnimatorStateAttributeDrawer : SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class AnimatorStateAttributeDrawer : SaintsPropertyDrawer
     {
         private struct MetaInfo
         {
@@ -450,14 +450,15 @@ namespace SaintsField.Editor.Drawers.AnimatorStateDrawer
 
         private static string FormatStateLabel(AnimatorStateChanged animatorStateInfo, string sep) => $"{animatorStateInfo.state.name}{(animatorStateInfo.animationClip == null ? "" : $" ({animatorStateInfo.animationClip.name})")}: {animatorStateInfo.layer.name}{(animatorStateInfo.subStateMachineNameChain.Count == 0 ? "" : $"{sep}{string.Join(sep, animatorStateInfo.subStateMachineNameChain)}")}";
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(AnimatorStateAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             AnimatorStateAttribute animatorStateAttribute = propertyAttribute as AnimatorStateAttribute;
             MetaInfo metaInfo = GetMetaInfo(property, animatorStateAttribute?.AnimFieldName, memberInfo, parent);
             if (metaInfo.Error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     ExecError = metaInfo.Error,
                     Error = "",
@@ -476,7 +477,7 @@ namespace SaintsField.Editor.Drawers.AnimatorStateDrawer
                         return null;
                     }
 
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         ExecError = "",
                         Error = $"State {property.stringValue} not found in {metaInfo.RuntimeAnimatorController.name}",
@@ -488,7 +489,7 @@ namespace SaintsField.Editor.Drawers.AnimatorStateDrawer
                             eachStateInfo => EqualAnimatorState(eachStateInfo, property));
                     if (curIndex == -1)
                     {
-                        return new AutoRunnerFixerResult
+                        return new AutoValidatorFixerResult
                         {
                             ExecError = "",
                             Error = $"State not found in {metaInfo.RuntimeAnimatorController.name}",

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using UnityEditor;
@@ -13,7 +13,7 @@ namespace SaintsField.Editor.Drawers.ValidateInputDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ValidateInputAttribute), true)]
-    public partial class ValidateInputAttributeDrawer : SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class ValidateInputAttributeDrawer : SaintsPropertyDrawer
     {
         private static string CallValidateMethod(string callback, string label, SerializedProperty property, MemberInfo fieldInfo, object parent)
         {
@@ -38,7 +38,8 @@ namespace SaintsField.Editor.Drawers.ValidateInputDrawer
             }
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(ValidateInputAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (property.isArray)
@@ -48,7 +49,7 @@ namespace SaintsField.Editor.Drawers.ValidateInputDrawer
 
             string callback = ((ValidateInputAttribute) propertyAttribute).Callback;
             string validateResult = CallValidateMethod(callback, property.displayName, property, memberInfo, parent);
-            return string.IsNullOrEmpty(validateResult) ? null : new AutoRunnerFixerResult
+            return string.IsNullOrEmpty(validateResult) ? null : new AutoValidatorFixerResult
             {
                 ExecError = "",
                 Error = validateResult,

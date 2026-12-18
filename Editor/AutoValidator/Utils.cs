@@ -12,11 +12,28 @@ namespace SaintsField.Editor.AutoValidator
 {
     public static class Utils
     {
+        internal static IEnumerable<Component> GetComponentsToValidate(GameObject root)
+        {
+            foreach (Component component in root.GetComponentsInChildren<Component>(true))
+            {
+                if (!component)
+                {
+                    continue;
+                }
+
+                string ns = component.GetType().Namespace;
+                if (ns == null || (!ns.StartsWith("UnityEngine") && !ns.StartsWith("UnityEditor")))
+                {
+                    yield return component;
+                }
+            }
+        }
+
         internal static IEnumerable<(FileAssetType, IReadOnlyList<Object>)> GetSerializedObjectFromFolderSearch(FolderSearch folderSearch)
         {
             // var fullPath = Path.Join(Directory.GetCurrentDirectory(), folderSearch.path).Replace("/", "\\");
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_AUTO_RUNNER
-            Debug.Log($"#AutoRunner# Processing path {folderSearch.path}: {folderSearch.searchPattern}, {folderSearch.searchOption}");
+#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_AUTO_VALIDATOR
+            Debug.Log($"#AutoValidator# Processing path {folderSearch.path}: {folderSearch.searchPattern}, {folderSearch.searchOption}");
 #endif
             string[] listed = string.IsNullOrEmpty(folderSearch.searchPattern)
                 ? Directory.GetFiles(folderSearch.path)
@@ -26,12 +43,12 @@ namespace SaintsField.Editor.AutoValidator
                          .Where(each => each.EndsWith(".prefab") || each.EndsWith(".asset") || each.EndsWith(".controller") || each.EndsWith(".material") || each.EndsWith(".shader"))
                          .Select(each => each.Replace("\\", "/")))
             {
-                // Debug.Log($"#AutoRunner# Processing {file}");
+                // Debug.Log($"#AutoValidator# Processing {file}");
                 Object obj = AssetDatabase.LoadAssetAtPath<Object>(file);
                 if (!obj)
                 {
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_AUTO_RUNNER
-                    Debug.Log($"#AutoRunner# Skip null object {file} under folder {folderSearch.path}");
+#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_AUTO_VALIDATOR
+                    Debug.Log($"#AutoValidator# Skip null object {file} under folder {folderSearch.path}");
 #endif
                     continue;
                 }
@@ -39,23 +56,7 @@ namespace SaintsField.Editor.AutoValidator
                 // ReSharper disable once MergeIntoLogicalPattern
                 if(obj is GameObject go)
                 {
-                    List<Component> targets = new List<Component>();
-                    foreach (Component comp in go.transform.GetComponentsInChildren<Component>(true))
-                    {
-                        if (comp == null)
-                        {
-                            continue;
-                        }
-
-                        string typeNamespace = comp.GetType().Namespace;
-                        if (typeNamespace.StartsWith("UnityEngine") || typeNamespace.StartsWith("UnityEditor"))
-                        {
-                            continue;
-                        }
-
-                        targets.Add(comp);
-
-                    }
+                    List<Component> targets = GetComponentsToValidate(go).ToList();
                     if(targets.Count > 0)
                     {
                         yield return (FileAssetType.ComponentOrScriptableObject, targets);

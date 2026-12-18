@@ -37,6 +37,17 @@ namespace SaintsField.Editor.AutoValidator
         {
         }
 
+        public override string ToString()
+        {
+            return Type switch
+            {
+                MainTargetType.Folder => FolderSearch.ToString(),
+                MainTargetType.ScenePath => ScenePath,
+                MainTargetType.UnityObject => UnityObject.ToString(),
+                _ => base.ToString(),
+            };
+        }
+
 
         public bool Equals(MainTarget other)
         {

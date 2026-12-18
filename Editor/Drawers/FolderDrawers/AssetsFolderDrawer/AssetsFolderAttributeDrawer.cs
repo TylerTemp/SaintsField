@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,7 +12,7 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.AssetsFolderDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(AssetsFolderAttribute), true)]
-    public partial class AssetsFolderAttributeDrawer: FolderDrawerBase, IAutoRunnerFixDrawer
+    public partial class AssetsFolderAttributeDrawer: FolderDrawerBase
     {
         protected override (string error, string actualFolder) ValidateFullFolder(string folderValue)
         {
@@ -31,12 +31,13 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.AssetsFolderDrawer
                 .Where(Directory.Exists);
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(AssetsFolderAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (property.propertyType != SerializedPropertyType.String)
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     Error = $"{property.propertyPath}({property.propertyType}) is not string type",
                     ExecError = "",
@@ -52,7 +53,7 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.AssetsFolderDrawer
                 error = $"Folder \"{value}\" does not exists";
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 Error = error,
                 ExecError = "",

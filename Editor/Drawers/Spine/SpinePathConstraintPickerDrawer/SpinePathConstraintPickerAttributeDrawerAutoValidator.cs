@@ -1,18 +1,19 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Spine;
 using Spine;
 using Spine.Unity;
 using UnityEditor;
 using UnityEngine;
 
-namespace SaintsField.Editor.Drawers.Spine.SpineBonePickerDrawer
+namespace SaintsField.Editor.Drawers.Spine.SpinePathConstraintPickerDrawer
 {
-    public partial class SpineBonePickerAttributeDrawer: IAutoRunnerFixDrawer
+    public partial class SpinePathConstraintPickerAttributeDrawer
     {
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(SpinePathConstraintPickerAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (string.IsNullOrEmpty(property.stringValue))
@@ -26,7 +27,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineBonePickerDrawer
                 parent);
             if (error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -37,7 +38,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineBonePickerDrawer
             SkeletonData skeletonData = skeletonDataAsset.GetSkeletonData(false);
             if (skeletonData == null)
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -46,24 +47,36 @@ namespace SaintsField.Editor.Drawers.Spine.SpineBonePickerDrawer
             }
 
             HashSet<string> foundNames = new HashSet<string>();
-            for (int i = 0; i < skeletonData.Bones.Count; i++)
+
+            foreach (PathConstraintData pathConstraints in GetPathConstraintData(skeletonData))
             {
-                BoneData bone = skeletonData.Bones.Items[i];
-                string boneName = bone.Name;
-                if (boneName == property.stringValue)
+                string pathConstraintsName = pathConstraints.Name;
+                if (pathConstraintsName == property.stringValue)
                 {
                     return null;
                 }
 
-                foundNames.Add(boneName);
+                foundNames.Add(pathConstraintsName);
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 CanFix = false,
                 ExecError = "",
                 Error = $"{property.stringValue} not found. Options are: {string.Join(", ", foundNames)}",
             };
+        }
+
+        private static IEnumerable<PathConstraintData> GetPathConstraintData(SkeletonData skeletonData)
+        {
+#if SAINTSFIELD_SPINE_UNITY_4_3_0_OR_NEWER
+            return SpineUtils.GetConstraintData<PathConstraintData>(skeletonData);
+#else
+            for (int i = 0; i < skeletonData.PathConstraints.Count; i++)
+            {
+                yield return skeletonData.PathConstraints.Items[i];
+            }
+#endif
         }
     }
 }

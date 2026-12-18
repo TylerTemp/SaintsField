@@ -82,7 +82,7 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
 #if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_RENDERER_VALUE_EDIT
             Debug.Log($"render list start {listValue.Length}/{label}/{valueType}");
 #endif
-            if (oldElement is ListViewWrapper listViewWrapper)
+            if (oldElement is ListViewWrapper listViewWrapper && listViewWrapper.Foldout.viewDataKey == foldoutViewKey)
             {
                 ListViewPayload oldPayload = (ListViewPayload)listViewWrapper.ListView.userData;
                 oldPayload.RawValues = listValue.ToList();
@@ -406,6 +406,11 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
 
                 userData = payload,
             });
+            CollectionFoldout foldout = listViewWrapper.Foldout;
+            foldout.viewDataKey = foldoutViewKey;
+            foldout.SetValueWithoutNotify(SessionState.GetBool(foldoutViewKey, false));
+            foldout.RegisterValueChangedCallback(_ => SessionState.SetBool(foldoutViewKey, foldout.value));
+
             if (labelGrayColor)
             {
                 listViewWrapper.Foldout.style.color = EColor.EditorSeparator.GetColor();

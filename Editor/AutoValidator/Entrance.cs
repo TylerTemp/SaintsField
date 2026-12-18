@@ -2,10 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Linq;
-using SaintsField.Editor.Playa;
-using SaintsField.Editor.Playa.Utils;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SaintsField.Editor.AutoValidator
 {
@@ -19,7 +18,8 @@ namespace SaintsField.Editor.AutoValidator
 
         public static HashSet<object> ValidatedHashSet() => new HashSet<object>(new ReferenceComparer());
 
-        public static IEnumerator Run(IAutoValidatorWatcher watcher, IReadOnlyList<FolderSearch> folderSearches)
+        public static IEnumerator RunWithWatcher(IAutoValidatorWatcher watcher, IReadOnlyList<FolderSearch> folderSearches,
+            IEnumerable<Scene> scenes)
         {
             HashSet<object> validated = ValidatedHashSet();
 
@@ -27,44 +27,105 @@ namespace SaintsField.Editor.AutoValidator
             foreach (FolderSearch folderSearch in folderSearches)
             {
                 MainTarget mainTarget = new MainTarget(folderSearch);
-                foreach ((FileAssetType assetType, IReadOnlyList<Object> targetObjs) in Utils.GetSerializedObjectFromFolderSearch(folderSearch))
+                foreach ((FileAssetType assetType, IReadOnlyList<Object> targets) in Utils.GetSerializedObjectFromFolderSearch(folderSearch))
                 {
-                    watcher.OnTotalEvent(targetObjs.Count);
-                    foreach (Object targetObj in targetObjs)
+                    if (assetType != FileAssetType.ComponentOrScriptableObject)
                     {
-                        switch (assetType)
-                        {
-                            case FileAssetType.ComponentOrScriptableObject:
-                            {
-                                using SerializedObject serializedObject = new SerializedObject(targetObj);
-
-                                Validator validator = new Validator(serializedObject, validated);
-                                validator.OnTotalEvent.AddListener(watcher.OnTotalEvent);
-                                validator.OnCurPumpEvent.AddListener(watcher.OnCurPumpEvent);
-                                validator.OnErrorEvent.AddListener(msg => watcher.OnErrorEvent(mainTarget, msg));
-                                validator.OnResultEvent.AddListener(fixer => watcher.OnResultEvent(mainTarget, fixer));
-                                IEnumerator run = validator.Run();
-                                while (run.MoveNext())
-                                {
-                                    yield return run.Current;
-                                }
-
-                                serializedObject.ApplyModifiedProperties();
-                            }
-                                break;
-                            case FileAssetType.Shader:
-                            case FileAssetType.Material:
-                                // TODO
-                                break;
-                        }
-
-                        watcher.OnCurPumpEvent(1);
+                        continue;
                     }
 
+                    foreach (object step in ValidateTargets(watcher, mainTarget, targets, validated))
+                    {
+                        yield return step;
+                    }
                 }
+                watcher.OnCurPumpEvent(1);
+            }
 
+            foreach (Scene scene in scenes)
+            {
+                MainTarget mainTarget = new MainTarget(scene.path);
+                GameObject[] roots = scene.GetRootGameObjects();
+                watcher.OnTotalEvent(roots.Length);
+                foreach (GameObject root in roots)
+                {
+                    if (root)
+                    {
+                        Component[] components = Utils.GetComponentsToValidate(root).ToArray();
+                        foreach (object step in ValidateTargets(watcher, mainTarget, components, validated))
+                        {
+                            yield return step;
+                        }
+                    }
+                    watcher.OnCurPumpEvent(1);
+                    yield return null;
+                }
+            }
+        }
+
+        private static IEnumerable ValidateTargets(IAutoValidatorWatcher watcher, MainTarget mainTarget,
+            IReadOnlyList<Object> targets, HashSet<object> validated)
+        {
+            watcher.OnTotalEvent(targets.Count);
+            foreach (Object target in targets)
+            {
+                if (target && !validated.Contains(target))
+                {
+                    SerializedObject serializedObject = new SerializedObject(target);
+                    Validator validator = new Validator(serializedObject, validated);
+                    validator.OnTotalEvent.AddListener(watcher.OnTotalEvent);
+                    validator.OnCurPumpEvent.AddListener(watcher.OnCurPumpEvent);
+                    validator.OnErrorEvent.AddListener(msg => watcher.OnErrorEvent(mainTarget, msg));
+                    validator.OnResultEvent.AddListener(result => watcher.OnResultEvent(mainTarget, result));
+                    try
+                    {
+                        IEnumerator run = validator.Run();
+                        while (run.MoveNext())
+                        {
+                            yield return run.Current;
+                        }
+                        serializedObject.ApplyModifiedProperties();
+                    }
+                    finally
+                    {
+                        // Deferred fixes can capture a SerializedProperty that owns this object.
+                        if (!validator.Results.Any(result => result.CanFix))
+                        {
+                            serializedObject.Dispose();
+                        }
+                    }
+                }
                 watcher.OnCurPumpEvent(1);
             }
         }
+
+        // private class LogWatcher : IAutoValidatorWatcher
+        // {
+        //     private int _total;
+        //     public void OnTotalEvent(int addTotal)
+        //     {
+        //         _total += addTotal;
+        //     }
+        //
+        //     private int _curPump;
+        //
+        //     public void OnCurPumpEvent(int curPump)
+        //     {
+        //         _curPump += curPump;
+        //     }
+        //
+        //     public void OnErrorEvent(MainTarget mainTarget, string errorMessage)
+        //     {
+        //         Debug.LogError($"[{_curPump}/{_total}] {mainTarget}: {errorMessage}");
+        //     }
+        //
+        //     public void OnResultEvent(MainTarget mainTarget, AutoValidatorResult result)
+        //     {
+        //         if (result.FixerResult.CanFix)
+        //         {
+        //             result.FixerResult.Callback();
+        //         }
+        //     }
+        // }
     }
 }

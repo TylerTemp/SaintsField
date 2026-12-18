@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
 using SaintsField.Editor.Playa;
 using SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer;
 using SaintsField.Editor.Playa.Utils;
@@ -17,17 +16,28 @@ namespace SaintsField.Editor.AutoValidator
 {
     public class Validator
     {
-        private delegate AutoRunnerFixerResult PropertyValidator(PropertyAttribute attribute,
+        private delegate AutoValidatorFixerResult PropertyValidator(PropertyAttribute attribute,
             IReadOnlyList<PropertyAttribute> attributes, SerializedProperty property, MemberInfo member, object parent);
 
-        private static readonly ILookup<Type, PropertyValidator> PropertyValidators =
+        private static readonly ILookup<Type, (PropertyValidator validate, bool validateArray)> PropertyValidators =
             TypeCache.GetMethodsWithAttribute<AutoValidatorAttribute>()
-                .Select(method => (method, type: method.GetCustomAttribute<AutoValidatorAttribute>().AttributeType))
-                .Where(entry => typeof(PropertyAttribute).IsAssignableFrom(entry.type))
-                .ToLookup(entry => entry.type, entry => (PropertyValidator)entry.method.CreateDelegate(typeof(PropertyValidator)));
+                .SelectMany(method => method.GetCustomAttributes<AutoValidatorAttribute>(),
+                    (method, registration) => (method, registration))
+                .Where(entry => typeof(PropertyAttribute).IsAssignableFrom(entry.registration.AttributeType))
+                .ToLookup(entry => entry.registration.AttributeType, entry =>
+                    ((PropertyValidator)entry.method.CreateDelegate(typeof(PropertyValidator)), entry.registration.ValidateArray));
 
-        // public readonly List<string> RootErrors = new List<string>();
-        public readonly List<AutoRunnerFixerResult> Results = new List<AutoRunnerFixerResult>();
+        private static IEnumerable<(PropertyValidator validate, bool validateArray)> GetValidators(Type type)
+        {
+            // Prefer a specific registration (e.g. MaxValue derives from MinValue).
+            while (type != typeof(PropertyAttribute) && !PropertyValidators.Contains(type))
+            {
+                type = type.BaseType;
+            }
+            return PropertyValidators[type];
+        }
+
+        public readonly List<AutoValidatorFixerResult> Results = new List<AutoValidatorFixerResult>();
         private readonly HashSet<object> _validated;
         private readonly SerializedObject _serializedObject;
         private readonly IEnumerable<SaintsFieldWithInfo> _members;
@@ -63,6 +73,34 @@ namespace SaintsField.Editor.AutoValidator
             {
                 OnErrorEvent.Invoke(string.Join("\n\n", errors));
             }
+
+            // ReSharper disable once InvertIf
+            if (_serializedObject.targetObject is Component component)
+            {
+                MethodInfo onValidateMethod = component.GetType()
+                    .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy)
+                    .FirstOrDefault(method => method.Name == "OnValidate" && !method.IsGenericMethod &&
+                                              method.ReturnType == typeof(void) && method.GetParameters().Length == 0);
+                // ReSharper disable once InvertIf
+                if (onValidateMethod != null)
+                {
+                    using LogScoop logScoop = new LogScoop();
+                    try
+                    {
+                        onValidateMethod.Invoke(component, Array.Empty<object>());
+                    }
+                    catch (Exception e)
+                    {
+                        OnErrorEvent.Invoke("OnValidate: " + (e.InnerException?.Message ?? e.Message));
+                    }
+
+                    if (logScoop.ErrorLogs.Count > 0)
+                    {
+                        OnErrorEvent.Invoke("OnValidate: " + string.Join("\n\n", logScoop.ErrorLogs));
+                    }
+                }
+            }
+
             return ValidateMembers(visibleMembers, _serializedObject);
         }
 
@@ -77,7 +115,8 @@ namespace SaintsField.Editor.AutoValidator
                     foreach (IPlayaMethodBindAttribute bind in member.PlayaAttributes.OfType<IPlayaMethodBindAttribute>())
                     {
                         OnTotalEvent.Invoke(1);
-                        AddResult(MethodBindRenderer.AutoRunFix(bind, member.MethodInfo, serializedObject.targetObject, owner));
+                        AddResult(member.MethodInfo.Name,
+                            MethodBindRenderer.AutoRunFix(bind, member.MethodInfo, serializedObject.targetObject, owner));
                         OnCurPumpEvent.Invoke(1);
                         yield return null;
                     }
@@ -97,11 +136,23 @@ namespace SaintsField.Editor.AutoValidator
                     && property.isArray
                     && !typeof(IDictionary).IsAssignableFrom(member.FieldInfo.FieldType))
                 {
+                    foreach (PropertyAttribute attribute in attributes)
+                    {
+                        foreach (var registration in GetValidators(attribute.GetType()))
+                        {
+                            if (registration.validateArray)
+                            {
+                                AddResult(property.propertyPath,
+                                    registration.validate(attribute, attributes, property, declaration, owner));
+                            }
+                        }
+                    }
+
                     OnTotalEvent.Invoke(property.arraySize);
                     yield return null;
                     for (int i = 0; i < property.arraySize; i++)
                     {
-                        IEnumerator iter = ValidateProperty(property.GetArrayElementAtIndex(i), member, attributes);
+                        IEnumerator iter = ValidateProperty(property.GetArrayElementAtIndex(i), member, attributes, true);
                         while (iter.MoveNext())
                         {
                             yield return iter.Current;
@@ -124,7 +175,7 @@ namespace SaintsField.Editor.AutoValidator
             }
         }
 
-        private IEnumerator ValidateProperty(SerializedProperty property, SaintsFieldWithInfo member, PropertyAttribute[] attributes)
+        private IEnumerator ValidateProperty(SerializedProperty property, SaintsFieldWithInfo member, PropertyAttribute[] attributes, bool arrayElement = false)
         {
             object owner = member.Targets[0];
 
@@ -132,9 +183,14 @@ namespace SaintsField.Editor.AutoValidator
             yield return null;
             foreach (PropertyAttribute attribute in attributes)
             {
-                foreach (PropertyValidator validate in PropertyValidators[attribute.GetType()])
+                foreach (var (validate, validateArray) in GetValidators(attribute.GetType()))
                 {
-                    AddResult(validate(attribute, attributes, property, member.AttributeMemberInfo ?? member.FieldInfo, owner));
+                    if (arrayElement && validateArray)
+                    {
+                        continue;
+                    }
+                    AddResult(property.propertyPath,
+                        validate(attribute, attributes, property, member.AttributeMemberInfo ?? member.FieldInfo, owner));
                 }
                 OnCurPumpEvent.Invoke(1);
                 yield return null;
@@ -175,16 +231,30 @@ namespace SaintsField.Editor.AutoValidator
             }
             IEnumerable<SaintsFieldWithInfo> nested = SaintsEditor.HelperGetSaintsFieldWithInfo(property.serializedObject, children,
                 owner, member.FieldInfo, index, new[] { value });
-            (IReadOnlyList<SaintsFieldWithInfo> visibleMembers, _) = SaintsEditorUtils.GetVisibleMembers(nested);
-            yield return ValidateMembers(visibleMembers, property.serializedObject);
+            (IReadOnlyList<SaintsFieldWithInfo> visibleMembers, IReadOnlyList<string> errors) = SaintsEditorUtils.GetVisibleMembers(nested);
+            foreach (string nestedError in errors)
+            {
+                OnErrorEvent.Invoke(nestedError);
+            }
+            IEnumerator iter = ValidateMembers(visibleMembers, property.serializedObject);
+            while (iter.MoveNext())
+            {
+                yield return iter.Current;
+            }
         }
 
-        public readonly UnityEvent<AutoRunnerFixerResult> OnResultEvent = new UnityEvent<AutoRunnerFixerResult>();
-        private void AddResult(AutoRunnerFixerResult result)
+        public readonly UnityEvent<AutoValidatorResult> OnResultEvent = new UnityEvent<AutoValidatorResult>();
+        private void AddResult(string path, AutoValidatorFixerResult result)
         {
             if (result != null)
             {
-                OnResultEvent.Invoke(result);
+                Results.Add(result);
+                OnResultEvent.Invoke(new AutoValidatorResult
+                {
+                    subTarget = _serializedObject.targetObject,
+                    propertyPath = path,
+                    FixerResult = result,
+                });
             }
         }
 

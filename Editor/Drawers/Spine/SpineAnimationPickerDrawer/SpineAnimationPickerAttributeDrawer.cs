@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.AdvancedDropdownDrawer;
 using SaintsField.Editor.Utils;
@@ -19,7 +19,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineAnimationPickerDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(SpineAnimationPickerAttribute), true)]
-    public partial class SpineAnimationPickerAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class SpineAnimationPickerAttributeDrawer: SaintsPropertyDrawer
     {
         private const string IconDropdownPath = "Spine/icon-animation-dropdown.png";
         private const string IconPath = "Spine/icon-animation.png";
@@ -155,14 +155,15 @@ namespace SaintsField.Editor.Drawers.Spine.SpineAnimationPickerDrawer
             };
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(SpineAnimationPickerAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             SpineAnimationPickerAttribute spineAnimationPickerAttribute = (SpineAnimationPickerAttribute)propertyAttribute;
             (string error, SkeletonDataAsset skeletonDataAsset) = SpineUtils.GetSkeletonDataAsset(spineAnimationPickerAttribute.SkeletonTarget, property, memberInfo, parent);
             if (error != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     ExecError = error,
                     Error = "",
@@ -172,7 +173,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpineAnimationPickerDrawer
             bool found = GetSelectedAnimation(property, skeletonDataAsset);
             if (!found)
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     ExecError = "",
                     Error = $"Animation {(property.propertyType == SerializedPropertyType.String ? property.stringValue: property.objectReferenceValue)} not found in {skeletonDataAsset.name}",

@@ -1,9 +1,9 @@
 using System;
 
-namespace SaintsField.Editor.AutoRunner
+namespace SaintsField.Editor.AutoValidator
 {
     // [Serializable]
-    public class AutoRunnerFixerResult
+    public class AutoValidatorFixerResult
     {
         public bool CanFix;
         public Action Callback;

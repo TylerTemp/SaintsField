@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using UnityEditor;
@@ -9,20 +8,8 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Drawers.VisibilityDrawers.VisibilityDrawer
 {
-    public abstract partial class VisibilityAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerSkipDrawer
+    public abstract partial class VisibilityAttributeDrawer: SaintsPropertyDrawer
     {
-        public bool AutoRunnerSkip(SerializedProperty property, MemberInfo memberInfo, object parent)
-        {
-            (string error, bool show) = GetShow(property, memberInfo);
-            // ReSharper disable once ConvertIfStatementToReturnStatement
-            if (error != "")
-            {
-                return true;
-            }
-
-            return !show;
-        }
-
         private static (string error, bool show) GetShow(SerializedProperty property, MemberInfo info)
         {
             (FieldShowIfAttribute[] attributes, object parent) = SerializedUtils.GetAttributesAndDirectParent<FieldShowIfAttribute>(property);

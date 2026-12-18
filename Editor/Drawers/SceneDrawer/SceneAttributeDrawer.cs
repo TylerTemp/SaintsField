@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using UnityEditor;
 using UnityEngine;
@@ -13,10 +13,11 @@ namespace SaintsField.Editor.Drawers.SceneDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(SceneAttribute), true)]
-    public partial class SceneAttributeDrawer : SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class SceneAttributeDrawer : SaintsPropertyDrawer
     {
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        [AutoValidator(typeof(SceneAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
 
@@ -29,7 +30,7 @@ namespace SaintsField.Editor.Drawers.SceneDrawer
                 {
                     if(Array.IndexOf(scenes, property.stringValue) == -1)
                     {
-                        return new AutoRunnerFixerResult
+                        return new AutoValidatorFixerResult
                         {
                             ExecError = "",
                             Error = $"{property.name} must be a scene in build settings, get {property.stringValue}",
@@ -42,7 +43,7 @@ namespace SaintsField.Editor.Drawers.SceneDrawer
                 {
                     if (property.intValue < 0 || property.intValue >= scenes.Length)
                     {
-                        return new AutoRunnerFixerResult
+                        return new AutoValidatorFixerResult
                         {
                             ExecError = "",
                             Error = $"{property.name} must be a scene in build settings (${scenes.Length}), get {property.intValue}",
@@ -52,7 +53,7 @@ namespace SaintsField.Editor.Drawers.SceneDrawer
                     return null;
                 }
                 default:
-                    return new AutoRunnerFixerResult
+                    return new AutoValidatorFixerResult
                     {
                         ExecError = "",
                         Error = $"{property.name} must be an int or a string, get {property.propertyType}",

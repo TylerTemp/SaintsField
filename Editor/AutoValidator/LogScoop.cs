@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace SaintsField.Editor.AutoRunner
+namespace SaintsField.Editor.AutoValidator
 {
     public class LogScoop: IDisposable
     {

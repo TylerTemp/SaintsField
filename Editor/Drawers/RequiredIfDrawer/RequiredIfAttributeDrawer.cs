@@ -5,7 +5,7 @@ using System.Reflection;
 #if SAINTSFIELD_I2_LOC
 using I2.Loc;
 #endif
-using SaintsField.Editor.AutoRunner;
+using SaintsField.Editor.AutoValidator;
 using SaintsField.Editor.Core;
 using SaintsField.Editor.Utils;
 using UnityEditor;
@@ -23,7 +23,7 @@ namespace SaintsField.Editor.Drawers.RequiredIfDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(RequiredIfAttribute), true)]
-    public partial class RequiredIfAttributeDrawer: SaintsPropertyDrawer, IAutoRunnerFixDrawer
+    public partial class RequiredIfAttributeDrawer: SaintsPropertyDrawer
     {
         private static (string error, bool result) Truly(IEnumerable<RequiredIfAttribute> requiredIfAttributes, SerializedProperty property, MemberInfo field, object target)
         {
@@ -168,14 +168,15 @@ namespace SaintsField.Editor.Drawers.RequiredIfDrawer
             return "";
         }
 
-        public AutoRunnerFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        [AutoValidator(typeof(RequiredIfAttribute))]
+        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             (string curError, int _, object curValue) = Util.GetValue(property, memberInfo, parent);
             if (curError != "")
             {
-                return new AutoRunnerFixerResult
+                return new AutoValidatorFixerResult
                 {
                     CanFix = false,
                     Error = "",
@@ -189,7 +190,7 @@ namespace SaintsField.Editor.Drawers.RequiredIfDrawer
                 return null;
             }
 
-            return new AutoRunnerFixerResult
+            return new AutoValidatorFixerResult
             {
                 CanFix = false,
                 Error = $"{property.displayName}({property.propertyPath}): {validateInfo}",
