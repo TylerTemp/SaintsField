@@ -241,7 +241,6 @@ namespace: `SaintsField`
     *   [Overview](https://saintsfield.comes.today/layout-system/overview)
     *   [`Layout`](https://saintsfield.comes.today/layout-system/layout)
     *   [`LayoutStart` / `LayoutEnd`](https://saintsfield.comes.today/layout-system/layoutstart--layoutend)
-    *   [`LayoutCloseHere` / `LayoutTerminateHere`](https://saintsfield.comes.today/layout-system/layoutclosehere--layoutterminatehere)
     *   [`LayoutDisableIf` / `LayoutEnableIf`](https://saintsfield.comes.today/layout-system/layoutdisableif--layoutenableif)
     *   [`LayoutShowIf` / `LayoutHideIf`](https://saintsfield.comes.today/layout-system/layoutshowif--layouthideif)
 *   Handles
