@@ -26,7 +26,7 @@ namespace SaintsField.Editor.AutoValidator
                 .Where(entry => typeof(PropertyAttribute).IsAssignableFrom(entry.type))
                 .ToLookup(entry => entry.type, entry => (PropertyValidator)entry.method.CreateDelegate(typeof(PropertyValidator)));
 
-        public readonly List<string> RootErrors = new List<string>();
+        // public readonly List<string> RootErrors = new List<string>();
         public readonly List<AutoRunnerFixerResult> Results = new List<AutoRunnerFixerResult>();
         private readonly HashSet<object> _validated;
         private readonly SerializedObject _serializedObject;
@@ -179,11 +179,12 @@ namespace SaintsField.Editor.AutoValidator
             yield return ValidateMembers(visibleMembers, property.serializedObject);
         }
 
+        public readonly UnityEvent<AutoRunnerFixerResult> OnResultEvent = new UnityEvent<AutoRunnerFixerResult>();
         private void AddResult(AutoRunnerFixerResult result)
         {
             if (result != null)
             {
-                Results.Add(result);
+                OnResultEvent.Invoke(result);
             }
         }
 

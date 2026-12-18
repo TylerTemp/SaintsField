@@ -558,12 +558,15 @@ namespace SaintsField.Editor.UIToolkitElements
 
             if (_nullableBaseType == null)
             {
+                Type valueType = value.GetType();
+
+
                 // ReSharper disable once PossibleNullReferenceException
-                List<FieldInfo> fieldTargets = value.GetType().GetFields(bindAttrNormal).ToList();
+                List<FieldInfo> fieldTargets = valueType.GetFields(bindAttrNormal).ToList();
                 Dictionary<string, FieldInfo> backingToFieldInfo = fieldTargets
                     .Where(each => each.Name.StartsWith("<") && each.Name.EndsWith(">k__BackingField"))
                     .ToDictionary(each => each.Name);
-                PropertyInfo[] propertyTargets = value.GetType().GetProperties(bindAttrNormal);
+                PropertyInfo[] propertyTargets = valueType.GetProperties(bindAttrNormal);
                 foreach (PropertyInfo propertyInfo in propertyTargets)
                 {
                     string propName = propertyInfo.Name;
@@ -794,7 +797,6 @@ namespace SaintsField.Editor.UIToolkitElements
             }
             else
             {
-                object fieldValue = value;
                 string subId = $"{foldoutViewKey}.value";
                 VisualElement oldItemElement = fieldsBody.Q<VisualElement>(className: subId);
                 children.Remove(oldItemElement);
@@ -813,7 +815,7 @@ namespace SaintsField.Editor.UIToolkitElements
                     oldItemElement,
                     "value",
                     fieldInfo.FieldType,
-                    fieldValue,
+                    value,
                     // _ => beforeSet?.Invoke(value),
                     _ =>
                     {

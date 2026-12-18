@@ -1,4 +1,4 @@
-﻿#if UNITY_2021_3_OR_NEWER
+#if UNITY_2021_3_OR_NEWER
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -39,9 +39,7 @@ using SaintsField.Editor.Playa.Renderer.Table;
 using SaintsField.Editor.UIToolkitElements;
 using SaintsField.Editor.UIToolkitElements.CharacterDrawer;
 using SaintsField.Editor.UIToolkitElements.EditWrapper;
-#if SAINTSFIELD_UNITY_MATHEMATICS && !SAINTSFIELD_UNITY_MATHEMATICS_DISABLE
-using SaintsField.Editor.UIToolkitElements.MathematicsHalfUShort;
-#endif
+using SaintsField.Editor.UIToolkitElements.RectOffset;
 using SaintsField.Editor.UIToolkitElements.Vector2DoubleType;
 using SaintsField.Editor.UIToolkitElements.Vector3DoubleType;
 using SaintsField.Editor.UIToolkitElements.Vector4DoubleType;
@@ -53,6 +51,9 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
+#if SAINTSFIELD_UNITY_MATHEMATICS && !SAINTSFIELD_UNITY_MATHEMATICS_DISABLE
+using SaintsField.Editor.UIToolkitElements.MathematicsHalfUShort;
+#endif
 
 namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
 {
@@ -2066,6 +2067,56 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 return (element, false);
             }
             #endregion
+            #region BoundsInt
+            if (valueType == typeof(BoundsInt) || value is BoundsInt)
+            {
+                if (oldElement is BoundsIntField oldBoundsField)
+                {
+                    oldBoundsField.SetValueWithoutNotify((BoundsInt)value);
+                    return (null, false);
+                }
+
+                BoundsIntField element = new BoundsIntField(label)
+                {
+                    value = (BoundsInt)value,
+                };
+                if (labelGrayColor)
+                {
+                    element.labelElement.style.color = AbsRenderer.ReColor;
+                }
+                if (inHorizontalLayout)
+                {
+                    // element.style.flexDirection = FlexDirection.Column;
+                    // element.style.flexWrap = Wrap.Wrap;
+                    // Label elementLabel = element.Q<Label>();
+                    // if (elementLabel != null)
+                    // {
+                    //     elementLabel.style.minWidth = 0;
+                    //     elementLabel.style.borderRightWidth = 1;
+                    //     elementLabel.style.borderRightColor = EColor.Gray.GetColor();
+                    // }
+                }
+                else
+                {
+                    element.AddToClassList(BoundsField.alignedFieldUssClassName);
+                }
+                if (setterOrNull == null)
+                {
+                    element.SetEnabled(false);
+                    element.AddToClassList(AbsRenderer.ClassSaintsFieldEditingDisabled);
+                }
+                else
+                {
+                    element.RegisterValueChangedCallback(evt =>
+                    {
+                        beforeSet?.Invoke(evt.previousValue);
+                        setterOrNull(evt.newValue);
+                    });
+                }
+
+                return (element, false);
+            }
+            #endregion
 
             #region Rect
             if (valueType == typeof(Rect) || value is Rect)
@@ -2168,6 +2219,67 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 return (element, false);
             }
             #endregion
+
+            #region Matrix4x4
+            if (value is Matrix4x4 matrix)
+            {
+                if (oldElement is Matrix4x4Field oldMatrixField)
+                {
+                    oldMatrixField.Bind(matrix, beforeSet, setterOrNull);
+                    return (null, false);
+                }
+
+                Matrix4x4Field element = new Matrix4x4Field(label, labelGrayColor, inHorizontalLayout)
+                {
+                    viewDataKey = foldoutViewKey,
+                };
+                element.Bind(matrix, beforeSet, setterOrNull);
+                return (element, false);
+            }
+            #endregion
+
+            #region RectOffset
+            if (valueType == typeof(RectOffset) || value is RectOffset)
+            {
+                if (oldElement is RectOffsetField oldRectIntField)
+                {
+                    oldRectIntField.SetValueWithoutNotify((RectOffset)value);
+                    return (null, false);
+                }
+
+                RectOffsetField element = new RectOffsetField(label)
+                {
+                    value = (RectOffset)value,
+                };
+                if (!string.IsNullOrEmpty(foldoutViewKey))
+                {
+                    Foldout foldout = element;
+                    foldout.SetValueWithoutNotify(SessionState.GetBool(foldoutViewKey, false));
+                    foldout.RegisterValueChangedCallback(evt => SessionState.SetBool(foldoutViewKey, evt.newValue));
+                }
+                element.InHorizontalLayout(inHorizontalLayout);
+                if (labelGrayColor && element.labelElement != null)
+                {
+                    element.labelElement.style.color = AbsRenderer.ReColor;
+                }
+                if (setterOrNull == null)
+                {
+                    element.SetReadOnly();
+                    element.AddToClassList(AbsRenderer.ClassSaintsFieldEditingDisabled);
+                }
+                else
+                {
+                    element.RegisterValueChangedCallback<RectOffset>(evt =>
+                    {
+                        beforeSet?.Invoke(evt.previousValue);
+                        setterOrNull(evt.newValue);
+                    });
+                }
+
+                return (element, true);
+            }
+            #endregion
+
 
             #region Enum
             if (valueType.BaseType == typeof(Enum) || value is Enum)

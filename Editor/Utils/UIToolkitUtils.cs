@@ -796,6 +796,22 @@ namespace SaintsField.Editor.Utils
             // Debug.Log($"CreateOrUpdateFieldRawFallback process {property.propertyPath}/{property.propertyType}/{property.isArray}/hor={inHorizontalLayout}");
             switch (propertyType)
             {
+                case SerializedPropertyType.Generic when rawType == typeof(Matrix4x4) && !property.isArray:
+                {
+                    if (originalField is Matrix4x4Field existing && existing.Matches(property))
+                    {
+                        existing.text = label;
+                        return null;
+                    }
+
+                    Matrix4x4Field matrixField = new Matrix4x4Field(label, false, inHorizontalLayout);
+                    matrixField.BindMatrixProperty(property);
+                    if (canAddContextReset)
+                    {
+                        AddContextualMenuReset(matrixField.Toggle, property, fieldInfo, parent);
+                    }
+                    return matrixField;
+                }
                 case SerializedPropertyType.Generic:
                 case SerializedPropertyType.ManagedReference:
                 {

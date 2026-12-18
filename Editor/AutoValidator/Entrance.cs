@@ -42,6 +42,7 @@ namespace SaintsField.Editor.AutoValidator
                                 validator.OnTotalEvent.AddListener(watcher.OnTotalEvent);
                                 validator.OnCurPumpEvent.AddListener(watcher.OnCurPumpEvent);
                                 validator.OnErrorEvent.AddListener(msg => watcher.OnErrorEvent(mainTarget, msg));
+                                validator.OnResultEvent.AddListener(fixer => watcher.OnResultEvent(mainTarget, fixer));
                                 IEnumerator run = validator.Run();
                                 while (run.MoveNext())
                                 {

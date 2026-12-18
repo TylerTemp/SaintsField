@@ -8,4 +8,6 @@
         </ui:VisualElement>
         <ui:Label name="progressText" text="89/100" class="progressText"/>
     </ui:VisualElement>
+    <ui:HelpBox name="resultBox" text="All Finished" message-type="Info"/>
+    <ui:Button text="Fix All" name="fixAllButton"/>
 </ui:UXML>

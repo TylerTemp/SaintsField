@@ -3386,6 +3386,8 @@ MonoBehaviour:
     <VRef>k__BackingField:
       rid: -2
     <IsVRef>k__BackingField: 0
+  saintsEvent:
+    _persistentCalls: []
   serializedActualDrawer:
     propertyType: 5
     longValue: 638000000000000000
@@ -6589,6 +6591,8 @@ MonoBehaviour:
       value: 0
     w:
       value: 0
+  _saintsEvent:
+    _persistentCalls: []
   references:
     version: 2
     RefIds:
@@ -7275,6 +7279,7 @@ Transform:
   - {fileID: 662038925}
   - {fileID: 1188492297}
   - {fileID: 1441109922}
+  - {fileID: 1184126357}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &786619284
@@ -11938,6 +11943,50 @@ Transform:
   - {fileID: 1265984301}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1184126356
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1184126357}
+  - component: {fileID: 1184126358}
+  m_Layer: 0
+  m_Name: Issue459ReadOnlyMatrix
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1184126357
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184126356}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 785898368}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1184126358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184126356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 333e8beab449052418bacf0ed7ae82fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SaintsField.Samples::SaintsField.Samples.Scripts.IssueAndTesting.Issue.Issue459ReadOnlyMatrix
 --- !u!1 &1188492296
 GameObject:
   m_ObjectHideFlags: 0

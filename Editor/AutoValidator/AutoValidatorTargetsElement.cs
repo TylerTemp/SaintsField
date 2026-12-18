@@ -1,8 +1,9 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using SaintsField.Editor.AutoRunner;
 using SaintsField.Editor.UIToolkitElements.LinearProgress;
 using SaintsField.Editor.Utils;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.AutoValidator
@@ -10,7 +11,7 @@ namespace SaintsField.Editor.AutoValidator
     public class AutoValidatorTargetsElement: VisualElement, IAutoValidatorWatcher
     {
         private const string DisplayNone = "displayNone";
-        private const string Hidden = "hidden";
+        // private const string Hidden = "hidden";
 
         private readonly AutoValidatorTargets _targets;
         private readonly VisualElement _progress;
@@ -18,6 +19,8 @@ namespace SaintsField.Editor.AutoValidator
         private readonly LinearProgressIndeterminate _linearProgressIndeterminate;
         private readonly LinearProgressDeterminate _linearProgressDeterminate;
         private readonly Label _progressText;
+        private readonly HelpBox _resultBox;
+        private readonly Button _fixAllButton;
 
         public AutoValidatorTargetsElement(AutoValidatorTargets targets)
         {
@@ -33,9 +36,25 @@ namespace SaintsField.Editor.AutoValidator
             _linearProgressDeterminate = _progress.Q<LinearProgressDeterminate>();
             _progressText = _progress.Q<Label>("progressText");
 
+            _resultBox = this.Q<HelpBox>("resultBox");
+            _resultBox.AddToClassList(DisplayNone);
+
+            _fixAllButton = this.Q<Button>("fixAllButton");
+            _fixAllButton.clicked += OnFixAllButton;
+
             ResetBarDisplay();
 
             this.Q<Button>("runButton").clicked += OnRun;
+        }
+
+        private void OnFixAllButton()
+        {
+            _fixAllButton.SetEnabled(false);
+
+            foreach (AutoRunnerFixerResult autoRunnerFixerResult in _allFixable)
+            {
+                autoRunnerFixerResult.Callback();
+            }
         }
 
         private IVisualElementScheduledItem _task;
@@ -44,7 +63,10 @@ namespace SaintsField.Editor.AutoValidator
         {
             _linearProgressIndeterminate.RemoveFromClassList(DisplayNone);
             _linearProgressDeterminate.AddToClassList(DisplayNone);
-            _progressText.AddToClassList(Hidden);
+            // _progressText.AddToClassList(Hidden);
+            _progressText.text = "--";
+            _fixAllButton.AddToClassList(DisplayNone);
+            _fixAllButton.SetEnabled(false);
         }
 
         private bool _ticking;
@@ -52,6 +74,7 @@ namespace SaintsField.Editor.AutoValidator
         private void OnRun()
         {
             _progress.RemoveFromClassList(DisplayNone);
+            _resultBox.AddToClassList(DisplayNone);
             _total = _cur = 0;
             _linearProgressDeterminate.Progress = 0;
             ResetBarDisplay();
@@ -75,6 +98,7 @@ namespace SaintsField.Editor.AutoValidator
                     {
                         _task.Pause();
                         _ticking = false;
+                        _resultBox.RemoveFromClassList(DisplayNone);
                         break;
                     }
                 }
@@ -109,7 +133,7 @@ namespace SaintsField.Editor.AutoValidator
             }
             _linearProgressIndeterminate.AddToClassList(DisplayNone);
             _linearProgressDeterminate.RemoveFromClassList(DisplayNone);
-            _progressText.RemoveFromClassList(Hidden);
+            // _progressText.RemoveFromClassList(Hidden);
 
             _progressText.text = $"{_cur} / {_total}";
             _linearProgressDeterminate.Progress = (float)_cur / _total;
@@ -117,6 +141,18 @@ namespace SaintsField.Editor.AutoValidator
 
         public void OnErrorEvent(MainTarget mainTarget, string errorMessage)
         {
+        }
+
+        private readonly List<AutoRunnerFixerResult> _allFixable = new  List<AutoRunnerFixerResult>();
+
+        public void OnResultEvent(MainTarget mainTarget, AutoRunnerFixerResult fixer)
+        {
+            _fixAllButton.RemoveFromClassList(DisplayNone);
+            if (fixer.CanFix)
+            {
+                _allFixable.Add(fixer);
+                _fixAllButton.SetEnabled(true);
+            }
         }
     }
 }

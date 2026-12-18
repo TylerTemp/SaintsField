@@ -23,6 +23,11 @@ namespace SaintsField.Editor.Playa.Renderer
                 },
                 name = FieldWithInfo.SerializedProperty.propertyPath,
             };
+            if (InAnyHorizontalLayout)
+            {
+                result.AddToClassList("saints-field--horizontal-property-field");
+                result.styleSheets.Add(Util.LoadResource<StyleSheet>("UIToolkit/HorizontalPropertyField.uss"));
+            }
             result.Bind(FieldWithInfo.SerializedProperty.serializedObject);
 
             string labelName = FieldWithInfo.SerializedProperty.displayName;

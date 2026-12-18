@@ -1,0 +1,3 @@
+.saints-field--horizontal-property-field > .unity-base-field {
+    flex-direction: column;
+}

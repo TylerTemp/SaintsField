@@ -1,5 +1,10 @@
 # Changelog
 
+## WIP ##
+
+1. Fix: `ShowInInspector` for `BoundsInt`, `RectOffset`
+2. Fix: Add drawer for `Matrix4x4 ` type for both serialized type and `ShowInInspector` [#459](https://github.com/TylerTemp/SaintsField/issues/459)
+
 ## 5.32.4 ##
 
 1.  Fix: Unity Issue: when add element for an empty list, the default value is not used. [#449](https://github.com/TylerTemp/SaintsField/issues/449)
