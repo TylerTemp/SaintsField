@@ -720,7 +720,7 @@ namespace SaintsField.Editor
 
         public static IReadOnlyList<RendererGroupInfo> ChainSaintsFieldWithInfo(IReadOnlyList<SaintsFieldWithInfo> fieldWithInfosSorted, SerializedObject serializedObject, IMakeRenderer makeRenderer)
         {
-            var layout = new SaintsEditorUtils.LayoutWalk();
+            SaintsEditorUtils.LayoutWalk layout = new SaintsEditorUtils.LayoutWalk();
             foreach (SaintsFieldWithInfo member in fieldWithInfosSorted)
             {
                 layout.BeginMember(member.InherentDepth);

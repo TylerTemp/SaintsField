@@ -34,12 +34,12 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
 
         protected override bool UseCreateFieldUIToolKit => true;
 
-        public const string SaintsRowClass = "saints-field--saintsrow";
-        public const string SaintsRowFoldoutClass = "saints-field--saintsrow-foldout";
+        // public const string SaintsRowClass = "saints-field--saintsrow";
+        // public const string SaintsRowFoldoutClass = "saints-field--saintsrow-foldout";
         // private static string NameActualContainer(SerializedProperty property) => $"{property.propertyPath}__saints_row";
 
 
-        public static VisualElement CreateElement(SerializedProperty property, string label, MemberInfo info, bool inHorizontalLayout, SaintsRowAttribute saintsRowAttribute, IMakeRenderer makeRenderer, IDOTweenPlayRecorder doTweenPlayRecorder, object parent, IRichTextTagProvider richTextTagProvider)
+        public static SaintsRowRootElement CreateElement(SerializedProperty property, string label, MemberInfo info, bool inHorizontalLayout, SaintsRowAttribute saintsRowAttribute, IMakeRenderer makeRenderer, IDOTweenPlayRecorder doTweenPlayRecorder, object parent, IRichTextTagProvider richTextTagProvider)
         {
             bool inline = saintsRowAttribute?.Inline ?? false;
 
@@ -52,57 +52,12 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
                 ForceInlineScoop.InlineCount--;
             }
 
-            VisualElement root;
-
-            if (inline)
-            {
-                // root = new EmptyPrefabOverrideElement(property)
-                root = new VisualElement
-                {
-                    style =
-                    {
-                        flexGrow = 1,
-                    },
-                    // name = NameActualContainer(property),
-                };
-                root.Add(new Label
-                {
-                    style =
-                    {
-                        display = DisplayStyle.None,
-                    },
-                });
-            }
-            else
-            {
-                Foldout foldout = new FoldoutPrefabOverrideElement(property)
-                {
-                    text = label,
-                    value = property.isExpanded,
-                    style =
-                    {
-                        flexGrow = 1,
-                    },
-                    // name = NameActualContainer(property),
-                    viewDataKey = property.propertyPath,
-                };
-                foldout.AddToClassList(SaintsRowFoldoutClass);
-                foldout.RegisterValueChangedCallback(evt =>
-                {
-                    property.isExpanded = evt.newValue;
-                });
-
-                UIToolkitUtils.AddContextualMenuManipulator(foldout, property, () => {});
-
-                root = foldout;
-            }
+            SaintsRowRootElement root = new SaintsRowRootElement(inline, info is PropertyInfo pi? pi.PropertyType: ((FieldInfo) info).FieldType, label, property);
 
             root.AddToClassList(ClassLabelFieldUIToolkit);
-
-            root.AddToClassList(SaintsRowClass);
             root.AddToClassList(ClassAllowDisable);
 
-            (object thisValue, IReadOnlyList<ISaintsRenderer> renderers) = FillElement(root, label, property, info, inHorizontalLayout, makeRenderer, doTweenPlayRecorder, parent, richTextTagProvider);
+            (object thisValue, IReadOnlyList<ISaintsRenderer> renderers) = FillElement(root, property, info, inHorizontalLayout, makeRenderer, doTweenPlayRecorder, parent, richTextTagProvider);
 
             // ReSharper disable once InvertIf
             if (property.propertyType == SerializedPropertyType.ManagedReference)
@@ -156,7 +111,7 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
                                 useParent = refreshedParent;
                             }
 
-                            FillElement(root, label, newProp, info, inHorizontalLayout, makeRenderer, doTweenPlayRecorder, useParent, richTextTagProvider);
+                            FillElement(root, newProp, info, inHorizontalLayout, makeRenderer, doTweenPlayRecorder, useParent, richTextTagProvider);
                         }
                         // Debug.Log(property.managedReferenceId);
                     })
@@ -166,7 +121,7 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
             {
 
                 // Debug.Log($"tracking: {property.propertyPath})");
-                root.TrackPropertyValue(property, p =>
+                root.TrackPropertyValue(property, _ =>
                 {
 
                     // Debug.Log($"changed: {p.propertyPath}/{p.serializedObject.targetObject}");
@@ -198,11 +153,11 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
         {
             SaintsRowAttribute saintsRowAttribute = saintsAttribute as SaintsRowAttribute;
 
-            VisualElement ele = CreateElement(property, property.displayName, info, InHorizontalLayout, saintsRowAttribute, this, this, parent, this);
-            if (!string.IsNullOrEmpty(property.tooltip))
-            {
-                ele.tooltip = property.tooltip;
-            }
+            SaintsRowRootElement ele = CreateElement(property, property.displayName, info, InHorizontalLayout, saintsRowAttribute, this, this, parent, this);
+            // if (!string.IsNullOrEmpty(property.tooltip))
+            // {
+            //     ele.tooltip = property.tooltip;
+            // }
             //
             // if (InHorizentalLayout)
             // {
@@ -222,7 +177,7 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
         //         : ((FieldInfo) member).FieldType;
         // }
 
-        private static (object value, IReadOnlyList<ISaintsRenderer> renderers) FillElement(VisualElement root, string label, SerializedProperty property, MemberInfo info, bool inHorizontalLayout, IMakeRenderer makeRenderer, IDOTweenPlayRecorder doTweenPlayRecorder, object parent, IRichTextTagProvider richTextTagProvider)
+        private static (object value, IReadOnlyList<ISaintsRenderer> renderers) FillElement(VisualElement root, SerializedProperty property, MemberInfo info, bool inHorizontalLayout, IMakeRenderer makeRenderer, IDOTweenPlayRecorder doTweenPlayRecorder, object parent, IRichTextTagProvider richTextTagProvider)
         {
             // Debug.Log(info.Name);
             // Debug.Log(info.DeclaringType);
@@ -296,7 +251,7 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
                             if (getValue != null)
                             {
                                 root.Clear();
-                                FillElement(root, label, property, info, inHorizontalLayout, makeRenderer,
+                                FillElement(root, property, info, inHorizontalLayout, makeRenderer,
                                     doTweenPlayRecorder,
                                     parent, richTextTagProvider);
                             }

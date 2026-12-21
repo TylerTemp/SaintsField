@@ -19,7 +19,7 @@ namespace SaintsField.Editor.Drawers.SaintsInterfacePropertyDrawer
     {
         private readonly SerializedProperty _valueProp;
         private readonly SerializedProperty _vRef;
-        private readonly VisualElement _saintsRowElement;
+        private readonly SaintsRowRootElement _saintsRowElement;
         private readonly GeneralUObjectPicker _objectContainer;
         private readonly VisualElement _referenceContainer;
 

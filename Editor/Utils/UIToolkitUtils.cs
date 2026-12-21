@@ -941,8 +941,7 @@ namespace SaintsField.Editor.Utils
                         return list;
 
                     }
-                    if (originalField != null &&
-                        originalField.ClassListContains(SaintsRowAttributeDrawer.SaintsRowClass))
+                    if (originalField is SaintsRowRootElement)
                     {
                         return null;
                     }
@@ -962,22 +961,10 @@ namespace SaintsField.Editor.Utils
 
                     // Debug.Log(fieldInfo.Name);
 
-                    VisualElement genResult = SaintsRowAttributeDrawer.CreateElement(property, label, fieldInfo, inHorizontalLayout,
+                    SaintsRowRootElement genResult = SaintsRowAttributeDrawer.CreateElement(property, label, fieldInfo, inHorizontalLayout,
                         null, makeRenderer, doTweenPlayRecorder, parent, new RichTextDrawer.EmptyRichTextTagProvider());
 
-                    Foldout genFoldout = genResult?.Q<Foldout>(className: SaintsRowAttributeDrawer.SaintsRowFoldoutClass);
-                    if (genFoldout != null)
-                    {
-                        Label genFoldoutLabel = genFoldout.Q<Label>();
-                        if (genFoldoutLabel != null)
-                        {
-                            genFoldoutLabel.tooltip = property.tooltip;
-                        }
-                        else
-                        {
-                            genFoldout.tooltip = property.tooltip;
-                        }
-                    }
+                    // genResult.tooltip = property.tooltip;
 
                     return genResult;
                 }

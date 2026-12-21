@@ -22,7 +22,7 @@ namespace SaintsField.Editor.Drawers.SaintsWrapTypeDrawer
     public class SaintsWrapElement: VisualElement
     {
         private readonly SerializedProperty _unityProp;
-        private readonly VisualElement _saintsRowElement;
+        private readonly SaintsRowRootElement _saintsRowElement;
         private readonly GeneralUObjectPicker _objectContainer;
         private readonly VisualElement _referenceContainer;
         private readonly SerializedProperty _vRef;
