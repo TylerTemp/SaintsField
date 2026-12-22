@@ -2,3 +2,6 @@
 Samples
 Samples.meta
 .DS_Store
+
+# Unity 7k has this under each package, instead of root
+*.gen.csproj
