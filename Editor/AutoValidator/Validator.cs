@@ -78,6 +78,7 @@ namespace SaintsField.Editor.AutoValidator
             UnityEngine.Object target = _serializedObject.targetObject;
             if (target is Component or ScriptableObject)
             {
+                ValidateObsoleteType(target.GetType(), target.GetType().Name);
                 MethodInfo onValidateMethod = target.GetType()
                     .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy)
                     .FirstOrDefault(method => method.Name == "OnValidate" && !method.IsGenericMethod &&
@@ -141,9 +142,18 @@ namespace SaintsField.Editor.AutoValidator
                     continue;
                 }
 
-                if (property.propertyType == SerializedPropertyType.Generic
-                    && property.isArray
-                    && !typeof(IDictionary).IsAssignableFrom(member.FieldInfo.FieldType))
+                ObsoleteAttribute obsolete = ReflectCache.GetCustomAttributes<ObsoleteAttribute>(declaration).FirstOrDefault();
+                if (obsolete != null)
+                {
+                    AddObsoleteResult(property.propertyPath, obsolete, property.displayName);
+                }
+
+                Type fieldType = member.FieldInfo.FieldType;
+                bool isCollection = property.propertyType == SerializedPropertyType.Generic && property.isArray
+                    && !typeof(IDictionary).IsAssignableFrom(fieldType);
+                ValidateObsoleteType(isCollection ? ReflectUtils.GetElementType(fieldType) : fieldType, property.propertyPath);
+
+                if (isCollection)
                 {
                     foreach (PropertyAttribute attribute in attributes)
                     {
@@ -182,6 +192,23 @@ namespace SaintsField.Editor.AutoValidator
                 OnCurPumpEvent.Invoke(1);
                 yield return null;
             }
+        }
+
+        private void ValidateObsoleteType(Type type, string path)
+        {
+            ObsoleteAttribute obsolete = ReflectCache.GetTypeCustomAttributes<ObsoleteAttribute>(type, false).FirstOrDefault();
+            if (obsolete != null)
+            {
+                AddObsoleteResult(path, obsolete, type.Name);
+            }
+        }
+
+        private void AddObsoleteResult(string path, ObsoleteAttribute obsolete, string fallbackName)
+        {
+            AddResult(path, new AutoValidatorFixerResult
+            {
+                Error = string.IsNullOrEmpty(obsolete.Message) ? $"Obsolete: {fallbackName}" : obsolete.Message,
+            });
         }
 
         private bool IsVisible(IEnumerable<IVisibilityAttribute> conditions, SerializedProperty property,
@@ -233,6 +260,14 @@ namespace SaintsField.Editor.AutoValidator
             if (value is null or IDictionary)
             {
                 yield break;
+            }
+            if (property.propertyType == SerializedPropertyType.ManagedReference)
+            {
+                Type declaredType = arrayElement ? ReflectUtils.GetElementType(member.FieldInfo.FieldType) : member.FieldInfo.FieldType;
+                if (value.GetType() != declaredType)
+                {
+                    ValidateObsoleteType(value.GetType(), property.propertyPath);
+                }
             }
             if (!value.GetType().IsValueType && !_validated.Add(value))
             {
