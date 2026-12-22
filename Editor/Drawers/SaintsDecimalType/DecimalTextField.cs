@@ -163,6 +163,9 @@ namespace SaintsField.Editor.Drawers.SaintsDecimalType
         // {
         // }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         protected class DecimalInput : TextValueInput
         {
             private DecimalTextField parentDecimalTextField => (DecimalTextField)parent;

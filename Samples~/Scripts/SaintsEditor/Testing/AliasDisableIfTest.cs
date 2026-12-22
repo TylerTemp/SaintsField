@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SaintsField.Samples.Scripts.SaintsEditor.Testing
 {
-    public class AliasDisableIfTest : SaintsMonoBehaviour
+    public partial class AliasDisableIfTest : SaintsMonoBehaviour
     {
         [ReadOnly(nameof(ShouldBeDisabled))] public string disableMe;
 
@@ -16,7 +16,10 @@ namespace SaintsField.Samples.Scripts.SaintsEditor.Testing
         // This also works on static/const callbacks using `$:`
         [DisableIf("$:" + nameof(Util) + "." + nameof(Util._shouldDisable))] public int disableThis;
         // you can put this under another file like `Util.cs`
-        public static class Util
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+        public static partial class Util
         {
             public static bool _shouldDisable;
         }

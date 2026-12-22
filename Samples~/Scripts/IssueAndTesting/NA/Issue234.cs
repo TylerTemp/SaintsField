@@ -7,10 +7,13 @@ using UnityEngine;
 
 namespace SaintsField.Samples.Scripts.IssueAndTesting.NA
 {
-    public class Issue234 : MonoBehaviour
+    public partial class Issue234 : MonoBehaviour
     {
         [Serializable]
-        public struct MyStruct
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+        public partial struct MyStruct
         {
             public int structInt;
             public bool structBool;

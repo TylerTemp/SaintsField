@@ -10,6 +10,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Drawers.HandleDrawers
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class HandleVisibility
     {
         private static readonly Dictionary<string, bool> _idToHide = new Dictionary<string, bool>();

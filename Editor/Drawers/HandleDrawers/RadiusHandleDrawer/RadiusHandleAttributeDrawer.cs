@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.HandleDrawers.RadiusHandleDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(RadiusHandleAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class RadiusHandleAttributeDrawer: SaintsPropertyDrawer
     {
         private class RadiusHandleInfo

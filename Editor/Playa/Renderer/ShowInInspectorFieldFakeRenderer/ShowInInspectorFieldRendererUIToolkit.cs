@@ -304,8 +304,11 @@ namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
                     {
                         json = JsonConvert.SerializeObject(newValue);
                     }
+#pragma warning disable CS0168 // Variable is declared but never used
                     catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
                     {
+                        // ignore
 #if SAINTSFIELD_DEBUG
                         Debug.LogWarning(e);
 #endif

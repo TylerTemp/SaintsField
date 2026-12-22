@@ -48,6 +48,9 @@ using DG.DOTweenEditor;
 
 namespace SaintsField.Editor
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SaintsEditor: UnityEditor.Editor, IDOTweenPlayRecorder, IMakeRenderer, ISearchable
     {
         // ReSharper disable once FieldCanBeMadeReadOnly.Local

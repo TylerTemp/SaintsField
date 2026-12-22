@@ -11,6 +11,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Drawers.HandleDrawers.OneDirectionHandle
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public abstract partial class OneDirectionHandleBase: SaintsPropertyDrawer
     {
         protected class OneDirectionInfo

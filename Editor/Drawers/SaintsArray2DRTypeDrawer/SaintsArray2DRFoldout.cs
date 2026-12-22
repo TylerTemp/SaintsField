@@ -7,6 +7,9 @@ namespace SaintsField.Editor.Drawers.SaintsArray2DRTypeDrawer
 #if UNITY_6000_0_OR_NEWER
     [UxmlElement]
 #endif
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SaintsArray2DRFoldout: BindableElement, INotifyValueChanged<bool>
     {
 

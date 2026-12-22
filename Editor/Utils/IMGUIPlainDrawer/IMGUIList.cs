@@ -9,7 +9,10 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils.IMGUIPlainDrawer
 {
-    public static class IMGUIList
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public static partial class IMGUIList
     {
         private class ListContext
         {

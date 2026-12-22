@@ -3,7 +3,10 @@ using SaintsField.Playa;
 
 namespace SaintsField.Samples.Scripts.SaintsEditor
 {
-    public class ShowInInspectorDictionary : SaintsMonoBehaviour
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public partial class ShowInInspectorDictionary : SaintsMonoBehaviour
     {
         private static Dictionary<int, string> _plainDict = new Dictionary<int, string>
         {

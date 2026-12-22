@@ -16,6 +16,9 @@ namespace SaintsField.Editor.Drawers.SaintsDictionary
 #endif
     [CustomPropertyDrawer(typeof(SaintsDictionary<,>), true)]
     [CustomPropertyDrawer(typeof(SaintsDictionaryAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SaintsDictionaryDrawer: SaintsPropertyDrawer
     {
         private static readonly Color WarningColor = new Color(0.8490566f, 0.3003738f, 0.3003738f);

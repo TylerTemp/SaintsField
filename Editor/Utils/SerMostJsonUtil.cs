@@ -222,7 +222,9 @@ namespace SaintsField.Editor.Utils
                 {
                     fieldValue = fieldInfo.GetValue(obj);
                 }
+#pragma warning disable CS0168 // Variable is declared but never used
                 catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
                 {
 #if SAINTSFIELD_DEBUG
                     Debug.LogWarning($"field {fieldInfo.FieldType} inside {obj} gives error: {e}");
@@ -259,7 +261,9 @@ namespace SaintsField.Editor.Utils
                 {
                     propertyValue = propertyInfo.GetValue(obj);
                 }
+#pragma warning disable CS0168 // Variable is declared but never used
                 catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
                 {
 #if SAINTSFIELD_DEBUG
                     Debug.LogWarning($"property {propertyInfo.PropertyType} inside {obj} gives error: {e}");
@@ -550,7 +554,9 @@ namespace SaintsField.Editor.Utils
             {
                 instance = Activator.CreateInstance(targetType, true);
             }
+#pragma warning disable CS0168 // Variable is declared but never used
             catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
             {
 #if SAINTSFIELD_DEBUG
                 Debug.LogWarning(e);

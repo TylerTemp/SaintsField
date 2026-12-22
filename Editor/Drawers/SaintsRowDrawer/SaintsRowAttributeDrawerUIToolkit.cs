@@ -15,7 +15,10 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
 {
     public partial class SaintsRowAttributeDrawer
     {
-        public class ForceInlineScoop : IDisposable
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+        public partial class ForceInlineScoop : IDisposable
         {
             // ReSharper disable once NotAccessedField.Global
             public static int InlineCount;

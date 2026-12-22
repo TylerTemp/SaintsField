@@ -23,6 +23,9 @@ namespace SaintsField.Editor.Drawers.AdvancedDropdownDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(AdvancedDropdownAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class AdvancedDropdownAttributeDrawer: SaintsPropertyDrawer
     {
         public struct SelectStack : IEquatable<SelectStack>

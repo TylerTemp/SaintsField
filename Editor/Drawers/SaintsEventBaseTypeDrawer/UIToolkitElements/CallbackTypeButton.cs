@@ -8,6 +8,9 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer.UIToolkitElements
     [UxmlElement]
 #endif
     // ReSharper disable once PartialTypeWithSinglePart
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class CallbackTypeButton: BindableElement, INotifyValueChanged<bool>
     {
 #if !UNITY_6000_0_OR_NEWER

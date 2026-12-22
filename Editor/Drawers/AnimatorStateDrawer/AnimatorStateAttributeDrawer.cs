@@ -20,6 +20,9 @@ namespace SaintsField.Editor.Drawers.AnimatorStateDrawer
     [CustomPropertyDrawer(typeof(AnimatorStateAttribute), true)]
     [CustomPropertyDrawer(typeof(AnimatorStateBase), true)]
     [CustomPropertyDrawer(typeof(AnimatorState), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class AnimatorStateAttributeDrawer : SaintsPropertyDrawer
     {
         private struct MetaInfo

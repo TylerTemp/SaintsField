@@ -12,6 +12,9 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.Drawers.GuidDrawer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class GuidAttributeDrawer: ISaintsSerializedActualDrawer
     {
         public static VisualElement RenderSerializedActual(string label, SerializedProperty property, bool inHorizontal)

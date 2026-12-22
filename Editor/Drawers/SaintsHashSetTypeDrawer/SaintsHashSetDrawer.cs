@@ -18,6 +18,9 @@ namespace SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer
     [CustomPropertyDrawer(typeof(ReferenceHashSet<>), true)]
     [CustomPropertyDrawer(typeof(SaintsHashSet<>), true)]
     [CustomPropertyDrawer(typeof(SaintsHashSetAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SaintsHashSetDrawer: SaintsPropertyDrawer
     {
         private static readonly Color WarningColor = new Color(0.8490566f, 0.3003738f, 0.3003738f);

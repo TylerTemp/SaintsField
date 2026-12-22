@@ -14,6 +14,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Drawers.EnumFlagsDrawers.EnumToggleButtonsDrawer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class EnumToggleButtonsAttributeDrawer
     {
         internal float GetSerializedActualFieldHeight(SaintsSerializedActualAttribute saintsSerializedActual,

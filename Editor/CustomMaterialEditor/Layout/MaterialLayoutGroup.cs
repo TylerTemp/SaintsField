@@ -44,6 +44,9 @@ namespace SaintsField.Editor.CustomMaterialEditor.Layout
         }
     }
 
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class MaterialLayoutGroup : IMaterialLayoutRenderer
     {
         public class Config

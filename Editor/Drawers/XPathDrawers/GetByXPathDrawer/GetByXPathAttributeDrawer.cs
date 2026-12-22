@@ -26,6 +26,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
     [CustomPropertyDrawer(typeof(GetPrefabWithComponentAttribute), true)]
     [CustomPropertyDrawer(typeof(GetScriptableObjectAttribute), true)]
     [CustomPropertyDrawer(typeof(FindComponentAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class GetByXPathAttributeDrawer: SaintsPropertyDrawer
     {
         public class PropertyCache

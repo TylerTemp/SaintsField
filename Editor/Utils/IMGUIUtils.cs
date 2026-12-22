@@ -28,6 +28,9 @@ namespace SaintsField.Editor.Utils
             }
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public class IMGUITicker : Util.ITicker
         {
             private const float PaddingWidthIMGUI = 3f;

@@ -7,6 +7,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class ReflectCache
     {
         private static readonly Dictionary<AttributesKey, Attribute[]> CustomAttributes = new Dictionary<AttributesKey, Attribute[]>();

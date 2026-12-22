@@ -7,6 +7,9 @@ namespace SaintsField.Editor.Drawers.CurveRangeDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(CurveRangeAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class CurveRangeAttributeDrawer: SaintsPropertyDrawer
     {
 

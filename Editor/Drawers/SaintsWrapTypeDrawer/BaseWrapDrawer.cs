@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.SaintsWrapTypeDrawer
 #endif
     [CustomPropertyDrawer(typeof(BaseWrap<>), false)]
     // [CustomPropertyDrawer(typeof(SaintsWrap<>), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class BaseWrapDrawer: SaintsPropertyDrawer
     {
         protected static Type GetWrapFieldType(SerializedProperty property, FieldInfo info)

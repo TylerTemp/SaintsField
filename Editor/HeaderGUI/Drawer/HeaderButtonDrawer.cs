@@ -12,7 +12,10 @@ using UnityEngine;
 
 namespace SaintsField.Editor.HeaderGUI.Drawer
 {
-    public static class HeaderButtonDrawer
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public static partial class HeaderButtonDrawer
     {
         public static bool ValidateMethodInfo(MethodInfo methodInfo, Type reflectedType)
         {

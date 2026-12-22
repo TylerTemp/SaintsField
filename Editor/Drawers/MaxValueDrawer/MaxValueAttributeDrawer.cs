@@ -15,6 +15,9 @@ namespace SaintsField.Editor.Drawers.MaxValueDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(MaxValueAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class MaxValueAttributeDrawer : SaintsPropertyDrawer
     {
         private static (IReadOnlyList<string> errors, IReadOnlyList<(string message, Action fix)> checkerResults) CheckPropertyValue(SerializedProperty property, MaxValueAttribute maxValueAttribute, Action<object> onValueChangedCallback, MemberInfo info, object parent)

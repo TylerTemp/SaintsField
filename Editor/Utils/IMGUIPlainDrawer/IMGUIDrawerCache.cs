@@ -6,7 +6,10 @@ using UnityEditorInternal;
 
 namespace SaintsField.Editor.Utils.IMGUIPlainDrawer
 {
-    public static class IMGUIDrawerCache
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public static partial class IMGUIDrawerCache
     {
         public readonly struct DrawerId: IEquatable<DrawerId>
         {

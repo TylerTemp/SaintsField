@@ -36,6 +36,9 @@ namespace SaintsField.Editor.UIToolkitElements.CharacterDrawer
             CharacterTextInput.ApplyInputDeviceDelta(delta, speed, startValue);
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private class CharacterInput: TextValueInput
         {
             private CharacterField ParentCharacterField => (CharacterField)parent;

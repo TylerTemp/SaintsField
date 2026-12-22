@@ -108,7 +108,7 @@ namespace SaintsField.Editor.Drawers.InfoBoxDrawer
             }
 
             return result.Error != ""
-                ? (error: result.Error, false)
+                ? (result.Error, false)
                 : ("", ReflectUtils.Truly(result.Result));
         }
     }

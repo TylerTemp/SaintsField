@@ -7,6 +7,9 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.UIToolkitElements
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class ExpandButtonElement: Button, INotifyValueChanged<bool>
     {
         private readonly Texture2D _dropdownIcon;

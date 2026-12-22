@@ -12,6 +12,9 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.AssetsFolderDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(AssetsFolderAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class AssetsFolderAttributeDrawer: FolderDrawerBase
     {
         protected override (string error, string actualFolder) ValidateFullFolder(string folderValue)

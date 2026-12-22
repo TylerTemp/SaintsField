@@ -9,7 +9,10 @@ using UnityEngine;
 
 namespace SaintsField.Samples.Scripts
 {
-    public class StaticCallback : SaintsMonoBehaviour
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public partial class StaticCallback : SaintsMonoBehaviour
     {
         private static readonly string StaticString = "This is a static string";
         private const string ConstString = "This is a constant string";

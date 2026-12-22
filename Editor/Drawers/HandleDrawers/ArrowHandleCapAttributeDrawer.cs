@@ -12,6 +12,9 @@ namespace SaintsField.Editor.Drawers.HandleDrawers
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ArrowHandleCapAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class ArrowHandleCapAttributeDrawer: OneDirectionHandleBase
     {
         private static Texture2D _icon;

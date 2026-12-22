@@ -19,6 +19,9 @@ using UnityEngine.Events;
 
 namespace SaintsField.Editor.AutoValidator
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class Validator
     {
         private delegate ValidationCheck PropertyValidator(PropertyAttribute attribute,

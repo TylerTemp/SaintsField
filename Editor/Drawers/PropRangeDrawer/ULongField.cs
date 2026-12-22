@@ -154,6 +154,9 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
         // {
         // }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private class ULongInput : TextValueInput
         {
             private ULongField parentULongField => (ULongField) parent;

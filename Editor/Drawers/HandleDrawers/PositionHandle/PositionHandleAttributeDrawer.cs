@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.HandleDrawers.PositionHandle
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(PositionHandleAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class PositionHandleAttributeDrawer: SaintsPropertyDrawer
     {
         private static void SetValue(Vector3 newTargetPosition, string space, SerializedProperty property, MemberInfo info,

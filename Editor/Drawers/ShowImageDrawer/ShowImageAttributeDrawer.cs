@@ -17,6 +17,9 @@ namespace SaintsField.Editor.Drawers.ShowImageDrawer
     [CustomPropertyDrawer(typeof(ShowImageAttribute), true)]
     [CustomPropertyDrawer(typeof(AboveImageAttribute), true)]
     [CustomPropertyDrawer(typeof(BelowImageAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ShowImageAttributeDrawer : SaintsPropertyDrawer
     {
         private (string error, object imageSource) GetImageSource(SerializedProperty property, string name,

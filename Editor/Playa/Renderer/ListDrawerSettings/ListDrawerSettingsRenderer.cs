@@ -10,6 +10,9 @@ using UnityEditor;
 
 namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ListDrawerSettingsRenderer: SerializedFieldBaseRenderer, IMakeRenderer, IDOTweenPlayRecorder
     {
         private enum ParamType

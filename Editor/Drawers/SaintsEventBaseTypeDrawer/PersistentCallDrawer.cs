@@ -15,6 +15,9 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.ValuePriority)]
 #endif
     [CustomPropertyDrawer(typeof(PersistentCall), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class PersistentCallDrawer: SaintsPropertyDrawer
     {
 

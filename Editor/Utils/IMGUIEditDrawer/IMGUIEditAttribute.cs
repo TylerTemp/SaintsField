@@ -15,7 +15,10 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils.IMGUIEditDrawer
 {
-    internal static class IMGUIEditAttribute
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    internal static partial class IMGUIEditAttribute
     {
         private sealed class Info
         {

@@ -15,6 +15,9 @@ namespace SaintsField.Editor.Drawers.MinValueDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(MinValueAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class MinValueAttributeDrawer : SaintsPropertyDrawer
     {
         private static (IReadOnlyList<string> errors, IReadOnlyList<(string message, Action fix)> checkerResults) CheckPropertyValue(SerializedProperty property, MinValueAttribute minValueAttribute, Action<object> onValueChangedCallback, MemberInfo info, object parent)

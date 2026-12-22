@@ -11,6 +11,9 @@ namespace SaintsField.Editor.Drawers.SaintsDecimalType
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.ValuePriority)]
 #endif
     [CustomPropertyDrawer(typeof(SaintsDecimal), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SaintsDecimalDrawer: SaintsPropertyDrawer
     {
         internal readonly struct DecimalPropertyInfo

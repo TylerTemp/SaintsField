@@ -15,6 +15,9 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer.EditUnityEvent
 #if UNITY_6000_0_OR_NEWER
     [UxmlElement]
 #endif
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class UnityEventContainer: VisualElement
     {
 #if !UNITY_6000_0_OR_NEWER

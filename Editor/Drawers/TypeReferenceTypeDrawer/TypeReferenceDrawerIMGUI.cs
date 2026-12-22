@@ -8,7 +8,9 @@ using SaintsField.Editor.Utils;
 using SaintsField.Interfaces;
 using UnityEditor;
 using UnityEngine;
-
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 namespace SaintsField.Editor.Drawers.TypeReferenceTypeDrawer
 {
     public partial class TypeReferenceDrawer
@@ -25,7 +27,9 @@ namespace SaintsField.Editor.Drawers.TypeReferenceTypeDrawer
             public AdvancedDropdownMetaInfo MetaInfo;
             public string DefaultSearch;
         }
-
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static readonly Dictionary<string, TypeReferenceStatusIMGUI> InfoCacheIMGUI =
             new Dictionary<string, TypeReferenceStatusIMGUI>();
 

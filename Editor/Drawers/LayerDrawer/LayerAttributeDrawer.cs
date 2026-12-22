@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(LayerAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class LayerAttributeDrawer: SaintsPropertyDrawer
     {
         private static string GetErrorMessage(SerializedProperty property)

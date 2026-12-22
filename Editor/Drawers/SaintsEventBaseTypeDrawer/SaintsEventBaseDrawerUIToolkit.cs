@@ -20,6 +20,9 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
         private static string NameSaintsEventView(SerializedProperty property) => $"{property.propertyPath}__SaintsEventBase";
         // private static string NameListView(SerializedProperty property) => $"{property.propertyPath}__SaintsEventBase_ListView";
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public class SaintsEventView : VisualElement
         {
             private static VisualTreeAsset _containerTree;

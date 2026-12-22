@@ -4,6 +4,9 @@ using UnityEngine.UIElements;
 namespace SaintsField.Editor.Drawers.FolderDrawers
 {
 
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public abstract partial class FolderButtonsBaseElement: VisualElement
     {
         private static VisualTreeAsset _containerTree;

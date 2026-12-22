@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.ExpandableDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ExpandableAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ExpandableAttributeDrawer: SaintsPropertyDrawer
     {
         private static SerializedObject GetSerObject(SerializedProperty property, MemberInfo info, object parent)

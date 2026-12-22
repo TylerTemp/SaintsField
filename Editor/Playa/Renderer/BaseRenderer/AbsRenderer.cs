@@ -20,6 +20,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public abstract partial class AbsRenderer: ISaintsRenderer, IRichTextTagProvider
     {
         public bool InAnyHorizontalLayout { get; set; }

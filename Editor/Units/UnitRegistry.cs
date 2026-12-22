@@ -4,6 +4,9 @@ using System.Linq;
 
 namespace SaintsField.Editor.Units
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class UnitRegistry
     {
         private static readonly Dictionary<EUnit, UnitInfo> UnitToInfo =

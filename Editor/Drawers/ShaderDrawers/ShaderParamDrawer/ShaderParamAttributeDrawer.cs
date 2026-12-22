@@ -15,6 +15,9 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderParamDrawer
 #endif
     [CustomPropertyDrawer(typeof(ShaderParamAttribute), true)]
     [CustomPropertyDrawer(typeof(ShaderParam), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ShaderParamAttributeDrawer: SaintsPropertyDrawer
     {
         private static string GetTypeMismatchError(SerializedProperty property)

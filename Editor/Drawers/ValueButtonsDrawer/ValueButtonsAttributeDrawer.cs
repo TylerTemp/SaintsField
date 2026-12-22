@@ -9,6 +9,9 @@ namespace SaintsField.Editor.Drawers.ValueButtonsDrawer
     [CustomPropertyDrawer(typeof(ValueButtonsAttribute), true)]
     [CustomPropertyDrawer(typeof(OptionsValueButtonsAttribute), true)]
     [CustomPropertyDrawer(typeof(PairsValueButtonsAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ValueButtonsAttributeDrawer: SaintsPropertyDrawer
     {
     }

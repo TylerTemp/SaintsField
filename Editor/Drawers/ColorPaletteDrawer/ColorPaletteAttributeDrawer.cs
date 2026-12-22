@@ -15,6 +15,9 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ColorPaletteAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ColorPaletteAttributeDrawer : SaintsPropertyDrawer
     {
         private static Texture2D _colorPaletteIcon;

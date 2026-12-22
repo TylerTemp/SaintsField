@@ -16,6 +16,9 @@ namespace SaintsField.Editor.Drawers.MenuDropdownDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(MenuDropdownAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class MenuDropdownAttributeDrawer: SaintsPropertyDrawer
     {
         private static readonly HashSet<string> DeprecatedDropdownWarningKeys = new HashSet<string>();

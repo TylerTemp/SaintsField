@@ -170,7 +170,11 @@ namespace SaintsField.Editor.Utils
         }
 
         private static bool IsDoTweenSetup() => CompilationPipeline
+#if UNITY_7000_0_OR_NEWER
+            .GetProjects(ProjectTarget.Editor)
+#else
             .GetAssemblies()
+#endif
             .Any(a => a.name == "DOTween.Modules");
 
         // ReSharper disable once InconsistentNaming

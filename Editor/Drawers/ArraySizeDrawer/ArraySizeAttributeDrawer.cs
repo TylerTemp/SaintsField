@@ -11,6 +11,9 @@ namespace SaintsField.Editor.Drawers.ArraySizeDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ArraySizeAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ArraySizeAttributeDrawer: SaintsPropertyDrawer
     {
         public static (string error, bool dynamic, int min, int max) GetMinMax(ArraySizeAttribute arraySizeAttribute, SerializedProperty property, MemberInfo info, object parent)

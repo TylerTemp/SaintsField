@@ -22,6 +22,9 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using Scene = UnityEngine.SceneManagement.Scene;
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace SaintsField.Editor.Utils
 {
@@ -1123,11 +1126,14 @@ namespace SaintsField.Editor.Utils
             {
                 return e.Types.Where(each => each != null).ToArray();
             }
+#pragma warning disable CS0168 // Variable is declared but never used
             catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
             {
 #if SAINTSFIELD_DEBUG
                 Debug.LogWarning($"Unable to enumerate types in {assembly.FullName}: {e.GetType().Name}: {e.Message}");
 #endif
+                // ReSharper disable once UseCollectionExpression
                 return Array.Empty<Type>();
             }
         }
@@ -3048,6 +3054,9 @@ namespace SaintsField.Editor.Utils
             return true;
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static Mesh _coneMesh;
         private static readonly int HandleColor = Shader.PropertyToID("_HandleColor");
         private static readonly int HandleSize = Shader.PropertyToID("_HandleSize");

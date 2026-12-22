@@ -17,6 +17,9 @@ namespace SaintsField.Editor.Drawers.CustomPicker.ResourcePathDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ResourcePathAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ResourcePathAttributeDrawer : RequireTypeAttributeDrawer
     {
     }

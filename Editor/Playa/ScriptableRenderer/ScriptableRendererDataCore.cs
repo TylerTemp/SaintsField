@@ -17,6 +17,9 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.Playa.ScriptableRenderer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class ScriptableRendererDataCore
     {
         private HelpBox _noFeaturesBox;
@@ -629,6 +632,9 @@ namespace SaintsField.Editor.Playa.ScriptableRenderer
             return method.DeclaringType != method.GetBaseDefinition().DeclaringType;
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private static class ScriptableRendererDataReflection
         {
             private static readonly MethodInfo ValidateRendererFeaturesMethod =
