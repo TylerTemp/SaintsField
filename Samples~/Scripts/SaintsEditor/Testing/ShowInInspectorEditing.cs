@@ -10,7 +10,7 @@ using UnityEditor;
 
 namespace SaintsField.Samples.Scripts.SaintsEditor.Testing
 {
-    public class ShowInInspectorEditing : SaintsMonoBehaviour
+    public partial class ShowInInspectorEditing : SaintsMonoBehaviour
     {
         [ShowInInspector] private Gradient _gradient = new Gradient();
         [ShowInInspector] private AnimationCurve _curve = new AnimationCurve();
@@ -148,6 +148,9 @@ namespace SaintsField.Samples.Scripts.SaintsEditor.Testing
             public int MyInt { get; set; }
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
         [ShowInInspector] private static Inter _inter;
 
         public class GeneralDummyClass: IDummy
@@ -162,6 +165,9 @@ namespace SaintsField.Samples.Scripts.SaintsEditor.Testing
             public string GenDumString;
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         [ShowInInspector] private static IDummy _dummy;
 
         [Button]

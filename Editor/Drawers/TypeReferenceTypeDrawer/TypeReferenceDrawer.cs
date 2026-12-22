@@ -20,6 +20,9 @@ namespace SaintsField.Editor.Drawers.TypeReferenceTypeDrawer
         private const string PropNameTypeNameAndAssembly = "_typeNameAndAssembly";
         private const string PropNameMonoScriptGuid = "_monoScriptGuid";
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private static IReadOnlyList<Assembly> _allAssemblies;
 
 #if UNITY_6000_5_OR_NEWER

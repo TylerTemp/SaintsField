@@ -12,6 +12,9 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.AssetsFolderDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(AssetsFolderAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class AssetsFolderAttributeDrawer: FolderDrawerBase
     {
         protected override (string error, string actualFolder) ValidateFullFolder(string folderValue)
@@ -32,17 +35,14 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.AssetsFolderDrawer
         }
 
         [AutoValidator(typeof(AssetsFolderAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (property.propertyType != SerializedPropertyType.String)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = $"{property.propertyPath}({property.propertyType}) is not string type",
-                    ExecError = "",
-                    CanFix = false,
-                    Callback = null,
+                    validateMessage = $"{property.propertyPath}({property.propertyType}) is not string type",
                 };
             }
             string value = property.stringValue;
@@ -53,12 +53,9 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.AssetsFolderDrawer
                 error = $"Folder \"{value}\" does not exists";
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                Error = error,
-                ExecError = "",
-                CanFix = false,
-                Callback = null,
+                validateMessage = error,
             };
         }
     }

@@ -15,6 +15,9 @@ using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.HeaderGUI
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class DrawHeaderGUI
     {
 #if SAINTSFIELD_HEADER_GUI

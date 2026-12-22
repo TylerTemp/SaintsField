@@ -10,6 +10,9 @@ using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.Utils.SaintsObjectPickerWindow
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class SaintsObjectPickerWindowIMGUI: EditorWindow
     {
         [FormerlySerializedAs("ConfigAllowScene")] public bool configAllowScene;

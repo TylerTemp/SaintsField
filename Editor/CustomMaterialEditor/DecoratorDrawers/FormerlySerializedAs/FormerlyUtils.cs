@@ -25,152 +25,96 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
             };
         }
 
-        internal static IEnumerable<(SerializedObject so, SerializedProperty valProp, string bucketName)> FindOriginalProp(UnityEngine.Object target, IReadOnlyList<string> bucketNames, string originalField)
+        internal static IEnumerable<(string property, string original)> GetRenames(Shader shader)
         {
-            SerializedObject so = new SerializedObject(target);
-            SerializedProperty savedProps = so.FindProperty("m_SavedProperties");
-
-            if (savedProps == null)
+            const string prefix = "FormerlySerializedAs(";
+            for (int index = 0; index < shader.GetPropertyCount(); index++)
             {
-#if SAINTSFIELD_DEBUG
-                Debug.Log($"[{target.name}] m_SavedProperties not found");
-#endif
-                so.Dispose();
-                yield break;
-            }
-
-            bool found = false;
-
-            foreach (string bucketName in bucketNames)
-            {
-                SerializedProperty bucket = savedProps.FindPropertyRelative(bucketName);
-                if (bucket == null)
+                foreach (string attribute in shader.GetPropertyAttributes(index))
                 {
-                    continue;
-                }
-
-                for (int i = 0; i < bucket.arraySize; i++)
-                {
-                    SerializedProperty elem = bucket.GetArrayElementAtIndex(i);
-                    string propName = elem.FindPropertyRelative("first")?.stringValue;
-                    if (propName == originalField)
+                    if (attribute.StartsWith(prefix, StringComparison.Ordinal) && attribute.EndsWith(")", StringComparison.Ordinal))
                     {
-                        SerializedProperty valProp = elem.FindPropertyRelative("second");
-                        found = true;
-                        yield return (so, valProp, bucketName);
+                        string original = attribute.Substring(prefix.Length, attribute.Length - prefix.Length - 1).Trim();
+                        if (original.Length > 0)
+                        {
+                            yield return (shader.GetPropertyName(index), original);
+                        }
                     }
                 }
             }
-
-            if(!found)
-            {
-                so.Dispose();
-            }
         }
 
-        internal static void DeleteOriginalProp(SerializedObject so, IReadOnlyList<string> bucketNames, string originalField)
+        internal static void FixMaterialsOfShader(Shader shader, IEnumerable<UnityEngine.Object> targets)
         {
-            SerializedProperty savedProps = so.FindProperty("m_SavedProperties");
-
-            if (savedProps == null)
+            if (!shader)
             {
-#if SAINTSFIELD_DEBUG
-                Debug.Log($"unable to find m_SavedProperties");
-#endif
                 return;
             }
 
-            foreach (string bucketName in bucketNames)
+            List<(string property, string original)> renames = new List<(string property, string original)>(GetRenames(shader));
+            foreach (UnityEngine.Object target in targets)
             {
-                SerializedProperty bucket = savedProps.FindPropertyRelative(bucketName);
+                if (target is Material material && material && material.shader == shader)
+                {
+                    foreach ((string property, string original) in renames)
+                    {
+                        CheckRename(material, property, original, true);
+                    }
+                }
+            }
+        }
+
+        internal static bool CheckRename(Material material, string property, string original,
+            bool apply = false, IReadOnlyList<string> bucketNames = null)
+        {
+            if (!material || !material.HasProperty(property))
+            {
+                return false;
+            }
+
+            MaterialProperty current = MaterialEditor.GetMaterialProperty(new UnityEngine.Object[] { material }, property);
+            using SerializedObject so = new SerializedObject(material);
+            SerializedProperty saved = so.FindProperty("m_SavedProperties");
+            if (saved == null || current == null)
+            {
+                return false;
+            }
+
+            foreach (string bucketName in bucketNames ?? GetBucketNames(current.propertyType))
+            {
+                SerializedProperty bucket = saved.FindPropertyRelative(bucketName);
                 if (bucket == null)
                 {
-#if SAINTSFIELD_DEBUG
-                    Debug.Log($"unable to find m_SavedProperties.bucketName in {bucketName}");
-#endif
                     continue;
                 }
 
                 for (int i = 0; i < bucket.arraySize; i++)
                 {
-                    SerializedProperty elem = bucket.GetArrayElementAtIndex(i);
-                    string propName = elem.FindPropertyRelative("first")?.stringValue;
-                    if (propName == originalField)
+                    SerializedProperty entry = bucket.GetArrayElementAtIndex(i);
+                    if (entry.FindPropertyRelative("first")?.stringValue != original)
                     {
-#if SAINTSFIELD_DEBUG
-                        Debug.Log($"deleted {i} in {bucketName}");
-#endif
+                        continue;
+                    }
+
+                    (bool changed, Action assign) = AssignValue(current, entry.FindPropertyRelative("second"), bucketName);
+                    // Silent remove is fine when equaled value, even this means this call now has unspecificed side effect
+                    if (!changed || apply)
+                    {
                         bucket.DeleteArrayElementAtIndex(i);
-                        return;
-                    }
-                }
-            }
-
-#if SAINTSFIELD_DEBUG
-            Debug.Log($"unable to find {originalField}");
-#endif
-        }
-
-
-        internal static void FixThisMaterial(Shader shader, IReadOnlyList<UnityEngine.Object> targets)
-        {
-            for (int propIndex = 0; propIndex < shader.GetPropertyCount(); propIndex++)
-            {
-                string[] attributes = shader.GetPropertyAttributes(propIndex);
-                string formerly = null;
-                foreach (string attribute in attributes)
-                {
-                    // string attrLow = attribute.ToLower(CultureInfo.InvariantCulture);
-                    const string formerPrefix = "FormerlySerializedAs(";
-                    // ReSharper disable once InvertIf
-                    if (attribute.StartsWith(formerPrefix))
-                    {
-                        int preLength = formerPrefix.Length;
-                        formerly = attribute.Substring(preLength, attribute.Length - preLength - 1);
-#if SAINTSFIELD_DEBUG
-                        Debug.Log($"found formerly {formerly}");
-#endif
-                        break;
-                    }
-                }
-
-                if (formerly == null)
-                {
-                    continue;
-                }
-
-                string propName = shader.GetPropertyName(propIndex);
-
-                foreach (UnityEngine.Object editorTarget in targets)
-                {
-                    MaterialProperty thisProp = MaterialEditor.GetMaterialProperty(new[] { editorTarget }, propName);
-                    IReadOnlyList<string> bucketNames = GetBucketNames(thisProp.propertyType);
-
-                    SerializedObject foundSo = null;
-                    foreach ((SerializedObject so, SerializedProperty valProp, string bucketName) in
-                             FindOriginalProp(editorTarget, bucketNames, formerly))
-                    {
-#if SAINTSFIELD_DEBUG
-                        Debug.Log($"found {valProp.propertyPath}");
-#endif
-                        foundSo = so;
-                        (bool needUpdate, Action updateCallback) = AssignValue(thisProp, valProp, bucketName);
-                        if (needUpdate)
+                        so.ApplyModifiedProperties();
+                        if (changed)
                         {
-                            DeleteOriginalProp(so, bucketNames, formerly);
-                            so.ApplyModifiedProperties();
-                            updateCallback.Invoke();
-                            break;
+                            assign();
                         }
                     }
-
-                    foundSo?.Dispose();
-
+                    return changed;
                 }
             }
+
+            return false;
         }
 
-        internal static (bool needUpdate, Action updateCallback) AssignValue(MaterialProperty thisProperty, SerializedProperty valProp, string bucketName)
+        private static (bool needUpdate, Action updateCallback) AssignValue(MaterialProperty thisProperty, SerializedProperty valProp, string bucketName)
         {
             switch (thisProperty.propertyType)
             {

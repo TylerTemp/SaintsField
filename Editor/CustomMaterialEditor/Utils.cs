@@ -79,6 +79,9 @@ namespace SaintsField.Editor.CustomMaterialEditor
         }
     }
 
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class Utils
     {
         #region MaterialProperty internals

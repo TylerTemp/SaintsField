@@ -13,11 +13,14 @@ namespace SaintsField.Editor.Drawers.SceneDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(SceneAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SceneAttributeDrawer : SaintsPropertyDrawer
     {
 
         [AutoValidator(typeof(SceneAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
 
@@ -30,10 +33,9 @@ namespace SaintsField.Editor.Drawers.SceneDrawer
                 {
                     if(Array.IndexOf(scenes, property.stringValue) == -1)
                     {
-                        return new AutoValidatorFixerResult
+                        return new ValidationCheck
                         {
-                            ExecError = "",
-                            Error = $"{property.name} must be a scene in build settings, get {property.stringValue}",
+                            validateMessage = $"{property.name} must be a scene in build settings, get {property.stringValue}",
                         };
                     }
 
@@ -43,20 +45,18 @@ namespace SaintsField.Editor.Drawers.SceneDrawer
                 {
                     if (property.intValue < 0 || property.intValue >= scenes.Length)
                     {
-                        return new AutoValidatorFixerResult
+                        return new ValidationCheck
                         {
-                            ExecError = "",
-                            Error = $"{property.name} must be a scene in build settings (${scenes.Length}), get {property.intValue}",
+                            validateMessage = $"{property.name} must be a scene in build settings (${scenes.Length}), get {property.intValue}",
                         };
                     }
 
                     return null;
                 }
                 default:
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        ExecError = "",
-                        Error = $"{property.name} must be an int or a string, get {property.propertyType}",
+                        validateMessage = $"{property.name} must be an int or a string, get {property.propertyType}",
                     };
             }
         }

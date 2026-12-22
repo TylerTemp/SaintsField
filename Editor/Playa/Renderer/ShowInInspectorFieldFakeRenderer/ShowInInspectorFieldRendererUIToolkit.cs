@@ -97,14 +97,22 @@ namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
             (string error, object value) = GetValue(FieldWithInfo);
             // Debug.Log($"error={error}, value={value}");
 
+            Color indicatorColor =
+#if UNITY_7000_0_OR_NEWER
+                new Color(0.1698113f, 0.1698113f, 0.1698113f)
+#else
+                EColor.EditorEmphasized.GetColor()
+#endif
+            ;
+
             VisualElement root = new VisualElement
             {
                 style =
                 {
                     borderLeftWidth = isSaintsSerialized? 0: 2,
                     borderRightWidth = isSaintsSerialized? 0: 2,
-                    borderLeftColor = EColor.EditorEmphasized.GetColor(),
-                    borderRightColor = EColor.EditorEmphasized.GetColor(),
+                    borderLeftColor = indicatorColor,
+                    borderRightColor = indicatorColor,
                     borderTopLeftRadius = 3,
                     borderBottomLeftRadius = 3,
                     marginLeft = isSaintsSerialized? 0: 1,
@@ -296,8 +304,11 @@ namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
                     {
                         json = JsonConvert.SerializeObject(newValue);
                     }
+#pragma warning disable CS0168 // Variable is declared but never used
                     catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
                     {
+                        // ignore
 #if SAINTSFIELD_DEBUG
                         Debug.LogWarning(e);
 #endif

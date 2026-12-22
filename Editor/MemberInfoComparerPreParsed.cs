@@ -11,6 +11,9 @@ using Unity.Profiling;
 
 namespace SaintsField.Editor
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class MemberInfoComparerPreParsed : IComparer<MemberInfo>, IComparer
     {
         private const string GeneratedProviderTypeName =

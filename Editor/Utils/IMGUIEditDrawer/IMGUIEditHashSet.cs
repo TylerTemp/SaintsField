@@ -14,7 +14,7 @@ using SearchParamType = SaintsField.Editor.Drawers.SaintsHashSetTypeDrawer.Saint
 
 namespace SaintsField.Editor.Utils.IMGUIEditDrawer
 {
-    internal static class IMGUIEditHashSet
+    internal static partial class IMGUIEditHashSet
     {
         private const float VerticalPadding = 1f;
         private const float SizeWidth = 48f;
@@ -27,6 +27,9 @@ namespace SaintsField.Editor.Utils.IMGUIEditDrawer
         private const float PagerPageLabelWidth = 30f;
         private const float PagerSeparatorWidth = 8f;
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private static readonly SaintsHashSetAttribute DefaultAttribute =
             new SaintsHashSetAttribute(searchable: false);
 
@@ -85,6 +88,9 @@ namespace SaintsField.Editor.Utils.IMGUIEditDrawer
             public string AddError = "";
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
         private static readonly Dictionary<string, HashSetContext> Contexts =
             new Dictionary<string, HashSetContext>();
 

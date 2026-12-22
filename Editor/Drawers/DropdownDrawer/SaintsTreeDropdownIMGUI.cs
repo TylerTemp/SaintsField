@@ -125,6 +125,9 @@ namespace SaintsField.Editor.Drawers.DropdownDrawer
             return visibleCount * DefaultRowHeight;
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private sealed class PopupTreeView : TreeView
 #if UNITY_6000_2_OR_NEWER
             <int>

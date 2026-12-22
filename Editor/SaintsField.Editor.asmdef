@@ -3,6 +3,7 @@
     "rootNamespace": "SaintsField",
     "references": [
         "SaintsField.Runtime",
+        "Unity.Pipeline.Attributes",
         "Unity.Addressables.Editor",
         "Unity.AI.Navigation.Editor",
         "GUID:390b3c03330b4d14c909ce1485f4fd21",
@@ -40,6 +41,11 @@
     "autoReferenced": true,
     "defineConstraints": [],
     "versionDefines": [
+        {
+            "name": "com.unity.pipeline",
+            "expression": "1.0.0-pre.1",
+            "define": "SAINTSFIELD_UNITY_PIPELINE"
+        },
         {
             "name": "com.unity.addressables",
             "expression": "",

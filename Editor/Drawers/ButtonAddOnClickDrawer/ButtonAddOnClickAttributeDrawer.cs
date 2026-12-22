@@ -16,6 +16,9 @@ namespace SaintsField.Editor.Drawers.ButtonAddOnClickDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ButtonAddOnClickAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ButtonAddOnClickAttributeDrawer: SaintsPropertyDrawer
     {
         private static string BindButtonEvent(SerializedProperty property, ISaintsAttribute saintsAttribute, FieldInfo info, object objTarget)

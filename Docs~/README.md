@@ -11426,7 +11426,7 @@ Note: `csc.rsp` can override settings by Saints Menu.
 
 ### Auto Validator ###
 
-UI Toolkit: A simple validation tool under `Tools` - `Saints Field` - `Auto Validator`, related to [#115](https://github.com/TylerTemp/SaintsField/discussions/115)
+A simple validation tool under `Tools` - `Saints Field` - `Auto Validator`
 
 This tool allows you to check if some target has `Required` but not filled, or an auto getter (e.g. `GetComponentInChildren`) but not filled or mismatched. Auto getters error will give you a button to fix it there. Note the fix function might be broken if the target is inside a prefab.
 
@@ -11439,6 +11439,17 @@ This tool is very simple, and will get more update in the future.
 See [Auto Validator example code](https://github.com/TylerTemp/SaintsField/blob/master/Editor/AutoRunner/AutoRunnerTemplate.cs) to learn how to make a quick auto validator for a specific group of assets.
 
 [![video](https://github.com/user-attachments/assets/bf5e7b7a-c15c-4fa4-92b9-53621d41ccb4)](https://github.com/user-attachments/assets/76683bc3-cfea-4952-9377-788e02d7e075)
+
+**Unity Cli**
+
+You (Or your AI?) can use Unity Cli to validate a target, either be scenes, assets, addressable, or specific target/folder
+
+*   `unity command saintsfield validate_opened_scenes`: validate all GameObject in opened scenes
+*   `unity command saintsfield validate_build_scenes`: validate all GameObject in build scene list
+*   `unity command saintsfield validate_addressable_assets`: validate all assets in addressable (except addressable scenes)
+*   `unity command saintsfield validate_addressable_scenes`: validate all GameObject in scenes in addressable
+*   `unity command saintsfield validate_by_global_id <global_id>`: validate a target of a global id (can be scene object, asset etc.)
+*   `unity command saintsfield validate_by_config <path_to_auto_validator.asset>`: validate by config created/saved by Auto Validator window
 
 ### Use With Other Drawers ###
 

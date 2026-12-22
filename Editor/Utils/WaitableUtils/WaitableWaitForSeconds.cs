@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils.WaitableUtils
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class WaitableWaitForSeconds: IWaitable
     {
         private static FieldInfo _fieldMSeconds;

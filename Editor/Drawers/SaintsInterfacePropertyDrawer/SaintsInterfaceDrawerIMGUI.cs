@@ -13,6 +13,9 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Events;
 using Object = UnityEngine.Object;
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace SaintsField.Editor.Drawers.SaintsInterfacePropertyDrawer
 {
@@ -36,11 +39,23 @@ namespace SaintsField.Editor.Drawers.SaintsInterfacePropertyDrawer
         private const float FoldoutWidth = 12f;
         private const float FieldSpacing = 2f;
 
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static readonly Dictionary<string, InterfaceStatusIMGUI> InfoCacheIMGUI =
             new Dictionary<string, InterfaceStatusIMGUI>();
 
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static GUIStyle _modeButtonStyle;
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static GUIStyle _imageButtonStyle;
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static Texture2D _pickerIcon;
 
         private readonly RichTextDrawer _richTextDrawer = new RichTextDrawer();

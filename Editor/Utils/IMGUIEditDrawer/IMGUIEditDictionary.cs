@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils.IMGUIEditDrawer
 {
-    internal static class IMGUIEditDictionary
+    internal static partial class IMGUIEditDictionary
     {
         private const float VerticalPadding = 1f;
         private const float SizeWidth = 50f;
@@ -28,6 +28,9 @@ namespace SaintsField.Editor.Utils.IMGUIEditDrawer
         private const float PagerSeparatorWidth = 8f;
         private const float SearchGap = 5f;
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private static readonly SaintsDictionaryAttribute DefaultSaintsDictionaryAttribute =
             new SaintsDictionaryAttribute(searchable: false, numberOfItemsPerPage: 0);
 
@@ -85,6 +88,9 @@ namespace SaintsField.Editor.Utils.IMGUIEditDrawer
             public Texture2D RightIcon;
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
         private static readonly Dictionary<string, DictionaryContext> DictionaryContexts =
             new Dictionary<string, DictionaryContext>();
 

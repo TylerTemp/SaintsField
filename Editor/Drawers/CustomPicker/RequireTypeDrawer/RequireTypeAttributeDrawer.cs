@@ -16,6 +16,9 @@ namespace SaintsField.Editor.Drawers.CustomPicker.RequireTypeDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(RequireTypeAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class RequireTypeAttributeDrawer: SaintsPropertyDrawer
     {
         private class FieldInterfaceSelectWindow : SaintsObjectPickerWindowIMGUI

@@ -4,7 +4,10 @@ using SaintsField.Playa;
 
 namespace SaintsField.Samples.Scripts.SaintsEditor.Testing
 {
-    public class ShowInInspectorNullListValue : SaintsMonoBehaviour
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public partial class ShowInInspectorNullListValue : SaintsMonoBehaviour
     {
         [Serializable]
         public struct MyStruct

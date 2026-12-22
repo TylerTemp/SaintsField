@@ -10,6 +10,9 @@ using UnityEngine.Events;
 
 namespace SaintsField.Editor.Playa.RendererGroup
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SaintsRendererGroup: ISaintsRendererGroup
     {
         private static Texture2D _dropdownIcon;

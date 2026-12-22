@@ -160,7 +160,7 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSceneDrawer
         }
 
         [AutoValidator(typeof(AddressableSceneAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             AddressableSceneAttribute addressableSceneAttribute = (AddressableSceneAttribute)propertyAttribute;
@@ -171,10 +171,9 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSceneDrawer
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                ExecError = "",
-                Error = error,
+                validateMessage = error,
             };
         }
     }

@@ -8,6 +8,9 @@ namespace SaintsField.Samples.Scripts.SaintsRowExamples
     public class SaintsRowShowInInspectorArrayExample : MonoBehaviour
     {
         [Serializable]
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         public struct MyStruct
         {
             private static readonly Color[] BaseColors = {Color.red, Color.green, Color.blue};

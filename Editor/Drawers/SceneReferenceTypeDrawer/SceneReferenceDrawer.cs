@@ -11,6 +11,9 @@ using UnityEngine;
 namespace SaintsField.Editor.Drawers.SceneReferenceTypeDrawer
 {
     [CustomPropertyDrawer(typeof(SceneReference))]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SceneReferenceDrawer: SaintsPropertyDrawer
     {
         private const string PropNameGuid = nameof(SceneReference.guid);

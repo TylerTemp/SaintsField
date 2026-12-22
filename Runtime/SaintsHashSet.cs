@@ -363,6 +363,9 @@ namespace SaintsField
 
         public bool IsReadOnly => false;
 
+#if UNITY_7000_0_OR_NEWER || NET8_0_OR_GREATER
+        [Obsolete("Formatter-based serialization is obsolete.", DiagnosticId = "SYSLIB0051")]
+#endif
         public void GetObjectData(SerializationInfo info, StreamingContext context)
         {
             _hashSet.GetObjectData(info, context);

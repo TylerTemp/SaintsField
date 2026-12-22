@@ -5,6 +5,9 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.CustomMaterialEditor.BuiltinTypeDrawers
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public abstract class BuiltinTypeDrawer: BuiltinDrawer
     {
         private static readonly string AlignedFieldUssClassName = BaseField<UnityEngine.Object>.alignedFieldUssClassName;

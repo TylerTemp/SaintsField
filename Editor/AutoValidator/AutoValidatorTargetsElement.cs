@@ -57,63 +57,22 @@ namespace SaintsField.Editor.AutoValidator
             ResetBarDisplay();
         }
 
-        private IEnumerable<Scene> OpenScenes()
+        public void OnReleaseScene(MainTarget target, Scene scene, bool remove)
         {
-            string[] paths = _targets.GetAllScene().ToArray();
-            OnTotalEvent(paths.Length);
-            foreach (string path in paths)
-            {
-                MainTarget target = new MainTarget(path);
-                Scene scene = SceneManager.GetSceneByPath(path);
-                bool alreadyLoaded = scene.isLoaded;
-                bool remove = !scene.IsValid();
-                if (!alreadyLoaded)
-                {
-                    try
-                    {
-                        scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-                    }
-                    catch (Exception e)
-                    {
-                        OnErrorEvent(target, e.Message);
-                        OnCurPumpEvent(1);
-                        continue;
-                    }
-                }
-
-                try
-                {
-                    if (scene.isLoaded)
-                    {
-                        yield return scene;
-                    }
-                    else
-                    {
-                        OnErrorEvent(target, $"Could not load scene '{path}'.");
-                    }
-                }
-                finally
-                {
-                    if (!alreadyLoaded && scene.isLoaded)
-                    {
-                        _retainedScenes.Add(target, (scene, remove));
-                        ReleaseIfUnused(target);
-                    }
-                }
-                OnCurPumpEvent(1);
-            }
+            _retainedScenes.Add(target, (scene, remove));
+            ReleaseIfUnused(target);
         }
 
         private void ReleaseIfUnused(MainTarget target)
         {
-            if (!_retainedScenes.TryGetValue(target, out var opened)
+            if (!_retainedScenes.TryGetValue(target, out (Scene scene, bool remove) opened)
                 || (_groups.TryGetValue(target, out AutoValidatorFixerGroupElement group) && group.HasResults))
             {
                 return;
             }
 
             _retainedScenes.Remove(target);
-            if (opened.scene.IsValid() && opened.scene.isLoaded && !opened.scene.isDirty)
+            if (opened.scene.IsValid() && opened.scene is { isLoaded: true, isDirty: false })
             {
                 EditorSceneManager.CloseScene(opened.scene, opened.remove);
             }
@@ -172,12 +131,16 @@ namespace SaintsField.Editor.AutoValidator
 
         private void OnRun()
         {
+            OnStop();
+
             _runButton.AddToClassList(DisplayNone);
             _stopButton.RemoveFromClassList(DisplayNone);
             _progress.RemoveFromClassList(DisplayNone);
 
-            _runner = Entrance.RunWithWatcher(this, _targets.folderSearches, OpenScenes(), _targets.extraResources);
+            IEnumerable<Scene> scenes = Entrance.OpenScenes(_targets.GetAllScene(), this);
+            _runner = Entrance.RunWithWatcher(this, _targets.folderSearches, scenes, _targets.extraResources);
             TimeSpan timeSpan = TimeSpan.FromMilliseconds(8);
+
             _task = schedule.Execute(() =>
             {
                 if (_ticking)
@@ -196,6 +159,9 @@ namespace SaintsField.Editor.AutoValidator
                             _task.Pause();
                             _runner = null;
                             _resultBox.RemoveFromClassList(DisplayNone);
+
+                            _runButton.RemoveFromClassList(DisplayNone);
+                            _stopButton.AddToClassList(DisplayNone);
                             break;
                         }
                     }
@@ -203,6 +169,8 @@ namespace SaintsField.Editor.AutoValidator
                 catch
                 {
                     _task.Pause();
+                    _runButton.RemoveFromClassList(DisplayNone);
+                    _stopButton.AddToClassList(DisplayNone);
                     throw;
                 }
                 finally
@@ -215,6 +183,8 @@ namespace SaintsField.Editor.AutoValidator
         private int _total;
         private int _cur;
 
+        public bool RetainFixes => true;
+        public bool ApplyModifiedProperties => true;
         public void OnTotalEvent(int addTotal)
         {
             _total += addTotal;
@@ -264,11 +234,13 @@ namespace SaintsField.Editor.AutoValidator
             GetGroup(mainTarget).AddError(errorMessage);
         }
 
-        public void OnResultEvent(MainTarget mainTarget, AutoValidatorResult result)
+        public void OnTargetCompleted() { }
+
+        public void OnResultEvent(MainTarget mainTarget, ValidationTarget target, ValidationCheck check)
         {
-            GetGroup(mainTarget).AddResult(result);
+            GetGroup(mainTarget).AddResult(target, check);
             _fixAllButton.RemoveFromClassList(DisplayNone);
-            if (result.FixerResult.CanFix)
+            if (check.CanFix)
             {
                 _fixAllButton.SetEnabled(true);
             }

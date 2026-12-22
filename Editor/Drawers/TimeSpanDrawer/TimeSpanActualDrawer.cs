@@ -12,6 +12,9 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.Drawers.TimeSpanDrawer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class TimeSpanAttributeDrawer: ISaintsSerializedActualDrawer
     {
         public static VisualElement RenderSerializedActual(string label, SerializedProperty property, IReadOnlyList<Attribute> allAttributes, bool inHorizontal)

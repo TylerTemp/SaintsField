@@ -65,6 +65,9 @@ namespace SaintsField.Editor.UIToolkitElements.MathematicsHalfUShort
             halfInput.ApplyInputDeviceDelta(delta, speed, startValue);
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private class HalfUShortInput : TextValueInput
         {
             private MathematicsHalfUShortField parentHalfField => (MathematicsHalfUShortField)parent;

@@ -11,6 +11,9 @@ namespace SaintsField.Editor.Drawers.DateTimeDrawer
     [UxmlElement]
 #endif
     // ReSharper disable once PartialTypeWithSinglePart
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class DateTimeDayPanel: BindableElement, INotifyValueChanged<long>
     {
         private readonly VisualElement _bodyElement;

@@ -91,6 +91,32 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 }
                 _container.userData = userDataPayload;
 
+                ObsoleteAttribute obsoleted;
+                if (FieldWithInfo.SerializedProperty is { isArray: true, propertyType: SerializedPropertyType.Generic })
+                {
+                    Type elementType = ReflectUtils.GetElementType(FieldWithInfo.FieldInfo?.FieldType ??
+                                                                   FieldWithInfo.PropertyInfo.PropertyType);
+                    obsoleted = ReflectCache
+                        .GetTypeCustomAttributes<ObsoleteAttribute>(elementType, false).FirstOrDefault();
+                }
+                else
+                {
+                    obsoleted = ReflectCache
+                        .GetCustomAttributes<ObsoleteAttribute>(FieldWithInfo.FieldInfo).FirstOrDefault();
+                }
+
+                if (obsoleted != null)
+                {
+                    _container.Add(
+                        new HelpBox(
+                            string.IsNullOrEmpty(obsoleted.Message)
+                                ? $"Obsolete: {FieldWithInfo.SerializedProperty?.displayName}"
+                                : obsoleted.Message,
+                            HelpBoxMessageType.Warning
+                        )
+                    );
+                }
+
                 if (result is PropertyField pf &&
                     result.ClassListContains(UIToolkitUtils.PropertyFieldIMGUIFallbackClass))
                 {

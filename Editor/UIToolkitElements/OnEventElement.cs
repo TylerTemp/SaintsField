@@ -16,6 +16,9 @@ namespace SaintsField.Editor.UIToolkitElements
 #if UNITY_6000_0_OR_NEWER
     [UxmlElement]
 #endif
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class OnEventElement: VisualElement
     {
 #if !UNITY_6000_0_OR_NEWER

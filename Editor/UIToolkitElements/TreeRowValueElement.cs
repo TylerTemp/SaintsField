@@ -15,6 +15,9 @@ namespace SaintsField.Editor.UIToolkitElements
     [UxmlElement]
 #endif
     // ReSharper disable once ClassNeverInstantiated.Global
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class TreeRowValueElement: TreeRowAbsElement
     {
         // new status on or off; is row click or not (row click need to close the dropdown)

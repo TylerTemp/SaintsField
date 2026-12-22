@@ -1,7 +1,5 @@
 #if UNITY_6000_1_OR_NEWER
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine;
@@ -70,94 +68,45 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                 },
             });
 
-            UpdateStatus(false).close?.Invoke();
+            UpdateStatus();
         }
 
         private void FixThisShader()
         {
             Shader shader = ((Material)_target).shader;
-
-            if (shader == null)
+            if (shader)
             {
-                return;
+                FormerlyUtils.FixMaterialsOfShader(shader, Util.GetMaterialOfShader(shader));
+                _editor.SaintsPropertiesChanged();
             }
-
-            HashSet<Material> seen = new HashSet<Material>();
-
-            foreach (string guid in AssetDatabase.FindAssets("t:Material"))
-            {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-
-                foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
-                {
-                    if (asset is Material material
-                        && material.shader == shader)
-                    {
-                        seen.Add(material);
-                    }
-                }
-            }
-
-            FormerlyUtils.FixThisMaterial(shader, seen.ToArray());
-            _editor.SaintsPropertiesChanged();
         }
 
         public void TickProp(MaterialProperty prop)
         {
-            UpdateStatus(false).close?.Invoke();
+            UpdateStatus();
         }
 
-        private (Action fix, Action close) UpdateStatus(bool apply)
+        private void UpdateStatus()
         {
-            MaterialProperty thisProp = MaterialEditor.GetMaterialProperty(new[] { _target }, _propName);
-            if (thisProp == null)
-            {
-                UIToolkitUtils.SetDisplayStyle(this, DisplayStyle.None);
-                return (null, null);
-            }
-
-            foreach ((SerializedObject so, SerializedProperty valProp, string bucketName) in FormerlyUtils.FindOriginalProp(_target, _bucketNames, _originalField))
-            {
-                (bool needUpdate, Action updateCallback) = FormerlyUtils.AssignValue(thisProp, valProp, bucketName);
-
-                if (needUpdate && apply)
-                {
-                    FormerlyUtils.DeleteOriginalProp(so, _bucketNames, _originalField);
-                    so.ApplyModifiedProperties();
-                    so.Dispose();
-                    _editor.RegisterPropertyChangeUndo(_propName);
-                    updateCallback.Invoke();
-                    UIToolkitUtils.SetDisplayStyle(this, DisplayStyle.None);
-                    _editor.SaintsPropertiesChanged();
-                    return (null, null);
-                }
-                // _editor.PropertiesChanged();
-                UIToolkitUtils.SetDisplayStyle(this, needUpdate? DisplayStyle.Flex: DisplayStyle.None);
-                return (() =>
-                {
-                    FormerlyUtils.DeleteOriginalProp(so, _bucketNames, _originalField);
-                    so.ApplyModifiedProperties();
-                    updateCallback.Invoke();
-                    _editor.SaintsPropertiesChanged();
-                }, so.Dispose);
-            }
-
-            UIToolkitUtils.SetDisplayStyle(this, DisplayStyle.None);
-
-            return (null, null);
+            bool changed = FormerlyUtils.CheckRename((Material)_target, _propName, _originalField, bucketNames: _bucketNames);
+            UIToolkitUtils.SetDisplayStyle(this, changed ? DisplayStyle.Flex : DisplayStyle.None);
         }
 
         private void FixThisField()
         {
-            (Action fix, Action close) = UpdateStatus(true);
-            fix?.Invoke();
-            close?.Invoke();
+            _editor.RegisterPropertyChangeUndo(_propName);
+            if (FormerlyUtils.CheckRename((Material)_target, _propName, _originalField, true, _bucketNames))
+            {
+                UIToolkitUtils.SetDisplayStyle(this, DisplayStyle.None);
+                _editor.SaintsPropertiesChanged();
+            }
         }
 
         private void FixThisMaterial()
         {
             Shader shader = ((Material)_target).shader;
-            FormerlyUtils.FixThisMaterial(shader, _editor.targets);
+            FormerlyUtils.FixMaterialsOfShader(shader, _editor.targets);
+            _editor.SaintsPropertiesChanged();
         }
     }
 }

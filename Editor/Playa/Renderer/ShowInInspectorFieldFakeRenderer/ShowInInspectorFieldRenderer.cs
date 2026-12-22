@@ -8,6 +8,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Playa.Renderer.ShowInInspectorFieldFakeRenderer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ShowInInspectorFieldRenderer: AbsRenderer
     {
         protected override bool AllowGuiColor => true;

@@ -99,8 +99,11 @@ namespace SaintsField.Events
                         arguments, optionalDefaults);
                 }
             }
+#pragma warning disable CS0168 // Variable is declared but never used
             catch (Exception exception)
+#pragma warning restore CS0168 // Variable is declared but never used
             {
+                // ignore
 #if SAINTSFIELD_DEBUG
                 Debug.LogWarning($"PersistentCall: could not create a typed delegate for {methodName}; using reflection. {exception}");
 #endif

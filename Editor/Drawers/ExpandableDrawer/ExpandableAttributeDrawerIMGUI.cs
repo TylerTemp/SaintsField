@@ -14,7 +14,10 @@ using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.Drawers.ExpandableDrawer
 {
-    public class ExpandableIMGUIScoop: IDisposable
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public partial class ExpandableIMGUIScoop: IDisposable
     {
         private static int _scoopCount;
 

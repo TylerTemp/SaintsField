@@ -9,6 +9,9 @@ namespace SaintsField.Samples.Scripts.IssueAndTesting
         [SerializeField] private TestStruct testStruct;
     }
 
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class TestStatic
     {
         public static DropdownList<string> TestDropdown = new DropdownList<string>{

@@ -14,6 +14,9 @@ namespace SaintsField.Editor.Drawers.HandleDrawers
     [CustomPropertyDrawer(typeof(DrawLineAttribute), true)]
     [CustomPropertyDrawer(typeof(DrawLineFromAttribute), true)]
     [CustomPropertyDrawer(typeof(DrawLineToAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class DrawLineAttributeDrawer: OneDirectionHandleBase
     {
         private static Texture2D _icon;

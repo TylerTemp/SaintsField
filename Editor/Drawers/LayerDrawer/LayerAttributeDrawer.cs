@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(LayerAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class LayerAttributeDrawer: SaintsPropertyDrawer
     {
         private static string GetErrorMessage(SerializedProperty property)
@@ -75,7 +78,7 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
         }
 
         [AutoValidator(typeof(LayerAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
 
@@ -86,10 +89,9 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
             }
             catch (Exception e)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = e.Message,
-                    Error = "",
+                    executeErrorMessage = e.Message,
                 };
             }
             if (string.IsNullOrEmpty(errorMessage))
@@ -97,10 +99,9 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                ExecError = "",
-                Error = errorMessage,
+                validateMessage = errorMessage,
             };
         }
     }

@@ -57,6 +57,9 @@ using SaintsField.Editor.UIToolkitElements.MathematicsHalfUShort;
 
 namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class UIToolkitEdit
     {
         public static (VisualElement result, bool isNestedField) UIToolkitValueEdit(VisualElement oldElement,

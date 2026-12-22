@@ -4,7 +4,10 @@ using SaintsField.Samples.Scripts.SaintsEditor;
 
 namespace SaintsField.Samples.Scripts.HeaderComponentExample.Issues
 {
-    public class Issue258ColorOriginalName : SaintsMonoBehaviour
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public partial class Issue258ColorOriginalName : SaintsMonoBehaviour
     {
         [ShowInInspector][HeaderLabel("<color=red><field/>")]
         private static int _num = 10;

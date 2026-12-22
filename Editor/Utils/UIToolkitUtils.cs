@@ -29,6 +29,9 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.Utils
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class UIToolkitUtils
     {
 
@@ -941,8 +944,7 @@ namespace SaintsField.Editor.Utils
                         return list;
 
                     }
-                    if (originalField != null &&
-                        originalField.ClassListContains(SaintsRowAttributeDrawer.SaintsRowClass))
+                    if (originalField is SaintsRowRootElement)
                     {
                         return null;
                     }
@@ -962,22 +964,10 @@ namespace SaintsField.Editor.Utils
 
                     // Debug.Log(fieldInfo.Name);
 
-                    VisualElement genResult = SaintsRowAttributeDrawer.CreateElement(property, label, fieldInfo, inHorizontalLayout,
+                    SaintsRowRootElement genResult = SaintsRowAttributeDrawer.CreateElement(property, label, fieldInfo, inHorizontalLayout,
                         null, makeRenderer, doTweenPlayRecorder, parent, new RichTextDrawer.EmptyRichTextTagProvider());
 
-                    Foldout genFoldout = genResult?.Q<Foldout>(className: SaintsRowAttributeDrawer.SaintsRowFoldoutClass);
-                    if (genFoldout != null)
-                    {
-                        Label genFoldoutLabel = genFoldout.Q<Label>();
-                        if (genFoldoutLabel != null)
-                        {
-                            genFoldoutLabel.tooltip = property.tooltip;
-                        }
-                        else
-                        {
-                            genFoldout.tooltip = property.tooltip;
-                        }
-                    }
+                    // genResult.tooltip = property.tooltip;
 
                     return genResult;
                 }
@@ -2411,6 +2401,7 @@ namespace SaintsField.Editor.Utils
             GenericMenu menu = null,
             VisualElement element = null
         );
+
         private static FillPropertyContextMenuDelegate _fillPropertyContextMenu;
 
         private readonly struct FillPropertyContextMenuInfo
@@ -2566,6 +2557,9 @@ namespace SaintsField.Editor.Utils
                 System.Text.RegularExpressions.RegexOptions.IgnorePatternWhitespace);
 
         // Internal class for converting Unity's legacy GenericMenu to UI Toolkit's DropdownMenu
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         internal static class GenericMenuDynamicConverter
         {
             // Reflection targets inside GenericMenu and its nested MenuItem class
@@ -2974,7 +2968,9 @@ namespace SaintsField.Editor.Utils
             {
                 return (true, JsonUtility.FromJson(JsonUtility.ToJson(value), type));
             }
+#pragma warning disable CS0168 // Variable is declared but never used
             catch (Exception e)
+#pragma warning restore CS0168 // Variable is declared but never used
             {
 #if SAINTSFIELD_DEBUG
                 Debug.LogException(e);

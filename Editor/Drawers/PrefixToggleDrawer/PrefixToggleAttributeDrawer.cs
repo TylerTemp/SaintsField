@@ -9,6 +9,9 @@ namespace SaintsField.Editor.Drawers.PrefixToggleDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(PrefixToggleAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class PrefixToggleAttributeDrawer: SaintsPropertyDrawer
     {
         public readonly struct Payload

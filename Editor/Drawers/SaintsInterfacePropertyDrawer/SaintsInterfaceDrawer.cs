@@ -10,13 +10,17 @@ using SaintsField.Utils;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
-
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 namespace SaintsField.Editor.Drawers.SaintsInterfacePropertyDrawer
 {
 // #if ODIN_INSPECTOR
 //     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 // #endif
+#pragma warning disable CS0618 // Type or member is obsolete
     [CustomPropertyDrawer(typeof(SaintsObjInterface<>), true)]
+#pragma warning restore CS0618 // Type or member is obsolete
     [CustomPropertyDrawer(typeof(SaintsInterface<,>), true)]
     [CustomPropertyDrawer(typeof(SaintsInterface<>), true)]
     public partial class SaintsInterfaceDrawer: SaintsPropertyDrawer
@@ -47,6 +51,9 @@ namespace SaintsField.Editor.Drawers.SaintsInterfacePropertyDrawer
             }
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static readonly Dictionary<Type, IReadOnlyList<Type>> TypesImplementingInterfaceCache =
             new Dictionary<Type, IReadOnlyList<Type>>();
 

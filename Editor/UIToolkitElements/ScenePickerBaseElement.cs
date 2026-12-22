@@ -11,6 +11,9 @@ using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.UIToolkitElements
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public abstract class ScenePickerBaseElement<T>: BindableElement, INotifyValueChanged<T>
     {
         // ReSharper disable once StaticMemberInGenericType

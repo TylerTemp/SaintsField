@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils.IMGUIEditDrawer
 {
-    internal static class IMGUIEditList
+    internal static partial class IMGUIEditList
     {
         private const float VerticalPadding = 1f;
         private const float SizeWidth = 48f;
@@ -20,6 +20,9 @@ namespace SaintsField.Editor.Utils.IMGUIEditDrawer
         private const float ControlGap = 4f;
         private const float FooterButtonsWidth = 58f;
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
         private static readonly ListDrawerSettingsAttribute DefaultListDrawerSettingsAttribute =
             new ListDrawerSettingsAttribute(searchable: false, numberOfItemsPerPage: 0);
 
@@ -83,6 +86,9 @@ namespace SaintsField.Editor.Utils.IMGUIEditDrawer
             public Texture2D IconRight;
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
         private static readonly Dictionary<string, ListContext> ListContexts = new Dictionary<string, ListContext>();
 
         public static (bool ok, float height) GetPropertyHeight(

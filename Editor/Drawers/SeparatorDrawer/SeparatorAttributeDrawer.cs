@@ -8,6 +8,9 @@ namespace SaintsField.Editor.Drawers.SeparatorDrawer
 #endif
     [CustomPropertyDrawer(typeof(FieldSeparatorAttribute), true)]
     [CustomPropertyDrawer(typeof(FieldBelowSeparatorAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SeparatorAttributeDrawer: SaintsPropertyDrawer
     {
         private readonly RichTextDrawer _richTextDrawer = new RichTextDrawer();

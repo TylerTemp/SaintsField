@@ -3,6 +3,9 @@ using UnityEngine.Events;
 
 namespace SaintsField.Editor.Core
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class SaintsEditorApplicationChanged
     {
         public static readonly UnityEvent OnAnyEvent = new UnityEvent();

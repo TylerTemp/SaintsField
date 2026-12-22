@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils.IMGUIPlainDrawer
 {
-    public static class IMGUIInteger
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public static partial class IMGUIInteger
     {
         private static readonly int DragHash = "SaintsFieldIntegerDrag".GetHashCode();
         private static int _activeId;

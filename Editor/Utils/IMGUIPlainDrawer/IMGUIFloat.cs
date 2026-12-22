@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils.IMGUIPlainDrawer
 {
-    public static class IMGUIFloat
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public static partial class IMGUIFloat
     {
         private static readonly int FloatDragHash = "SaintsFieldFloatDrag".GetHashCode();
         private static readonly int DoubleDragHash = "SaintsFieldDoubleDrag".GetHashCode();

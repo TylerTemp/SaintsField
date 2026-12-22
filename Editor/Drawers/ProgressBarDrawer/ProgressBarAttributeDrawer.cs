@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.ProgressBarDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(ProgressBarAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ProgressBarAttributeDrawer: SaintsPropertyDrawer
     {
         private struct MetaInfo

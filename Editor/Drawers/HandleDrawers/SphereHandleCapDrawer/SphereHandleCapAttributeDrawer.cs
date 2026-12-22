@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.HandleDrawers.SphereHandleCapDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(SphereHandleCapAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SphereHandleCapAttributeDrawer: SaintsPropertyDrawer
     {
         private class SphereInfo

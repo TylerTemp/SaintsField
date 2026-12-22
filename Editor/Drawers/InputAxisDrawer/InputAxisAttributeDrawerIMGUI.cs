@@ -8,6 +8,9 @@ using SaintsField.Editor.Utils;
 using SaintsField.Interfaces;
 using UnityEditor;
 using UnityEngine;
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace SaintsField.Editor.Drawers.InputAxisDrawer
 {
@@ -19,6 +22,9 @@ namespace SaintsField.Editor.Drawers.InputAxisDrawer
             public IReadOnlyList<string> AxisNames = Array.Empty<string>();
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static readonly Dictionary<string, InfoIMGUI> InfoCacheIMGUI = new Dictionary<string, InfoIMGUI>();
         private readonly RichTextDrawer _richTextDrawer = new RichTextDrawer();
 

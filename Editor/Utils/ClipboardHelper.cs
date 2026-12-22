@@ -7,6 +7,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class ClipboardHelper
     {
         public static bool CanCopySerializedProperty(SerializedPropertyType propertyType)

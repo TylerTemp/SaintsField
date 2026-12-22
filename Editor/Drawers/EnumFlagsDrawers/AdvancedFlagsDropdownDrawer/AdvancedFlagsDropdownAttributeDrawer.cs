@@ -9,6 +9,9 @@ namespace SaintsField.Editor.Drawers.EnumFlagsDrawers.AdvancedFlagsDropdownDrawe
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(AdvancedFlagsDropdownAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class AdvancedFlagsDropdownAttributeDrawer: SaintsPropertyDrawer
     {
         private static string GetSelectedNames(IReadOnlyDictionary<long, EnumFlagsUtil.EnumDisplayInfo> bitValueToName, long selectedInt)

@@ -14,6 +14,9 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.AttributePriority)]
 #endif
     [CustomPropertyDrawer(typeof(PropRangeAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class PropRangeAttributeDrawer: SaintsPropertyDrawer
     {
         private struct MetaInfo
@@ -239,7 +242,7 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
 
         [AutoValidator(typeof(PropRangeAttribute))]
         // this will always be a static method. We just assume that. User who define this is response that it's a static method
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             MetaInfo metaInfo = GetMetaInfo(property, (PropRangeAttribute)propertyAttribute, memberInfo, parent);
@@ -250,11 +253,9 @@ namespace SaintsField.Editor.Drawers.PropRangeDrawer
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                ExecError = "",
-                Error = $"Expect {parsedValue}, but got {curPropValue}",
-                CanFix = true,
+                validateMessage = $"Expect {parsedValue}, but got {curPropValue}",
                 Callback = () =>
                 {
                     if (metaInfo.IsFloat)

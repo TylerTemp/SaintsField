@@ -16,6 +16,9 @@ namespace SaintsField.Editor.Core
     // above
     // pre, label, field, post
     // below-
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SaintsPropertyDrawer: PropertyDrawer, IMakeRenderer, IDisposable, IRichTextTagProvider
     {
         public bool InHorizontalLayout;

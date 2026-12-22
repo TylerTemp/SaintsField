@@ -11,6 +11,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.HeaderGUI.Drawer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class HeaderLabelDrawer
     {
         public static bool ValidateMethodInfo(MethodInfo methodInfo, Type reflectedType)

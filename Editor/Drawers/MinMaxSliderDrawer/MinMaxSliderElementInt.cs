@@ -2,7 +2,6 @@
 using System;
 using SaintsField.Editor.Drawers.PropRangeDrawer;
 using SaintsField.Editor.Drawers.UnitDrawer;
-using SaintsField.Editor.Drawers.UnitDrawer;
 using SaintsField.Editor.Utils;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -11,6 +10,9 @@ namespace SaintsField.Editor.Drawers.MinMaxSliderDrawer
 {
 #if UNITY_6000_0_OR_NEWER
     [UxmlElement]
+#endif
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 #endif
     public partial class MinMaxSliderElementInt: BindableElement, INotifyValueChanged<Vector2Int>
     {

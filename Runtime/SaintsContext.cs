@@ -7,7 +7,10 @@ using System.Linq;
 
 namespace SaintsField
 {
-    public static class SaintsContext
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public static partial class SaintsContext
     {
 #if UNITY_EDITOR
         public static SerializedProperty SerializedProperty;

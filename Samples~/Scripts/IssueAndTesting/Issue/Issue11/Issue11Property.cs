@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace SaintsField.Samples.Scripts.IssueAndTesting.Issue.Issue11
 {
-    public class Issue11Property : MonoBehaviour
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public partial class Issue11Property : MonoBehaviour
     {
         public bool boolValue;
 

@@ -9,6 +9,9 @@ namespace SaintsField.Editor.Drawers.FieldReadOnlyAttributeDrawer
     [CustomPropertyDrawer(typeof(FieldReadOnlyAttribute), true)]
     [CustomPropertyDrawer(typeof(FieldDisableIfAttribute), true)]
     [CustomPropertyDrawer(typeof(FieldEnableIfAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class FieldReadOnlyAttributeDrawer: SaintsPropertyDrawer
     {
     }

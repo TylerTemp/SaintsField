@@ -14,7 +14,7 @@ namespace SaintsField.Editor.Drawers.SortingLayerDrawer
     public partial class SortingLayerAttributeDrawer : SaintsPropertyDrawer
     {
         [AutoValidator(typeof(SortingLayerAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             switch (property.propertyType)
@@ -30,10 +30,9 @@ namespace SaintsField.Editor.Drawers.SortingLayerDrawer
                         }
                     }
 
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        ExecError = "",
-                        Error = $"{property.stringValue} not found in layers"
+                        validateMessage = $"{property.stringValue} not found in layers"
                     };
                 }
                 case SerializedPropertyType.Integer:
@@ -47,17 +46,15 @@ namespace SaintsField.Editor.Drawers.SortingLayerDrawer
                         }
                     }
 
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        ExecError = "",
-                        Error = $"{property.intValue}(id) not found in layers",
+                        validateMessage = $"{property.intValue}(id) not found in layers",
                     };
                 }
                 default:
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        ExecError = $"{property.propertyType} is not a string or integer",
-                        Error = "",
+                        executeErrorMessage = $"{property.propertyType} is not a string or integer",
                     };
             }
         }

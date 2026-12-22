@@ -10,6 +10,9 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Utils.IMGUIEditDrawer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static partial class IMGUIEdit
     {
         public static void OnGUI(

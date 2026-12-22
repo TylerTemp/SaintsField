@@ -111,13 +111,13 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.33.0**
+**5.33.1**
 
-1. Fix: Re-work of Auto Validator [#458](https://github.com/TylerTemp/SaintsField/issues/458). Will support cli batch calling soon so you can run it on your build pipline
-2. Fix: `ShowInInspector` for `BoundsInt`, `RectOffset`
-3. Fix: Add drawer for `Matrix4x4 ` type for both serialized type and `ShowInInspector` [#459](https://github.com/TylerTemp/SaintsField/issues/459)
-4. Fix: Horizontal layout didn't down-pass for normal class/struct
-5. Fix: `ShowInInspector` list/array didn't remember its foldout status
+1.  Add: Unity Cli support for Auto Validator
+2.  Add: Auto Validator now support for `[Obsolete]` fields and data types
+3.  Add: SaintsEditor now shows an warning box for `[Obsolete]` fields and data types
+4.  Fix: Tweak color for `ShowInInspector` for Unity 7k
+5.  Fix: LifeCycle mark for Unity 6k.5
 
 ## Usage ##
 

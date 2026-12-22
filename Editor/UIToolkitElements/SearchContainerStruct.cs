@@ -5,6 +5,9 @@ using UnityEngine.UIElements;
 
 namespace SaintsField.Editor.UIToolkitElements
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class SearchContainerStruct
     {
         private static VisualTreeAsset _treeRowTemplate;

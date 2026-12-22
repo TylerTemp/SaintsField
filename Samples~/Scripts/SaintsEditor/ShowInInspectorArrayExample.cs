@@ -5,6 +5,9 @@ using System;
 
 namespace SaintsField.Samples.Scripts.SaintsEditor
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class ShowInInspectorArrayExample : SaintsMonoBehaviour
     {
         [Serializable]

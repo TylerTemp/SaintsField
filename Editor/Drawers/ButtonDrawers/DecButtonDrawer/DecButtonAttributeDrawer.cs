@@ -15,6 +15,9 @@ using Cysharp.Threading.Tasks;
 
 namespace SaintsField.Editor.Drawers.ButtonDrawers.DecButtonDrawer
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public abstract partial class DecButtonAttributeDrawer: SaintsPropertyDrawer
     {
         private enum AsyncReturnType

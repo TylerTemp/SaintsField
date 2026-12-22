@@ -13,6 +13,9 @@ namespace SaintsField.Editor.Drawers.ReferencePicker
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ReferencePickerAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ReferencePickerAttributeDrawer : SaintsPropertyDrawer
     {
         public static IEnumerable<Type> GetTypes(SerializedProperty property)

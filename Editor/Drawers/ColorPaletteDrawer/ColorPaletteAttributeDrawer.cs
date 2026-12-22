@@ -15,6 +15,9 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(ColorPaletteAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class ColorPaletteAttributeDrawer : SaintsPropertyDrawer
     {
         private static Texture2D _colorPaletteIcon;
@@ -175,26 +178,24 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
         }
 
         [AutoValidator(typeof(ColorPaletteAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (!EnsureColorPaletteArray())
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = ErrorMessageMissingPalette,
-                    ExecError = "",
+                    validateMessage = ErrorMessageMissingPalette,
                 };
             }
 
             // Debug.Log($"{property.propertyPath}/{property.propertyType}");
             if (property.propertyType != SerializedPropertyType.Color)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = "ColorPaletteAttribute can only be used on Color fields",
-                    ExecError = "",
+                    validateMessage = "ColorPaletteAttribute can only be used on Color fields",
                 };
             }
 
@@ -209,11 +210,10 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
                 eachPalettes.color == selectedColor);
             return anySelected
                 ? null
-                : new AutoValidatorFixerResult
+                : new ValidationCheck
                 {
-                    Error =
+                    validateMessage =
                         "Color not found in any of the selected ColorPalettes",
-                    ExecError = "",
                 };
         }
     }

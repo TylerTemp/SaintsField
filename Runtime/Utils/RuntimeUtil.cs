@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,6 +12,9 @@ using Object = UnityEngine.Object;
 // ReSharper disable once CheckNamespace
 namespace SaintsField.Utils
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class RuntimeUtil
     {
         public const string MenuRoot =
@@ -754,8 +758,26 @@ namespace SaintsField.Utils
             // }
 
             // types marked [Serializable] (includes built-in structs like Vector3, Rect, etc.)
+#if UNITY_7000_0_OR_NEWER || NET8_0_OR_GREATER
+            return GetTypeCustomAttributes<SerializableAttribute>(t, false).Length != 0;
+#else
             return t.IsSerializable;
+#endif
         }
+
+#if UNITY_7000_0_OR_NEWER || NET8_0_OR_GREATER
+        private static readonly ConcurrentDictionary<(Type type, bool inherit, Type attribute), object[]> Attributes =
+            new ConcurrentDictionary<(Type, bool, Type), object[]>();
+
+        public static T[] GetTypeCustomAttributes<T>(Type type, bool inherit)
+        {
+            object[] attributes = Attributes.GetOrAdd((type, inherit, typeof(T)), key =>
+                key.attribute.IsInterface
+                    ? key.type.GetCustomAttributes(key.inherit)
+                    : key.type.GetCustomAttributes(key.attribute, key.inherit));
+            return attributes.OfType<T>().ToArray();
+        }
+#endif
 
         public static string TrimScenePath(string scenePath, bool fullPath)
         {

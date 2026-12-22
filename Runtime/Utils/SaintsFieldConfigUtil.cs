@@ -40,6 +40,9 @@ namespace SaintsField.Utils
 //     }
 // #endif
 
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class SaintsFieldConfigUtil
     {
         public const string EditorResourcePath = "SaintsField/SaintsFieldConfig.asset";

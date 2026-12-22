@@ -10,6 +10,9 @@ using UnityEditor;
 namespace SaintsField
 {
     [Serializable]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public struct SceneReference
 #if UNITY_EDITOR
         : ISerializationCallbackReceiver

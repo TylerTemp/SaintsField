@@ -40,7 +40,11 @@ namespace SaintsField.Editor.AutoValidator
                 : Directory.GetFiles(folderSearch.path, folderSearch.searchPattern, folderSearch.searchOption);
             foreach (string file in listed
                          // .Where(each => !each.EndsWith(".meta"))
-                         .Where(each => each.EndsWith(".prefab") || each.EndsWith(".asset") || each.EndsWith(".controller") || each.EndsWith(".material") || each.EndsWith(".shader"))
+                         .Where(each => each.EndsWith(".prefab") || each.EndsWith(".asset") || each.EndsWith(".controller")
+#if UNITY_6000_1_OR_NEWER && SAINTSFIELD_MATERIAL_EDITOR_APPLY
+                                        || each.EndsWith(".mat") || each.EndsWith(".material") || each.EndsWith(".shader")
+#endif
+                         )
                          .Select(each => each.Replace("\\", "/")))
             {
                 // Debug.Log($"#AutoValidator# Processing {file}");
@@ -100,6 +104,7 @@ namespace SaintsField.Editor.AutoValidator
                         }
                     }
                 }
+#if UNITY_6000_1_OR_NEWER && SAINTSFIELD_MATERIAL_EDITOR_APPLY
                 else if (obj is Material mat)
                 {
                     yield return (FileAssetType.Material, new[]{mat});
@@ -108,6 +113,7 @@ namespace SaintsField.Editor.AutoValidator
                 {
                     yield return (FileAssetType.Shader, new[]{shader});
                 }
+#endif
             }
         }
     }

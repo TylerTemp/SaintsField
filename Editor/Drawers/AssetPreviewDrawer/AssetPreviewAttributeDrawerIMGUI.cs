@@ -7,6 +7,9 @@ using SaintsField.Utils;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace SaintsField.Editor.Drawers.AssetPreviewDrawer
 {
@@ -19,6 +22,9 @@ namespace SaintsField.Editor.Drawers.AssetPreviewDrawer
             public bool UseEditor;
         }
 
+#if UNITY_6000_5_OR_NEWER
+        [NoAutoStaticsCleanup]
+#endif
         private static readonly Dictionary<string, ImGuiCacheInfo> ImGuiCache = new Dictionary<string, ImGuiCacheInfo>();
 
         private static ImGuiCacheInfo EnsureKey(SerializedProperty property, int propertyIndex)

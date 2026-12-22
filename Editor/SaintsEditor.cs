@@ -48,6 +48,9 @@ using DG.DOTweenEditor;
 
 namespace SaintsField.Editor
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SaintsEditor: UnityEditor.Editor, IDOTweenPlayRecorder, IMakeRenderer, ISearchable
     {
         // ReSharper disable once FieldCanBeMadeReadOnly.Local
@@ -720,7 +723,7 @@ namespace SaintsField.Editor
 
         public static IReadOnlyList<RendererGroupInfo> ChainSaintsFieldWithInfo(IReadOnlyList<SaintsFieldWithInfo> fieldWithInfosSorted, SerializedObject serializedObject, IMakeRenderer makeRenderer)
         {
-            var layout = new SaintsEditorUtils.LayoutWalk();
+            SaintsEditorUtils.LayoutWalk layout = new SaintsEditorUtils.LayoutWalk();
             foreach (SaintsFieldWithInfo member in fieldWithInfosSorted)
             {
                 layout.BeginMember(member.InherentDepth);

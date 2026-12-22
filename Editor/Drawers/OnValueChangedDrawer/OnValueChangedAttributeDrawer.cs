@@ -11,6 +11,9 @@ namespace SaintsField.Editor.Drawers.OnValueChangedDrawer
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(OnValueChangedAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class OnValueChangedAttributeDrawer : SaintsPropertyDrawer
     {
         // protected override bool DrawPostFieldImGui(Rect position, SerializedProperty property, GUIContent label,

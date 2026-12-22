@@ -30,18 +30,16 @@ namespace SaintsField.Editor.Drawers.RequiredDrawer
         }
 
         [AutoValidator(typeof(RequiredAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             (string curError, int _, object curValue) = Util.GetValue(property, memberInfo, parent);
             if (curError != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    CanFix = false,
-                    Error = "",
-                    ExecError = curError,
+                    executeErrorMessage = curError,
                 };
             }
 
@@ -51,11 +49,9 @@ namespace SaintsField.Editor.Drawers.RequiredDrawer
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                CanFix = false,
-                Error = $"{property.displayName}({property.propertyPath}): {validateInfo}",
-                ExecError = "",
+                validateMessage = $"{property.displayName}({property.propertyPath}): {validateInfo}",
             };
         }
 

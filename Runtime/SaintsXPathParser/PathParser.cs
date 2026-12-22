@@ -6,6 +6,9 @@ using SaintsField.SaintsXPathParser.XPathAttribute;
 
 namespace SaintsField.SaintsXPathParser
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class PathParser
     {
         private static readonly Dictionary<string, IReadOnlyList<XPathStep>> Cache =

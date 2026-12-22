@@ -10,6 +10,9 @@ namespace SaintsField.Editor.Drawers.GUIColor
     [Sirenix.OdinInspector.Editor.DrawerPriority(Sirenix.OdinInspector.Editor.DrawerPriorityLevel.WrapperPriority)]
 #endif
     [CustomPropertyDrawer(typeof(GUIColorAttribute), true)]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class GUIColorAttributeDrawer: SaintsPropertyDrawer
     {
         public static (string error, Color color) GetColor(GUIColorAttribute guiColorAttribute, SerializedProperty property, MemberInfo info, object target)
