@@ -13,7 +13,8 @@ namespace SaintsField.Editor.AutoValidator
     public class AutoValidatorFixerGroupElement : Foldout
     {
         private readonly HelpBox _errors = new HelpBox("", HelpBoxMessageType.Error);
-        private readonly List<(ValidationTarget Target, ValidationCheck Check)> _results = new();
+        private readonly List<(ValidationTarget Target, ValidationCheck Check)> _results =
+            new List<(ValidationTarget Target, ValidationCheck Check)>();
         private readonly MultiColumnListView _list;
 
         public event Action Fixed;
