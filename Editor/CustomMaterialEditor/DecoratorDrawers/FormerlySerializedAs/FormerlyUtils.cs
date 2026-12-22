@@ -51,12 +51,12 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                 return;
             }
 
-            var renames = new List<(string property, string original)>(GetRenames(shader));
+            List<(string property, string original)> renames = new List<(string property, string original)>(GetRenames(shader));
             foreach (UnityEngine.Object target in targets)
             {
                 if (target is Material material && material && material.shader == shader)
                 {
-                    foreach (var (property, original) in renames)
+                    foreach ((string property, string original) in renames)
                     {
                         CheckRename(material, property, original, true);
                     }
@@ -97,11 +97,15 @@ namespace SaintsField.Editor.CustomMaterialEditor.DecoratorDrawers.FormerlySeria
                     }
 
                     (bool changed, Action assign) = AssignValue(current, entry.FindPropertyRelative("second"), bucketName);
-                    if (changed && apply)
+                    // Silent remove is fine when equaled value, even this means this call now has unspecificed side effect
+                    if (!changed || apply)
                     {
                         bucket.DeleteArrayElementAtIndex(i);
                         so.ApplyModifiedProperties();
-                        assign();
+                        if (changed)
+                        {
+                            assign();
+                        }
                     }
                     return changed;
                 }
