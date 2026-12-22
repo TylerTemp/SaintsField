@@ -175,26 +175,24 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
         }
 
         [AutoValidator(typeof(ColorPaletteAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (!EnsureColorPaletteArray())
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = ErrorMessageMissingPalette,
-                    ExecError = "",
+                    validateMessage = ErrorMessageMissingPalette,
                 };
             }
 
             // Debug.Log($"{property.propertyPath}/{property.propertyType}");
             if (property.propertyType != SerializedPropertyType.Color)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = "ColorPaletteAttribute can only be used on Color fields",
-                    ExecError = "",
+                    validateMessage = "ColorPaletteAttribute can only be used on Color fields",
                 };
             }
 
@@ -209,11 +207,10 @@ namespace SaintsField.Editor.Drawers.ColorPaletteDrawer
                 eachPalettes.color == selectedColor);
             return anySelected
                 ? null
-                : new AutoValidatorFixerResult
+                : new ValidationCheck
                 {
-                    Error =
+                    validateMessage =
                         "Color not found in any of the selected ColorPalettes",
-                    ExecError = "",
                 };
         }
     }

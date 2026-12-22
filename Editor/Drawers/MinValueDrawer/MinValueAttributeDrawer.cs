@@ -802,7 +802,7 @@ namespace SaintsField.Editor.Drawers.MinValueDrawer
         }
 
         [AutoValidator(typeof(MinValueAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
 
@@ -819,11 +819,10 @@ namespace SaintsField.Editor.Drawers.MinValueDrawer
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                Error = string.Join("\n", checkerResults.Select(each => each.message).Concat(errors)),
-                CanFix = checkerResults.Count > 0,
-                Callback = () =>
+                validateMessage = string.Join("\n", checkerResults.Select(each => each.message).Concat(errors)),
+                Callback = checkerResults.Count == 0 ? null : () =>
                 {
                     foreach ((string _, Action fix) in checkerResults)
                     {

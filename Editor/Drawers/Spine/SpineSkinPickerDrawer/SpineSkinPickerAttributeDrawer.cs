@@ -77,17 +77,16 @@ namespace SaintsField.Editor.Drawers.Spine.SpineSkinPickerDrawer
         }
 
         [AutoValidator(typeof(SpineSkinPickerAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             SpineSkinPickerAttribute spineSkinPickerAttribute = (SpineSkinPickerAttribute)propertyAttribute;
             string error = Validate(spineSkinPickerAttribute.SkeletonTarget, property, memberInfo, parent);
             return error == ""
                 ? null
-                : new AutoValidatorFixerResult
+                : new ValidationCheck
                 {
-                    ExecError = "",
-                    Error = error,
+                    validateMessage = error,
                 };
         }
     }

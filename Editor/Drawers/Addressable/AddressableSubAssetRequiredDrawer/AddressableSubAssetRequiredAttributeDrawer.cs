@@ -43,7 +43,7 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSubAssetRequiredDraw
         }
 
         [AutoValidator(typeof(AddressableSubAssetRequiredAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
@@ -51,11 +51,9 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSubAssetRequiredDraw
             (string error, string result) = ValidateProperty(property);
             if (error != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    CanFix = false,
-                    Error = "",
-                    ExecError = error,
+                    executeErrorMessage = error,
                 };
             }
 
@@ -64,11 +62,9 @@ namespace SaintsField.Editor.Drawers.Addressable.AddressableSubAssetRequiredDraw
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                CanFix = false,
-                Error = $"{property.displayName}({property.propertyPath}): {result}",
-                ExecError = "",
+                validateMessage = $"{property.displayName}({property.propertyPath}): {result}",
             };
         }
     }

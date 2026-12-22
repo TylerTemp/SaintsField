@@ -447,7 +447,7 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
             return ("", fieldInfo.GetValue(instance));
         }
 
-        public static AutoValidatorFixerResult AutoRunFix(IPlayaMethodBindAttribute playaMethodBindAttribute, MethodInfo methodInfo, Object serializedTarget, object target)
+        public static ValidationCheck AutoRunFix(IPlayaMethodBindAttribute playaMethodBindAttribute, MethodInfo methodInfo, Object serializedTarget, object target)
         {
             string error;
             Action fixer;
@@ -458,21 +458,17 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
             }
             catch (Exception e)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    CanFix = false,
-                    Error = "",
-                    ExecError = e.ToString(),
+                    executeErrorMessage = e.ToString(),
                 };
             }
 
             if (error != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    CanFix = false,
-                    Error = error,
-                    ExecError = "",
+                    validateMessage = error,
                 };
             }
 
@@ -481,12 +477,10 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                CanFix = true,
                 Callback = fixer,
-                Error = $"Method {methodInfo.Name} not bind to target",
-                ExecError = "",
+                validateMessage = $"Method {methodInfo.Name} not bind to target",
             };
         }
 

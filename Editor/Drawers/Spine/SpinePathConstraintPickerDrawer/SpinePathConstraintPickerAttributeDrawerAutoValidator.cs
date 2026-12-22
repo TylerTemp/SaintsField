@@ -13,7 +13,7 @@ namespace SaintsField.Editor.Drawers.Spine.SpinePathConstraintPickerDrawer
     public partial class SpinePathConstraintPickerAttributeDrawer
     {
         [AutoValidator(typeof(SpinePathConstraintPickerAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (string.IsNullOrEmpty(property.stringValue))
@@ -27,22 +27,18 @@ namespace SaintsField.Editor.Drawers.Spine.SpinePathConstraintPickerDrawer
                 parent);
             if (error != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    CanFix = false,
-                    Error = "",
-                    ExecError = error,
+                    executeErrorMessage = error,
                 };
             }
 
             SkeletonData skeletonData = skeletonDataAsset.GetSkeletonData(false);
             if (skeletonData == null)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    CanFix = false,
-                    Error = "",
-                    ExecError = error,
+                    executeErrorMessage = error,
                 };
             }
 
@@ -59,11 +55,9 @@ namespace SaintsField.Editor.Drawers.Spine.SpinePathConstraintPickerDrawer
                 foundNames.Add(pathConstraintsName);
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                CanFix = false,
-                ExecError = "",
-                Error = $"{property.stringValue} not found. Options are: {string.Join(", ", foundNames)}",
+                validateMessage = $"{property.stringValue} not found. Options are: {string.Join(", ", foundNames)}",
             };
         }
 

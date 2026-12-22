@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using SaintsField.Editor.Playa;
-using SaintsField.Editor.UIToolkitElements;
 using SaintsField.Editor.Utils;
 using SaintsField.Interfaces;
 using UnityEditor;
@@ -34,8 +33,6 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
 
         protected override bool UseCreateFieldUIToolKit => true;
 
-        // public const string SaintsRowClass = "saints-field--saintsrow";
-        // public const string SaintsRowFoldoutClass = "saints-field--saintsrow-foldout";
         // private static string NameActualContainer(SerializedProperty property) => $"{property.propertyPath}__saints_row";
 
 

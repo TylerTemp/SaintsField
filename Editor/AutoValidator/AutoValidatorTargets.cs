@@ -24,7 +24,7 @@ namespace SaintsField.Editor.AutoValidator
         [LeftToggle] public bool includeBuildScenes = true;
 
         [ShowInInspector, ShowIf(nameof(includeBuildScenes)), ReadOnly]
-        private static IEnumerable<string> BuildScenesPath() => EditorBuildSettings.scenes
+        internal static IEnumerable<string> BuildScenesPath() => EditorBuildSettings.scenes
             .Where(each => each.enabled)
             .Select(each => each.path);
 

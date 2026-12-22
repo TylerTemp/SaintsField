@@ -451,17 +451,16 @@ namespace SaintsField.Editor.Drawers.AnimatorStateDrawer
         private static string FormatStateLabel(AnimatorStateChanged animatorStateInfo, string sep) => $"{animatorStateInfo.state.name}{(animatorStateInfo.animationClip == null ? "" : $" ({animatorStateInfo.animationClip.name})")}: {animatorStateInfo.layer.name}{(animatorStateInfo.subStateMachineNameChain.Count == 0 ? "" : $"{sep}{string.Join(sep, animatorStateInfo.subStateMachineNameChain)}")}";
 
         [AutoValidator(typeof(AnimatorStateAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             AnimatorStateAttribute animatorStateAttribute = propertyAttribute as AnimatorStateAttribute;
             MetaInfo metaInfo = GetMetaInfo(property, animatorStateAttribute?.AnimFieldName, memberInfo, parent);
             if (metaInfo.Error != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = metaInfo.Error,
-                    Error = "",
+                    executeErrorMessage = metaInfo.Error,
                 };
             }
 
@@ -477,10 +476,9 @@ namespace SaintsField.Editor.Drawers.AnimatorStateDrawer
                         return null;
                     }
 
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        ExecError = "",
-                        Error = $"State {property.stringValue} not found in {metaInfo.RuntimeAnimatorController.name}",
+                        validateMessage = $"State {property.stringValue} not found in {metaInfo.RuntimeAnimatorController.name}",
                     };
                 }
                 case SerializedPropertyType.Generic:
@@ -489,10 +487,9 @@ namespace SaintsField.Editor.Drawers.AnimatorStateDrawer
                             eachStateInfo => EqualAnimatorState(eachStateInfo, property));
                     if (curIndex == -1)
                     {
-                        return new AutoValidatorFixerResult
+                        return new ValidationCheck
                         {
-                            ExecError = "",
-                            Error = $"State not found in {metaInfo.RuntimeAnimatorController.name}",
+                            validateMessage = $"State not found in {metaInfo.RuntimeAnimatorController.name}",
                         };
                     }
 

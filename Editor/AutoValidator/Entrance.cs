@@ -5,6 +5,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -25,6 +26,52 @@ namespace SaintsField.Editor.AutoValidator
 
         public static HashSet<object> ValidatedHashSet() => new HashSet<object>(new ReferenceComparer());
 
+        internal static IEnumerable<Scene> OpenScenes(IEnumerable<string> scenePaths, IAutoValidatorWatcher watcher)
+        {
+            string[] paths = scenePaths.Distinct().ToArray();
+            watcher.OnTotalEvent(paths.Length);
+            foreach (string path in paths)
+            {
+                MainTarget target = new MainTarget(path);
+                Scene scene = SceneManager.GetSceneByPath(path);
+                bool alreadyLoaded = scene.isLoaded;
+                bool remove = !scene.IsValid();
+                if (!alreadyLoaded)
+                {
+                    try
+                    {
+                        scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                    }
+                    catch (Exception e)
+                    {
+                        watcher.OnErrorEvent(target, e.Message);
+                        watcher.OnCurPumpEvent(1);
+                        continue;
+                    }
+                }
+
+                try
+                {
+                    if (scene.isLoaded)
+                    {
+                        yield return scene;
+                    }
+                    else
+                    {
+                        watcher.OnErrorEvent(target, $"Could not load scene '{path}'.");
+                    }
+                }
+                finally
+                {
+                    if (!alreadyLoaded && scene.isLoaded)
+                    {
+                        watcher.OnReleaseScene(target, scene, remove);
+                    }
+                }
+                watcher.OnCurPumpEvent(1);
+            }
+        }
+
         public static IEnumerator RunWithWatcher(IAutoValidatorWatcher watcher, IReadOnlyList<FolderSearch> folderSearches,
             IEnumerable<Scene> scenes, IEnumerable<Object> extraResources = null)
         {
@@ -41,7 +88,7 @@ namespace SaintsField.Editor.AutoValidator
                     continue;
                 }
 
-                foreach (var (_, targets) in Utils.GetSerializedObjectFromFolderSearch(folderSearch))
+                foreach ((FileAssetType _, IReadOnlyList<Object> targets) in Utils.GetSerializedObjectFromFolderSearch(folderSearch))
                 {
                     foreach (object step in ValidateTargets(watcher, mainTarget, targets, validated))
                     {
@@ -129,10 +176,14 @@ namespace SaintsField.Editor.AutoValidator
                         validator = new Validator(serializedObject, validated, targetAlreadyAdded: true);
                     }
 
+                    bool retainObject = false;
                     validator.OnTotalEvent.AddListener(watcher.OnTotalEvent);
                     validator.OnCurPumpEvent.AddListener(watcher.OnCurPumpEvent);
-                    validator.OnErrorEvent.AddListener(msg => watcher.OnErrorEvent(mainTarget, msg));
-                    validator.OnResultEvent.AddListener(result => watcher.OnResultEvent(mainTarget, result));
+                    validator.OnResultEvent.AddListener((validationTarget, check) =>
+                    {
+                        retainObject |= watcher.RetainFixes && check.CanFix;
+                        watcher.OnResultEvent(mainTarget, validationTarget, check);
+                    });
                     try
                     {
                         IEnumerator run = validator.Run();
@@ -140,12 +191,16 @@ namespace SaintsField.Editor.AutoValidator
                         {
                             yield return run.Current;
                         }
-                        serializedObject?.ApplyModifiedProperties();
+                        if (watcher.ApplyModifiedProperties)
+                        {
+                            serializedObject?.ApplyModifiedProperties();
+                        }
+                        watcher.OnTargetCompleted();
                     }
                     finally
                     {
                         // Deferred fixes can capture a SerializedProperty that owns this object.
-                        if (serializedObject != null && !validator.Results.Any(result => result.CanFix))
+                        if (serializedObject != null && !retainObject)
                         {
                             serializedObject.Dispose();
                         }
@@ -154,34 +209,5 @@ namespace SaintsField.Editor.AutoValidator
                 watcher.OnCurPumpEvent(1);
             }
         }
-
-        // private class LogWatcher : IAutoValidatorWatcher
-        // {
-        //     private int _total;
-        //     public void OnTotalEvent(int addTotal)
-        //     {
-        //         _total += addTotal;
-        //     }
-        //
-        //     private int _curPump;
-        //
-        //     public void OnCurPumpEvent(int curPump)
-        //     {
-        //         _curPump += curPump;
-        //     }
-        //
-        //     public void OnErrorEvent(MainTarget mainTarget, string errorMessage)
-        //     {
-        //         Debug.LogError($"[{_curPump}/{_total}] {mainTarget}: {errorMessage}");
-        //     }
-        //
-        //     public void OnResultEvent(MainTarget mainTarget, AutoValidatorResult result)
-        //     {
-        //         if (result.FixerResult.CanFix)
-        //         {
-        //             result.FixerResult.Callback();
-        //         }
-        //     }
-        // }
     }
 }

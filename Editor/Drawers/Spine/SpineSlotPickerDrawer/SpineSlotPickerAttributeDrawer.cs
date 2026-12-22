@@ -150,17 +150,16 @@ namespace SaintsField.Editor.Drawers.Spine.SpineSlotPickerDrawer
         }
 
         [AutoValidator(typeof(SpineSlotPickerAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             SpineSlotPickerAttribute spineSlotPickerAttribute = (SpineSlotPickerAttribute)propertyAttribute;
             string error = Validate(spineSlotPickerAttribute.ContainsBoundingBoxes, spineSlotPickerAttribute.SkeletonTarget, property, memberInfo, parent);
             return error == ""
                 ? null
-                : new AutoValidatorFixerResult
+                : new ValidationCheck
                 {
-                    ExecError = "",
-                    Error = error,
+                    validateMessage = error,
                 };
         }
     }

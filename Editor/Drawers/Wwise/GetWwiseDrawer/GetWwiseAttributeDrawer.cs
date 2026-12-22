@@ -23,7 +23,7 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
     public partial class GetWwiseAttributeDrawer: GetByXPathAttributeDrawer
     {
         [AutoValidator(typeof(GetWwiseAttribute), ValidateArray = true)]
-        private static AutoValidatorFixerResult ValidateWwise(UnityEngine.PropertyAttribute propertyAttribute,
+        private static ValidationCheck ValidateWwise(UnityEngine.PropertyAttribute propertyAttribute,
             IReadOnlyList<UnityEngine.PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {

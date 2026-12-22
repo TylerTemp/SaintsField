@@ -156,27 +156,25 @@ namespace SaintsField.Editor.Drawers.Spine.SpineAnimationPickerDrawer
         }
 
         [AutoValidator(typeof(SpineAnimationPickerAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             SpineAnimationPickerAttribute spineAnimationPickerAttribute = (SpineAnimationPickerAttribute)propertyAttribute;
             (string error, SkeletonDataAsset skeletonDataAsset) = SpineUtils.GetSkeletonDataAsset(spineAnimationPickerAttribute.SkeletonTarget, property, memberInfo, parent);
             if (error != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = error,
-                    Error = "",
+                    executeErrorMessage = error,
                 };
             }
 
             bool found = GetSelectedAnimation(property, skeletonDataAsset);
             if (!found)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = "",
-                    Error = $"Animation {(property.propertyType == SerializedPropertyType.String ? property.stringValue: property.objectReferenceValue)} not found in {skeletonDataAsset.name}",
+                    validateMessage = $"Animation {(property.propertyType == SerializedPropertyType.String ? property.stringValue: property.objectReferenceValue)} not found in {skeletonDataAsset.name}",
                 };
             }
 

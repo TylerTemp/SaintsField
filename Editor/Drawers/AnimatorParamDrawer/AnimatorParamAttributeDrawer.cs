@@ -168,16 +168,15 @@ namespace SaintsField.Editor.Drawers.AnimatorParamDrawer
         }
 
         [AutoValidator(typeof(AnimatorParamAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             MetaInfo metaInfo = GetMetaInfo(property, (AnimatorParamAttribute)propertyAttribute, memberInfo, parent);
             if (metaInfo.Error != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = metaInfo.Error,
-                    Error = "",
+                    executeErrorMessage = metaInfo.Error,
                 };
             }
 
@@ -192,10 +191,9 @@ namespace SaintsField.Editor.Drawers.AnimatorParamDrawer
                         return null;
                     }
 
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        ExecError = "",
-                        Error = $"Parameter {property.stringValue} not found in {metaInfo.Animator.name}",
+                        validateMessage = $"Parameter {property.stringValue} not found in {metaInfo.Animator.name}",
                     };
                 }
                 case SerializedPropertyType.Integer:
@@ -205,18 +203,16 @@ namespace SaintsField.Editor.Drawers.AnimatorParamDrawer
                         return null;
                     }
 
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        ExecError = "",
-                        Error = $"Parameter {property.intValue} not found in {metaInfo.Animator.name}",
+                        validateMessage = $"Parameter {property.intValue} not found in {metaInfo.Animator.name}",
                     };
                 }
 
                 default:
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        ExecError = "",
-                        Error = $"Invalid property type: expect integer or string, get {property.propertyType}",
+                        validateMessage = $"Invalid property type: expect integer or string, get {property.propertyType}",
                     };
             }
         }

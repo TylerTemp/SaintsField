@@ -123,26 +123,20 @@ namespace SaintsField.Editor.Drawers.FolderDrawers.ResourcesFolderDrawer
         }
 
         [AutoValidator(typeof(ResourcesFolderAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (property.propertyType != SerializedPropertyType.String)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = $"{property.propertyPath}({property.propertyType}) is not string type",
-                    ExecError = "",
-                    CanFix = false,
-                    Callback = null,
+                    validateMessage = $"{property.propertyPath}({property.propertyType}) is not string type",
                 };
             }
             string err = CheckFolder(property.stringValue);
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                Error = err,
-                ExecError = "",
-                CanFix = false,
-                Callback = null,
+                validateMessage = err,
             };
         }
 

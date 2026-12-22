@@ -29,7 +29,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
         [AutoValidator(typeof(GetPrefabWithComponentAttribute), ValidateArray = true)]
         [AutoValidator(typeof(GetScriptableObjectAttribute), ValidateArray = true)]
         // ReSharper disable once UnusedMember.Global
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
@@ -40,7 +40,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
         protected delegate GetXPathValuesResult XPathResolver(IReadOnlyList<XPathResourceInfo> resources,
             Type expectedType, Type expectedInterface, SerializedProperty property, MemberInfo info, object parent);
 
-        protected static AutoValidatorFixerResult ValidateXPath(PropertyAttribute propertyAttribute,
+        protected static ValidationCheck ValidateXPath(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes, SerializedProperty property, MemberInfo memberInfo,
             object parent, XPathResolver resolve,
             Func<SerializedProperty, MemberInfo, object, (string error, object value)> readValue,
@@ -67,10 +67,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             (string typeError, Type expectType, Type expectInterface) = GetExpectedTypeOfProp(property, memberInfo);
             if (typeError != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = "",
-                    ExecError = typeError,
+                    executeErrorMessage = typeError,
                 };
             }
 
@@ -89,10 +88,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 parent);
             if(iterResults.XPathError != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = "",
-                    ExecError = iterResults.XPathError,
+                    executeErrorMessage = iterResults.XPathError,
                 };
             }
 
@@ -102,12 +100,10 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             bool isArray = property.isArray;
             if (isArray && property.arraySize != resultsLength)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = "",
-                    Error =
+                    validateMessage =
                         $"{property.displayName}({property.propertyPath}): Array size expected {expandedResults.Length}, got {property.arraySize}\nYou need to re-run the check after this is fixed",
-                    CanFix = true,
                     Callback = () =>
                     {
                         property.arraySize = resultsLength;
@@ -144,10 +140,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                     propertyCache.MemberInfo, propertyCache.Parent);
                 if (originalValueError != "")
                 {
-                    return new AutoValidatorFixerResult
+                    return new ValidationCheck
                     {
-                        Error = "",
-                        ExecError = originalValueError,
+                        executeErrorMessage = originalValueError,
                     };
                 }
 
@@ -198,11 +193,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
                     if (resign)
                     {
-                        return new AutoValidatorFixerResult
+                        return new ValidationCheck
                         {
-                            Error = $"{property.displayName}({property.propertyPath}): Value mismatch {propertyInfo.Value} -> {targetResult}",
-                            ExecError = "",
-                            CanFix = true,
+                            validateMessage = $"{property.displayName}({property.propertyPath}): Value mismatch {propertyInfo.Value} -> {targetResult}",
                             Callback = () =>
                             {
                                 if (DoSignPropertyCache(propertyInfo.PropertyCache, true, sign))

@@ -21,7 +21,7 @@ namespace SaintsField.Editor.AutoValidator
 {
     public class Validator
     {
-        private delegate AutoValidatorFixerResult PropertyValidator(PropertyAttribute attribute,
+        private delegate ValidationCheck PropertyValidator(PropertyAttribute attribute,
             IReadOnlyList<PropertyAttribute> attributes, SerializedProperty property, MemberInfo member, object parent);
 
         private static readonly ILookup<Type, (PropertyValidator validate, bool validateArray)> PropertyValidators =
@@ -32,7 +32,6 @@ namespace SaintsField.Editor.AutoValidator
                 .ToLookup(entry => entry.registration.AttributeType, entry =>
                     ((PropertyValidator)entry.method.CreateDelegate(typeof(PropertyValidator)), entry.registration.ValidateArray));
 
-        public readonly List<AutoValidatorFixerResult> Results = new List<AutoValidatorFixerResult>();
         private readonly HashSet<object> _validated;
         private readonly SerializedObject _serializedObject;
         private readonly IEnumerable<SaintsFieldWithInfo> _members;
@@ -61,24 +60,54 @@ namespace SaintsField.Editor.AutoValidator
                 new object[] { serializedObject.targetObject });
         }
 
-        public readonly UnityEvent<string> OnErrorEvent = new UnityEvent<string>();
+        public readonly UnityEvent<ValidationTarget, ValidationCheck> OnResultEvent = new UnityEvent<ValidationTarget, ValidationCheck>();
         public readonly UnityEvent<int> OnTotalEvent = new UnityEvent<int>();
         public readonly UnityEvent<int> OnCurPumpEvent = new UnityEvent<int>();
+
+        private void Emit(ValidationTarget target, string type, string source, string message,
+            string executionError = null, Action fix = null)
+        {
+            Emit(target, type, source, new ValidationCheck
+            {
+                validateMessage = message,
+                executeErrorMessage = executionError,
+                Callback = fix,
+            });
+        }
+
+        private void Emit(ValidationTarget target, string type, string source, ValidationCheck check)
+        {
+            if (check == null || (string.IsNullOrEmpty(check.validateMessage)
+                && string.IsNullOrEmpty(check.executeErrorMessage) && !check.CanFix))
+            {
+                return;
+            }
+            check.validateType = type;
+            check.validateSource = source;
+            check.validateMessage ??= "";
+            check.executeErrorMessage ??= "";
+            OnResultEvent.Invoke(target, check);
+        }
+
+        private void ExecutionError(ValidationTarget target, string source, string message)
+        {
+            Emit(target, "Execution", source, "", message);
+        }
 
         public IEnumerator RunAsSerialized()
         {
             (IReadOnlyList<SaintsFieldWithInfo> visibleMembers, IReadOnlyList<string> errors) = SaintsEditorUtils.GetVisibleMembers(_members);
-            // RootErrors = string.Join("\n\n", errors);
+            UnityEngine.Object target = _serializedObject.targetObject;
             if (errors.Count > 0)
             {
-                OnErrorEvent.Invoke(string.Join("\n\n", errors));
+                ExecutionError(new ValidationTarget(null, target, target, target.GetType().Name, "Object"),
+                    nameof(SaintsEditorUtils.GetVisibleMembers), string.Join("\n\n", errors));
             }
 
-            // ReSharper disable once InvertIf
-            UnityEngine.Object target = _serializedObject.targetObject;
             if (target is Component or ScriptableObject)
             {
-                ValidateObsoleteType(target.GetType(), target.GetType().Name);
+                ValidateObsoleteType(target.GetType(),
+                    new ValidationTarget(null, target, target, target.GetType().Name, "DataTypeMarkedAsObsolete"));
                 MethodInfo onValidateMethod = target.GetType()
                     .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy)
                     .FirstOrDefault(method => method.Name == "OnValidate" && !method.IsGenericMethod &&
@@ -86,6 +115,7 @@ namespace SaintsField.Editor.AutoValidator
                 // ReSharper disable once InvertIf
                 if (onValidateMethod != null)
                 {
+                    ValidationTarget method = new ValidationTarget(null, target, target, "OnValidate", "Method");
                     using LogScoop logScoop = new LogScoop();
                     try
                     {
@@ -93,12 +123,12 @@ namespace SaintsField.Editor.AutoValidator
                     }
                     catch (Exception e)
                     {
-                        OnErrorEvent.Invoke("OnValidate: " + (e.InnerException?.Message ?? e.Message));
+                        ReportOnValidate(method, e.InnerException?.Message ?? e.Message);
                     }
 
                     if (logScoop.ErrorLogs.Count > 0)
                     {
-                        OnErrorEvent.Invoke("OnValidate: " + string.Join("\n\n", logScoop.ErrorLogs));
+                        ReportOnValidate(method, string.Join("\n\n", logScoop.ErrorLogs));
                     }
                 }
             }
@@ -106,7 +136,13 @@ namespace SaintsField.Editor.AutoValidator
             return ValidateMembers(visibleMembers, _serializedObject);
         }
 
-        private IEnumerator ValidateMembers(IReadOnlyList<SaintsFieldWithInfo> members, SerializedObject serializedObject)
+        private void ReportOnValidate(ValidationTarget method, string message)
+        {
+            Emit(method, "OnValidate", "OnValidate", message);
+        }
+
+        private IEnumerator ValidateMembers(IReadOnlyList<SaintsFieldWithInfo> members, SerializedObject serializedObject,
+            ValidationTarget parent = null)
         {
             OnTotalEvent.Invoke(members.Count);
             foreach (SaintsFieldWithInfo member in members)
@@ -114,10 +150,12 @@ namespace SaintsField.Editor.AutoValidator
                 object owner = member.Targets[0];
                 if (member.MethodInfo != null)
                 {
+                    ValidationTarget method = new ValidationTarget(parent, owner, serializedObject.targetObject,
+                        member.MethodInfo.Name, "Method");
                     foreach (IPlayaMethodBindAttribute bind in member.PlayaAttributes.OfType<IPlayaMethodBindAttribute>())
                     {
                         OnTotalEvent.Invoke(1);
-                        AddResult(member.MethodInfo.Name,
+                        ValidateAttribute(method, bind, () =>
                             MethodBindRenderer.AutoRunFix(bind, member.MethodInfo, serializedObject.targetObject, owner));
                         OnCurPumpEvent.Invoke(1);
                         yield return null;
@@ -133,9 +171,13 @@ namespace SaintsField.Editor.AutoValidator
                 }
 
                 MemberInfo declaration = member.AttributeMemberInfo ?? member.FieldInfo;
+                string name = SerializedUtils.TrimKBackingField(declaration.Name);
+                string targetType = declaration is PropertyInfo || name != declaration.Name ? "Property" : "Field";
+                ValidationTarget field = new ValidationTarget(parent, owner, serializedObject.targetObject,
+                    name, targetType, property.propertyPath);
                 PropertyAttribute[] attributes = ReflectCache.GetCustomAttributes<PropertyAttribute>(declaration);
-                if (!IsVisible(member.PlayaAttributes.OfType<IVisibilityAttribute>(), property, declaration, owner)
-                    || !IsVisible(attributes.OfType<FieldShowIfAttribute>(), property, declaration, owner))
+                if (!IsVisible(member.PlayaAttributes.OfType<IVisibilityAttribute>(), property, declaration, owner, field)
+                    || !IsVisible(attributes.OfType<FieldShowIfAttribute>(), property, declaration, owner, field))
                 {
                     OnCurPumpEvent.Invoke(1);
                     yield return null;
@@ -145,13 +187,13 @@ namespace SaintsField.Editor.AutoValidator
                 ObsoleteAttribute obsolete = ReflectCache.GetCustomAttributes<ObsoleteAttribute>(declaration).FirstOrDefault();
                 if (obsolete != null)
                 {
-                    AddObsoleteResult(property.propertyPath, obsolete, property.displayName);
+                    AddObsoleteResult(obsolete, property.displayName, field, "ObsoleteTarget");
                 }
 
                 Type fieldType = member.FieldInfo.FieldType;
                 bool isCollection = property.propertyType == SerializedPropertyType.Generic && property.isArray
                     && !typeof(IDictionary).IsAssignableFrom(fieldType);
-                ValidateObsoleteType(isCollection ? ReflectUtils.GetElementType(fieldType) : fieldType, property.propertyPath);
+                ValidateObsoleteType(isCollection ? ReflectUtils.GetElementType(fieldType) : fieldType, field);
 
                 if (isCollection)
                 {
@@ -161,7 +203,7 @@ namespace SaintsField.Editor.AutoValidator
                         {
                             if (registration.validateArray)
                             {
-                                AddResult(property.propertyPath,
+                                ValidateAttribute(field, attribute, () =>
                                     registration.validate(attribute, attributes, property, declaration, owner));
                             }
                         }
@@ -171,7 +213,10 @@ namespace SaintsField.Editor.AutoValidator
                     yield return null;
                     for (int i = 0; i < property.arraySize; i++)
                     {
-                        IEnumerator iter = ValidateProperty(property.GetArrayElementAtIndex(i), member, attributes, true);
+                        SerializedProperty element = property.GetArrayElementAtIndex(i);
+                        ValidationTarget item = new ValidationTarget(field, owner, serializedObject.targetObject,
+                            element.propertyPath, targetType);
+                        IEnumerator iter = ValidateProperty(element, member, attributes, item, true);
                         while (iter.MoveNext())
                         {
                             yield return iter.Current;
@@ -183,7 +228,7 @@ namespace SaintsField.Editor.AutoValidator
                 }
                 else
                 {
-                    IEnumerator iter = ValidateProperty(property, member, attributes);
+                    IEnumerator iter = ValidateProperty(property, member, attributes, field);
                     while (iter.MoveNext())
                     {
                         yield return iter.Current;
@@ -194,35 +239,52 @@ namespace SaintsField.Editor.AutoValidator
             }
         }
 
-        private void ValidateObsoleteType(Type type, string path)
+        private void ValidateAttribute(ValidationTarget branch, object attribute,
+            Func<ValidationCheck> validate)
+        {
+            ValidationCheck result;
+            try
+            {
+                result = validate();
+            }
+            catch (Exception e)
+            {
+                Emit(branch, "Attribute", attribute.GetType().Name, "", e.GetBaseException().Message);
+                return;
+            }
+
+            Emit(branch, "Attribute", attribute.GetType().Name, result);
+        }
+
+        private void ValidateObsoleteType(Type type, ValidationTarget branch)
         {
             ObsoleteAttribute obsolete = ReflectCache.GetTypeCustomAttributes<ObsoleteAttribute>(type, false).FirstOrDefault();
             if (obsolete != null)
             {
-                AddObsoleteResult(path, obsolete, type.Name);
+                AddObsoleteResult(obsolete, type.Name, branch, "ObsoleteDataType");
             }
         }
 
-        private void AddObsoleteResult(string path, ObsoleteAttribute obsolete, string fallbackName)
+        private void AddObsoleteResult(ObsoleteAttribute obsolete, string fallbackName,
+            ValidationTarget branch, string validateType)
         {
-            AddResult(path, new AutoValidatorFixerResult
-            {
-                Error = string.IsNullOrEmpty(obsolete.Message) ? $"Obsolete: {fallbackName}" : obsolete.Message,
-            });
+            string message = string.IsNullOrEmpty(obsolete.Message) ? $"Obsolete: {fallbackName}" : obsolete.Message;
+            Emit(branch, validateType, "Obsolete", message);
         }
 
         private bool IsVisible(IEnumerable<IVisibilityAttribute> conditions, SerializedProperty property,
-            MemberInfo declaration, object owner)
+            MemberInfo declaration, object owner, ValidationTarget branch)
         {
             (string error, bool show) = VisibilityAttributeDrawer.GetShow(conditions, property, declaration, owner);
             if (error != "")
             {
-                OnErrorEvent.Invoke($"{property.propertyPath}: {error}");
+                Emit(branch, "Attribute", conditions.FirstOrDefault()?.GetType().Name ?? "Visibility", "", error);
             }
             return show;
         }
 
-        private IEnumerator ValidateProperty(SerializedProperty property, SaintsFieldWithInfo member, PropertyAttribute[] attributes, bool arrayElement = false)
+        private IEnumerator ValidateProperty(SerializedProperty property, SaintsFieldWithInfo member, PropertyAttribute[] attributes,
+            ValidationTarget branch, bool arrayElement = false)
         {
             object owner = member.Targets[0];
 
@@ -236,7 +298,7 @@ namespace SaintsField.Editor.AutoValidator
                     {
                         continue;
                     }
-                    AddResult(property.propertyPath,
+                    ValidateAttribute(branch, attribute, () =>
                         validate(attribute, attributes, property, member.AttributeMemberInfo ?? member.FieldInfo, owner));
                 }
                 OnCurPumpEvent.Invoke(1);
@@ -252,7 +314,7 @@ namespace SaintsField.Editor.AutoValidator
             (string error, int index, object value) = Util.GetValue(property, member.FieldInfo, owner);
             if (error != "")
             {
-                OnErrorEvent.Invoke(error);
+                ExecutionError(branch, nameof(Util.GetValue), error);
                 yield return null;
                 yield break;
             }
@@ -266,7 +328,7 @@ namespace SaintsField.Editor.AutoValidator
                 Type declaredType = arrayElement ? ReflectUtils.GetElementType(member.FieldInfo.FieldType) : member.FieldInfo.FieldType;
                 if (value.GetType() != declaredType)
                 {
-                    ValidateObsoleteType(value.GetType(), property.propertyPath);
+                    ValidateObsoleteType(value.GetType(), branch);
                 }
             }
             if (!value.GetType().IsValueType && !_validated.Add(value))
@@ -289,32 +351,12 @@ namespace SaintsField.Editor.AutoValidator
             (IReadOnlyList<SaintsFieldWithInfo> visibleMembers, IReadOnlyList<string> errors) = SaintsEditorUtils.GetVisibleMembers(nested);
             foreach (string nestedError in errors)
             {
-                OnErrorEvent.Invoke(nestedError);
+                ExecutionError(branch, nameof(SaintsEditorUtils.GetVisibleMembers), nestedError);
             }
-            IEnumerator iter = ValidateMembers(visibleMembers, property.serializedObject);
+            IEnumerator iter = ValidateMembers(visibleMembers, property.serializedObject, branch);
             while (iter.MoveNext())
             {
                 yield return iter.Current;
-            }
-        }
-
-        public readonly UnityEvent<AutoValidatorResult> OnResultEvent = new UnityEvent<AutoValidatorResult>();
-        private void AddResult(string path, AutoValidatorFixerResult result)
-        {
-            AddTargetResult(_serializedObject.targetObject, path, result);
-        }
-
-        private void AddTargetResult(UnityEngine.Object target, string path, AutoValidatorFixerResult result)
-        {
-            if (result != null)
-            {
-                Results.Add(result);
-                OnResultEvent.Invoke(new AutoValidatorResult
-                {
-                    subTarget = target,
-                    propertyPath = path,
-                    FixerResult = result,
-                });
             }
         }
 
@@ -360,17 +402,14 @@ namespace SaintsField.Editor.AutoValidator
                 {
                     if (FormerlyUtils.CheckRename(material, property, original))
                     {
-                        AddTargetResult(material, property, new AutoValidatorFixerResult
+                        string message = $"Migrate saved value from {original} to {property}.";
+                        ValidationTarget target = new ValidationTarget(null, material, material, property, "Property");
+                        Emit(target, "Attribute", "FormerlySerializedAs", message, fix: () =>
                         {
-                            CanFix = true,
-                            Error = $"Migrate saved value from {original} to {property}.",
-                            Callback = () =>
+                            if (material && material.shader == shader)
                             {
-                                if (material && material.shader == shader)
-                                {
-                                    FormerlyUtils.CheckRename(material, property, original, true);
-                                }
-                            },
+                                FormerlyUtils.CheckRename(material, property, original, true);
+                            }
                         });
                     }
 

@@ -67,16 +67,15 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderKeywordDrawer
 
 
         [AutoValidator(typeof(ShaderKeywordAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             string mismatchError = GetTypeMismatchError(property);
             if (mismatchError != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = "",
-                    Error = mismatchError,
+                    validateMessage = mismatchError,
                 };
             }
 
@@ -84,10 +83,9 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderKeywordDrawer
             (string error, Shader shader) = ShaderUtils.GetShader(shaderKeywordAttribute.TargetName, shaderKeywordAttribute.Index, property, memberInfo, parent);
             if(error != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = error,
-                    Error = "",
+                    executeErrorMessage = error,
                 };
             }
 
@@ -98,10 +96,9 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderKeywordDrawer
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                ExecError = "",
-                Error = $"Shader keyword `{selectedShaderKeyword}` not found in shader {shader.name}",
+                validateMessage = $"Shader keyword `{selectedShaderKeyword}` not found in shader {shader.name}",
             };
 
         }

@@ -96,16 +96,15 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderParamDrawer
         }
 
         [AutoValidator(typeof(ShaderParamAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             string mismatchError = GetTypeMismatchError(property);
             if (mismatchError != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = mismatchError,
-                    ExecError = "",
+                    validateMessage = mismatchError,
                 };
             }
 
@@ -113,10 +112,9 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderParamDrawer
             (string error, Shader shader) = ShaderUtils.GetShader(shaderParamAttribute.TargetName, shaderParamAttribute.Index, property, memberInfo, parent);
             if(error != "")
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = "",
-                    ExecError = error,
+                    executeErrorMessage = error,
                 };
             }
 
@@ -125,10 +123,9 @@ namespace SaintsField.Editor.Drawers.ShaderDrawers.ShaderParamDrawer
             if (!foundShaderInfo)
             {
                 SerializedProperty nameProperty = GetShaderParamNameProperty(property);
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    Error = $"No shader params found for {nameProperty?.stringValue} in {shader.name}",
-                    ExecError = "",
+                    validateMessage = $"No shader params found for {nameProperty?.stringValue} in {shader.name}",
                 };
             }
 

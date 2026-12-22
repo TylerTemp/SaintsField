@@ -13,12 +13,12 @@ namespace SaintsField.Editor.AutoValidator
     public class AutoValidatorFixerGroupElement : Foldout
     {
         private readonly HelpBox _errors = new HelpBox("", HelpBoxMessageType.Error);
-        private readonly List<AutoValidatorResult> _results = new List<AutoValidatorResult>();
+        private readonly List<(ValidationTarget Target, ValidationCheck Check)> _results = new();
         private readonly MultiColumnListView _list;
 
         public event Action Fixed;
         public bool HasResults => _results.Count > 0;
-        public bool CanFix => _results.Any(result => result.FixerResult.CanFix);
+        public bool CanFix => _results.Any(result => result.Check.CanFix);
 
         public AutoValidatorFixerGroupElement(MainTarget mainTarget)
         {
@@ -54,14 +54,14 @@ namespace SaintsField.Editor.AutoValidator
                         title = "Target",
                         width = 140,
                         makeCell = () => MakeObjectField(null, typeof(Object)),
-                        bindCell = (cell, index) => ((ObjectField)cell).SetValueWithoutNotify(_results[index].subTarget),
+                        bindCell = (cell, index) => ((ObjectField)cell).SetValueWithoutNotify(_results[index].Target.RootObject),
                     },
                     new Column
                     {
                         title = "Field/Property",
                         width = 130,
                         makeCell = MakeLabel,
-                        bindCell = (cell, index) => ((Label)cell).text = _results[index].propertyPath,
+                        bindCell = (cell, index) => ((Label)cell).text = _results[index].Target.PropertyPath,
                     },
                     new Column
                     {
@@ -79,7 +79,7 @@ namespace SaintsField.Editor.AutoValidator
                         bindCell = (cell, index) =>
                         {
                             cell.userData = index;
-                            cell.style.display = _results[index].FixerResult.CanFix ? DisplayStyle.Flex : DisplayStyle.None;
+                            cell.style.display = _results[index].Check.CanFix ? DisplayStyle.Flex : DisplayStyle.None;
                         },
                     },
                 },
@@ -112,9 +112,9 @@ namespace SaintsField.Editor.AutoValidator
 
         private void BindMessage(VisualElement cell, int index)
         {
-            AutoValidatorFixerResult fixer = _results[index].FixerResult;
-            ((Label)cell).text = string.IsNullOrEmpty(fixer.ExecError) ? fixer.Error
-                : string.IsNullOrEmpty(fixer.Error) ? fixer.ExecError : $"{fixer.ExecError}\n{fixer.Error}";
+            ValidationCheck check = _results[index].Check;
+            ((Label)cell).text = string.IsNullOrEmpty(check.executeErrorMessage) ? check.validateMessage
+                : string.IsNullOrEmpty(check.validateMessage) ? check.executeErrorMessage : $"{check.executeErrorMessage}\n{check.validateMessage}";
         }
 
         public void AddError(string message)
@@ -123,9 +123,9 @@ namespace SaintsField.Editor.AutoValidator
             _errors.style.display = DisplayStyle.Flex;
         }
 
-        public void AddResult(AutoValidatorResult result)
+        public void AddResult(ValidationTarget target, ValidationCheck check)
         {
-            _results.Add(result);
+            _results.Add((target, check));
             _list.style.display = DisplayStyle.Flex;
             _list.RefreshItems();
         }
@@ -145,18 +145,18 @@ namespace SaintsField.Editor.AutoValidator
             return button;
         }
 
-        private bool TryFix(AutoValidatorResult result)
+        private bool TryFix((ValidationTarget Target, ValidationCheck Check) result)
         {
-            if (!result.FixerResult.CanFix)
+            if (!result.Check.CanFix)
             {
                 return false;
             }
 
             try
             {
-                result.FixerResult.Callback();
+                result.Check.Callback();
                 // Unity can defer the dirty flag until after the last row releases its scene.
-                if (result.subTarget is UnityEngine.Component component && component &&
+                if (result.Target.RootObject is UnityEngine.Component component && component &&
                     component.gameObject.scene.isLoaded)
                 {
                     EditorSceneManager.MarkSceneDirty(component.gameObject.scene);
@@ -165,7 +165,7 @@ namespace SaintsField.Editor.AutoValidator
             }
             catch (Exception e)
             {
-                AddError($"{result.propertyPath}: {e.Message}");
+                AddError($"{result.Target.PropertyPath}: {e.Message}");
                 return false;
             }
         }

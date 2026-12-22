@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using SaintsField.Editor.UIToolkitElements;
 using SaintsField.Editor.Utils;
 using UnityEditor;
 using UnityEngine.UIElements;
@@ -61,7 +62,7 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
                     hierarchy.Add(obsoleteHelpBox);
                 }
 
-                Foldout foldout = new Foldout
+                Foldout foldout = new FoldoutPrefabOverrideElement(property)
                 {
                     text = label,
                     value = property.isExpanded,
@@ -73,6 +74,7 @@ namespace SaintsField.Editor.Drawers.SaintsRowDrawer
                     // name = NameActualContainer(property),
                     viewDataKey = property.propertyPath,
                 };
+                UIToolkitUtils.AddContextualMenuManipulator(foldout, property, () => { });
                 foldout.RegisterValueChangedCallback(evt =>
                 {
                     property.isExpanded = evt.newValue;

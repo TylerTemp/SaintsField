@@ -75,7 +75,7 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
         }
 
         [AutoValidator(typeof(LayerAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
 
@@ -86,10 +86,9 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
             }
             catch (Exception e)
             {
-                return new AutoValidatorFixerResult
+                return new ValidationCheck
                 {
-                    ExecError = e.Message,
-                    Error = "",
+                    executeErrorMessage = e.Message,
                 };
             }
             if (string.IsNullOrEmpty(errorMessage))
@@ -97,10 +96,9 @@ namespace SaintsField.Editor.Drawers.LayerDrawer
                 return null;
             }
 
-            return new AutoValidatorFixerResult
+            return new ValidationCheck
             {
-                ExecError = "",
-                Error = errorMessage,
+                validateMessage = errorMessage,
             };
         }
     }

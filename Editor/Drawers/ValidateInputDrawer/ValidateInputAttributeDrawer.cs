@@ -39,7 +39,7 @@ namespace SaintsField.Editor.Drawers.ValidateInputDrawer
         }
 
         [AutoValidator(typeof(ValidateInputAttribute))]
-        public static AutoValidatorFixerResult AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
+        public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute, IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             if (property.isArray)
@@ -49,10 +49,9 @@ namespace SaintsField.Editor.Drawers.ValidateInputDrawer
 
             string callback = ((ValidateInputAttribute) propertyAttribute).Callback;
             string validateResult = CallValidateMethod(callback, property.displayName, property, memberInfo, parent);
-            return string.IsNullOrEmpty(validateResult) ? null : new AutoValidatorFixerResult
+            return string.IsNullOrEmpty(validateResult) ? null : new ValidationCheck
             {
-                ExecError = "",
-                Error = validateResult,
+                validateMessage = validateResult,
             };
         }
     }
