@@ -77,6 +77,13 @@ namespace SaintsField.Editor.UIToolkitElements.ToasterDrawer
 
             ActionButton.clicked += OnActionClicked;
             CloseButton.clicked += Dismiss;
+            _toaster.RegisterCallback<ClickEvent>(evt =>
+            {
+                if (evt.button == 0 && Type != ToasterType.Loading && _durationMilliseconds > 0)
+                {
+                    Dismiss();
+                }
+            });
             _toaster.RegisterCallback<PointerEnterEvent>(_ =>
             {
                 _pointerOver = true;

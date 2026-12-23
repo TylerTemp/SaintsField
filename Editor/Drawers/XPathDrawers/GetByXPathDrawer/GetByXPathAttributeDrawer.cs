@@ -672,8 +672,28 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             if(notice)
             {
+                string propName = propertyCache.SerializedProperty.displayName;
+                if (propertyCache.SerializedProperty.propertyPath.EndsWith("]"))
+                {
+                    string[] propPathSegments = propertyCache.SerializedProperty.propertyPath.Split(SerializedUtils.DotSplitSeparator);
+
+                    int usePathLength = propPathSegments.Length;
+
+                    if (usePathLength > 2)
+                    {
+                        string lastPart = propPathSegments[usePathLength - 1];
+                        string secLastPart = propPathSegments[usePathLength - 2];
+                        bool isArray = secLastPart == "Array" && lastPart.StartsWith("data[") && lastPart.EndsWith("]");
+                        if (isArray)
+                        {
+                            ReadOnlySpan<char> index = lastPart.TrimStart("data");
+                            propName = $"{ObjectNames.NicifyVariableName(SerializedUtils.TrimKBackingField(propPathSegments[usePathLength - 3]))}{index}";
+                        }
+                    }
+                }
+
                 Toast.Success(
-                    $"Assign {(propertyCache.TargetIsNull ? "null" : propertyCache.TargetValue)} => {propertyCache.SerializedProperty.displayName}");
+                    $"Assign {propName} = {(propertyCache.TargetIsNull ? "null" : propertyCache.TargetValue)}");
                 // EnqueueSceneViewNotification(
                 //     $"Auto sign {(propertyCache.TargetIsNull ? "null" : propertyCache.TargetValue)} to {propertyCache.SerializedProperty.displayName}");
             }
