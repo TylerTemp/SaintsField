@@ -125,8 +125,9 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
                         foundEventBase,
                         (UnityAction)Delegate.CreateDelegate(typeof(UnityAction),
                             target, methodInfo));
-                    SaintsPropertyDrawer.EnqueueSceneViewNotification(
-                        $"Bind callback `{methodInfo.Name}` to `{foundContainerObject}.{eventDisplayName}`");
+                    Toast.Success($"Bind {methodInfo.Name} -> {foundContainerObject}.{eventDisplayName}");
+                    // SaintsPropertyDrawer.EnqueueSceneViewNotification(
+                    //     $"Bind callback `{methodInfo.Name}` to `{foundContainerObject}.{eventDisplayName}`");
 #if UNITY_2021_3_OR_NEWER
                     AssetDatabase.SaveAssetIfDirty(foundContainerObject);
 #endif
@@ -138,8 +139,9 @@ namespace SaintsField.Editor.Playa.Renderer.MethodBindFakeRenderer
                 Undo.RecordObject(foundContainerObject, "AddEventListener");
                 EditorUtility.SetDirty(foundContainerObject);
                 Util.BindEventWithValue(foundEventBase, methodInfo, invokeRequiredTypes.ToArray(), target, expectedValue);
-                SaintsPropertyDrawer.EnqueueSceneViewNotification(
-                    $"Bind callback `{methodInfo.Name}` to `{foundContainerObject}.{eventDisplayName}`({expectedValue})");
+                Toast.Success($"Bind {methodInfo.Name} -> {foundContainerObject}.{eventDisplayName}({expectedValue})");
+                // SaintsPropertyDrawer.EnqueueSceneViewNotification(
+                //     $"Bind callback `{methodInfo.Name}` to `{foundContainerObject}.{eventDisplayName}`({expectedValue})");
 #if UNITY_2021_3_OR_NEWER
                     AssetDatabase.SaveAssetIfDirty(foundContainerObject);
 #endif

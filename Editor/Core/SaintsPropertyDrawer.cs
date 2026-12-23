@@ -68,7 +68,7 @@ namespace SaintsField.Editor.Core
 
         private static double _sceneViewNotificationTime;
         private static bool _sceneViewNotificationListened;
-        private static readonly HashSet<string> SceneViewNotifications = new HashSet<string>();
+        // private static readonly HashSet<string> SceneViewNotifications = new HashSet<string>();
 
         private readonly struct SaintsWithIndex : IEquatable<SaintsWithIndex>
         {
@@ -141,36 +141,36 @@ namespace SaintsField.Editor.Core
             EnsureAndGetTypeToDrawers();
         }
 
-        private static void OnSceneViewNotification(SceneView sv)
-        {
-            if (SceneViewNotifications.Count == 0)
-            {
-                _sceneViewNotificationTime = EditorApplication.timeSinceStartup;
-                return;
-            }
+        // private static void OnSceneViewNotification(SceneView sv)
+        // {
+        //     if (SceneViewNotifications.Count == 0)
+        //     {
+        //         _sceneViewNotificationTime = EditorApplication.timeSinceStartup;
+        //         return;
+        //     }
+        //
+        //     if(EditorApplication.timeSinceStartup - _sceneViewNotificationTime < 0.5f)
+        //     {
+        //         return;
+        //     }
+        //
+        //     _sceneViewNotificationTime = EditorApplication.timeSinceStartup;
+        //     sv.ShowNotification(new GUIContent(string.Join("\n", SceneViewNotifications)));
+        //     SceneViewNotifications.Clear();
+        //     SceneView.RepaintAll();
+        // }
 
-            if(EditorApplication.timeSinceStartup - _sceneViewNotificationTime < 0.5f)
-            {
-                return;
-            }
-
-            _sceneViewNotificationTime = EditorApplication.timeSinceStartup;
-            sv.ShowNotification(new GUIContent(string.Join("\n", SceneViewNotifications)));
-            SceneViewNotifications.Clear();
-            SceneView.RepaintAll();
-        }
-
-        public static void EnqueueSceneViewNotification(string message)
-        {
-            if (!_sceneViewNotificationListened)
-            {
-                _sceneViewNotificationListened = true;
-                _sceneViewNotificationTime = EditorApplication.timeSinceStartup;
-                SceneView.duringSceneGui += OnSceneViewNotification;
-            }
-
-            SceneViewNotifications.Add(message);
-        }
+        // public static void EnqueueSceneViewNotification(string message)
+        // {
+        //     if (!_sceneViewNotificationListened)
+        //     {
+        //         _sceneViewNotificationListened = true;
+        //         _sceneViewNotificationTime = EditorApplication.timeSinceStartup;
+        //         SceneView.duringSceneGui += OnSceneViewNotification;
+        //     }
+        //
+        //     SceneViewNotifications.Add(message);
+        // }
 
         public static (IReadOnlyDictionary<Type, IReadOnlyList<PropertyDrawerInfo>> attrToPropertyDrawers, IReadOnlyDictionary<Type, IReadOnlyList<PropertyDrawerInfo>> attrToDecoratorDrawers) EnsureAndGetTypeToDrawers()
         {

@@ -357,8 +357,10 @@ namespace SaintsField.Editor.Drawers.SceneViewPickerDrawer
                                             pickingInfo.ExpectedProperty.objectReferenceValue =
                                                 findTargetRecord.FindTargetInfo.Target;
                                             pickingInfo.ExpectedProperty.serializedObject.ApplyModifiedProperties();
-                                            EnqueueSceneViewNotification(
-                                                $"Sign {findTargetRecord.FindTargetInfo.DisplayName} to {pickingInfo.ExpectedPropertyDisplayName}");
+                                            Toast.Success(
+                                                $"Assign {pickingInfo.ExpectedPropertyDisplayName} = {findTargetRecord.FindTargetInfo.DisplayName}");
+                                            // EnqueueSceneViewNotification(
+                                            //     $"Sign {findTargetRecord.FindTargetInfo.DisplayName} to {pickingInfo.ExpectedPropertyDisplayName}");
                                         }
 
                                         pickingInfo.StopPicking.Invoke();
@@ -411,8 +413,10 @@ namespace SaintsField.Editor.Drawers.SceneViewPickerDrawer
                     {
                         pickingInfo.ExpectedProperty.objectReferenceValue = firstPicking.FindTargetInfo.Target;
                         pickingInfo.ExpectedProperty.serializedObject.ApplyModifiedProperties();
-                        EnqueueSceneViewNotification(
-                            $"Sign {firstPicking.FindTargetInfo.DisplayName} to {pickingInfo.ExpectedPropertyDisplayName}");
+                        Toast.Success(
+                            $"Assign {pickingInfo.ExpectedPropertyDisplayName} = {firstPicking.FindTargetInfo.DisplayName}");
+                        // EnqueueSceneViewNotification(
+                        //     $"Sign {firstPicking.FindTargetInfo.DisplayName} to {pickingInfo.ExpectedPropertyDisplayName}");
                     }
 
                     pickingInfo.StopPicking.Invoke();
