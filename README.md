@@ -35,7 +35,7 @@ Unity: 2022.2 or higher
 ### Highlights ###
 
 1.  Works on deep nested fields!
-2.  Works with custom type drawer (either it's IMGUI or UI Toolkit implemention)
+2.  Works with custom type drawer (either it's IMGUI or UI Toolkit implementation)
 3.  Allow stack on many cases. Only attributes that modified the label itself, and the field itself can not be stacked. All other attributes can mostly be stacked. All decorative attributes can work with 3rd part attributes
 4.  Allow dynamic arguments in many cases
 5.  Serialize dictionary, interface, hashset and more
@@ -241,7 +241,6 @@ namespace: `SaintsField`
     *   [Overview](https://saintsfield.comes.today/layout-system/overview)
     *   [`Layout`](https://saintsfield.comes.today/layout-system/layout)
     *   [`LayoutStart` / `LayoutEnd`](https://saintsfield.comes.today/layout-system/layoutstart--layoutend)
-    *   [`LayoutCloseHere` / `LayoutTerminateHere`](https://saintsfield.comes.today/layout-system/layoutclosehere--layoutterminatehere)
     *   [`LayoutDisableIf` / `LayoutEnableIf`](https://saintsfield.comes.today/layout-system/layoutdisableif--layoutenableif)
     *   [`LayoutShowIf` / `LayoutHideIf`](https://saintsfield.comes.today/layout-system/layoutshowif--layouthideif)
 *   Handles
