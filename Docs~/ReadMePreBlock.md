@@ -3,7 +3,7 @@
 ### Highlights ###
 
 1.  Works on deep nested fields!
-2.  Works with custom type drawer (either it's IMGUI or UI Toolkit implemention)
+2.  Works with custom type drawer (either it's IMGUI or UI Toolkit implementation)
 3.  Allow stack on many cases. Only attributes that modified the label itself, and the field itself can not be stacked. All other attributes can mostly be stacked. All decorative attributes can work with 3rd part attributes
 4.  Allow dynamic arguments in many cases
 5.  Serialize dictionary, interface, hashset and more
