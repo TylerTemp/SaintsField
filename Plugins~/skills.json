@@ -1,0 +1,7 @@
+[
+  {
+    "id": "saintsfield",
+    "displayName": "SaintsField",
+    "description": "Select Inspector attributes and configure SaintsEditor. Use AutoValidator with Unity CLI to check scenes and assets."
+  }
+]

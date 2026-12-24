@@ -251,6 +251,16 @@ namespace SaintsField.Editor.Utils
 
         #endregion
 
+#if !SAINTSFIELD_UI_TOOLKIT_DISABLE
+        protected override void EditorRelinkRootUIToolkit()
+        {
+            rootVisualElement.Clear();
+            UnityEngine.UIElements.ScrollView scrollView = EditorCreatInspectingTarget();
+            scrollView.Add(AIAgentSkills.AIAgentSkillsWindow.CreateSkillsUI());
+            rootVisualElement.Add(scrollView);
+        }
+#endif
+
         #region Debug
 
 #if SAINTSFIELD_DEBUG

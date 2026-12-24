@@ -3,6 +3,7 @@
     "rootNamespace": "SaintsField",
     "references": [
         "SaintsField.Runtime",
+        "SaintsField.Editor.AIAgentSkills",
         "Unity.Pipeline.Attributes",
         "Unity.Addressables.Editor",
         "Unity.AI.Navigation.Editor",

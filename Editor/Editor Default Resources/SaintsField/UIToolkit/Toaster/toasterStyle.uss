@@ -36,13 +36,20 @@
 .toaster-container__item--ghost-near,
 .toaster-container__item--ghost-far {
     position: absolute;
+    overflow: hidden;
 }
 
 .toaster-container__item--ghost-near {
+    top: 6px;
+    left: 6px;
+    right: 6px;
     bottom: 6px;
 }
 
 .toaster-container__item--ghost-far {
+    top: 0;
+    left: 12px;
+    right: 12px;
     bottom: 12px;
 }
 
@@ -56,10 +63,18 @@
 
 .toaster-container:hover .toaster-container__item {
     position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
     bottom: auto;
+    overflow: visible;
     display: flex;
     margin-top: 0;
     margin-bottom: 8px;
+}
+
+.toaster-container:hover .toaster-container__item--latest {
+    margin-bottom: 0;
 }
 
 .toaster-container:hover .toaster--ghost {

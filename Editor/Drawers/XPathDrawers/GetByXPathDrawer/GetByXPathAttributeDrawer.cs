@@ -482,9 +482,12 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 }
                 else
                 {
+                    int originalLength = target.ArrayProperty.arraySize;
                     target.ArrayProperty.arraySize = expandedResults.Count;
-                    EnqueueSceneViewNotification(
-                        $"Adjust array {target.ArrayProperty.displayName} to length {target.ArrayProperty.arraySize}");
+                    Toast.Success(
+                        $"Array {target.ArrayProperty.displayName} length {originalLength} -> {target.ArrayProperty.arraySize}");
+                    // EnqueueSceneViewNotification(
+                    //     $"Adjust array {target.ArrayProperty.displayName} to length {target.ArrayProperty.arraySize}");
                     arrayShiftNeedApply = true;
                 }
 #if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_GET_BY_XPATH
@@ -669,8 +672,30 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             if(notice)
             {
-                EnqueueSceneViewNotification(
-                    $"Auto sign {(propertyCache.TargetIsNull ? "null" : propertyCache.TargetValue)} to {propertyCache.SerializedProperty.displayName}");
+                string propName = propertyCache.SerializedProperty.displayName;
+                if (propertyCache.SerializedProperty.propertyPath.EndsWith("]"))
+                {
+                    string[] propPathSegments = propertyCache.SerializedProperty.propertyPath.Split(SerializedUtils.DotSplitSeparator);
+
+                    int usePathLength = propPathSegments.Length;
+
+                    if (usePathLength > 2)
+                    {
+                        string lastPart = propPathSegments[usePathLength - 1];
+                        string secLastPart = propPathSegments[usePathLength - 2];
+                        bool isArray = secLastPart == "Array" && lastPart.StartsWith("data[") && lastPart.EndsWith("]");
+                        if (isArray)
+                        {
+                            ReadOnlySpan<char> index = lastPart.TrimStart("data");
+                            propName = $"{ObjectNames.NicifyVariableName(SerializedUtils.TrimKBackingField(propPathSegments[usePathLength - 3]))}{index}";
+                        }
+                    }
+                }
+
+                Toast.Success(
+                    $"Assign {propName} = {(propertyCache.TargetIsNull ? "null" : propertyCache.TargetValue)}");
+                // EnqueueSceneViewNotification(
+                //     $"Auto sign {(propertyCache.TargetIsNull ? "null" : propertyCache.TargetValue)} to {propertyCache.SerializedProperty.displayName}");
             }
 
             return true;
@@ -849,9 +874,12 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
             else
             {
+                int originalLength = arrayProperty.arraySize;
                 arrayProperty.arraySize = expandedResults.Count;
-                EnqueueSceneViewNotification(
-                    $"Adjust array {arrayProperty.displayName} to length {arrayProperty.arraySize}");
+                Toast.Success(
+                    $"Array {arrayProperty.displayName} length {originalLength} -> {arrayProperty.arraySize}");
+                // EnqueueSceneViewNotification(
+                //     $"Adjust array {arrayProperty.displayName} to length {arrayProperty.arraySize}");
             }
 #if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_GET_BY_XPATH
             Debug.Log($"#GetByXPath# Helper: Adjust array {arrayProperty.displayName} to length {arrayProperty.arraySize}");

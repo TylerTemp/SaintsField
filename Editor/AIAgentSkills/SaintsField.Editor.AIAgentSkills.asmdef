@@ -1,0 +1,10 @@
+{
+    "name": "SaintsField.Editor.AIAgentSkills",
+    "rootNamespace": "SaintsField",
+    "references": [
+        "SaintsField.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

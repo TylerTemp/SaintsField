@@ -111,13 +111,13 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.33.1**
+**5.33.2**
 
-1.  Add: Unity Cli support for Auto Validator
-2.  Add: Auto Validator now support for `[Obsolete]` fields and data types
-3.  Add: SaintsEditor now shows an warning box for `[Obsolete]` fields and data types
-4.  Fix: Tweak color for `ShowInInspector` for Unity 7k
-5.  Fix: LifeCycle mark for Unity 6k.5
+1.  Add: Toast can be dismissed on click if its not a defered type
+2.  Fix: Toast will not shift upward a bit when collapse -> expand
+3.  Fix: Auto Getters now use toast instead of scene view notice. Fix a name display when change an element of a list/array
+
+`com.unity.serialization` has now been [marked as deprecated](https://discussions.unity.com/t/coreclr-scripting-and-serialization-update-june-2026/1723299) by Unity... I'm still thinking how I should handle the `SaintsEvent` component... :(
 
 ## Usage ##
 
