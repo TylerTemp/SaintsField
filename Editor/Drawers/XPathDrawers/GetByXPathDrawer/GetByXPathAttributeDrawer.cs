@@ -686,7 +686,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                         bool isArray = secLastPart == "Array" && lastPart.StartsWith("data[") && lastPart.EndsWith("]");
                         if (isArray)
                         {
-                            ReadOnlySpan<char> index = lastPart.TrimStart("data");
+                            string index = lastPart.Substring(4);
                             propName = $"{ObjectNames.NicifyVariableName(SerializedUtils.TrimKBackingField(propPathSegments[usePathLength - 3]))}{index}";
                         }
                     }

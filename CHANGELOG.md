@@ -1,6 +1,6 @@
 # Changelog
 
-## 5.33.2 ##
+## 5.33.3 ##
 
 1.  Add: Toast can be dismissed on click if its not a defered type
 2.  Fix: Toast will not shift upward a bit when collapse -> expand
