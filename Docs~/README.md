@@ -9349,6 +9349,10 @@ This feature is heavily inspired by [ClassTypeReference-for-Unity](https://githu
 
 ### `SaintsEvent` ###
 
+> [!CAUTION]
+> `com.unity.serialization` has now been [marked as deprecated](https://discussions.unity.com/t/coreclr-scripting-and-serialization-update-june-2026/1723299) by Unity. 
+> This feature may get breaking changes in feature release
+
 `SaintsEvent` is an alternative to Unity's `UnityEvent`. It's inspired by [UltEvents](https://assetstore.unity.com/packages/tools/gui/ultevents-111307) & [ExtEvents](https://github.com/SolidAlloy/ExtEvents)
 
 You need to install [Unity Serialization](https://docs.unity3d.com/Packages/com.unity.serialization@3.1/manual/index.html) to use this type.
