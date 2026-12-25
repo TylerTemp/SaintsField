@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using AK.Wwise;
-using SaintsField.Editor.Core;
 using SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer;
 using SaintsField.Editor.Linq;
 using SaintsField.Editor.Utils;
@@ -151,9 +150,10 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
             }
             else
             {
+                int originalLength = arrayProperty.arraySize;
                 arrayProperty.arraySize = expandedResults.Count;
-                SaintsPropertyDrawer.EnqueueSceneViewNotification(
-                    $"Adjust array {arrayProperty.displayName} to length {arrayProperty.arraySize}");
+                Toast.Success(
+                    $"Array {arrayProperty.displayName} length {originalLength} -> {arrayProperty.arraySize}");
 #if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_GET_BY_XPATH
                 Debug.Log($"#GetByXPath# Helper: Adjust array {arrayProperty.displayName} to length {arrayProperty.arraySize}");
 #endif
