@@ -188,7 +188,7 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
                             }
                         }
 
-                        foreach ((string k, List<TypeDropdownInfo> v)  in assToGroup.OrderBy(each => each.Key))
+                        foreach ((string k, List<TypeDropdownInfo> v)  in assToGroup.OrderBy(each => each.Key, StringComparer.Ordinal))
                         {
                             typeDropdownGroups.Add(new TypeDropdownGroup(k, v));
                         }
@@ -263,6 +263,10 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
                         }
                         else
                         {
+                            // Note: Changing method SHOULD use original parameter
+                            // if matches, fine, if failed, empty
+                            // if not match but not failed, user is response to clean/change that.
+                            // especially for int <-> float change (precision)
                             propMethodName.stringValue = mi.MethodInfo.Name;
                             property.FindPropertyRelative(nameof(PersistentCall.returnType) + SubPropNameTypeNameAndAssmble).stringValue =
                                 TypeReference.GetTypeNameAndAssembly(mi.MethodInfo.ReturnType);

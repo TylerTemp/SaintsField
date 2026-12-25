@@ -1,12 +1,28 @@
+#if SAINTSFIELD_SERIALIZATION_MEMORY_PACK && SAINTSFIELD_MEMORY_PACK   // custom define
+    #define USE_MEMORY_PACK_SERIALIZATION
+#elif SAINTSFIELD_SERIALIZATION_UNITY && SAINTSFIELD_UNITY_SERIALIZATION
+    #define USE_UNITY_SERIALIZATION
+#elif SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER
+    #define USE_ODIN_SERIALIZER_SERIALIZATION
+#elif SAINTSFIELD_MEMORY_PACK  // package define
+    #define USE_MEMORY_PACK_SERIALIZATION
+#elif SAINTSFIELD_UNITY_SERIALIZATION
+    #define USE_UNITY_SERIALIZATION
+#endif
+
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using SaintsField.Editor.AIAgentSkills;
 using SaintsField.Playa;
 using SaintsField.Utils;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEditor.PackageManager.Requests;
 using UnityEngine;
+using UnityEngine.UIElements;
 #if SAINTSFIELD_NEWTONSOFT_JSON
 using Newtonsoft.Json;
 #endif
@@ -56,7 +72,7 @@ namespace SaintsField.Editor.Utils
             _pop = true;
             if (!config.GetSetupWindowPopOnce())
             {
-                Debug.Log($"setupWindowPopOnce false, pop setup window for SaintsField");
+                Debug.Log("setupWindowPopOnce false, pop setup window for SaintsField");
                 EditorApplication.delayCall += () =>
                 {
                     GetWindow<SaintsFieldSetupWindow>("SaintsField Setup").Show();
@@ -90,6 +106,14 @@ namespace SaintsField.Editor.Utils
         {
             _loadingSaintsEditor = false;
             _loadingAnimator = false;
+
+            // ReSharper disable once RedundantCheckBeforeAssignment
+            if (ChooseBackend != CurBackend)
+            {
+                ChooseBackend = CurBackend;
+            }
+
+            // backEnd = CurBackend;
             // _loadingUnitySerialization = false;
         }
 
@@ -155,19 +179,23 @@ namespace SaintsField.Editor.Utils
 
         #endregion
 
-        #region Unity Serialization
-
-
-        private (EMessageType, string) _installUnitySerializationStatus = (EMessageType.None, "");
-
+        #region Saints Event
 
         [Separator(10)]
         [LayoutStart("SaintsEvent", ELayout.TitleBox)]
-        [AboveText("SaintsEvent requires <u>Unity Serialization</u> to be installed in this project.", 5, 5)]
+        [AboveText(
+            "SaintsEvent requires <u>Memory Pack</u> / <u>Odin Serializer</u> / <u>Unity Serialization</u> to be installed in this project.",
+            5, 5)]
         [Separator(5)]
         [AboveText(
             "<u>SaintsEvent</u> is " +
-#if SAINTSFIELD_SERIALIZATION
+#if SAINTSFIELD_EVENT_DISABLE
+            "<color=brown>not enabled</color>"
+#elif USE_MEMORY_PACK_SERIALIZATION
+            "<color=green>enabled (Memory Pack)</color>"
+#elif USE_ODIN_SERIALIZER_SERIALIZATION
+            "<color=green>enabled (Odin Serializer)</color>"
+#elif USE_UNITY_SERIALIZATION
             "<color=green>enabled</color>"
 #else
             "<color=brown>not enabled</color>"
@@ -175,79 +203,106 @@ namespace SaintsField.Editor.Utils
             + " in this project", 5, 5)]
         [Separator(5)]
 
-        [InfoBox("$" + nameof(_installUnitySerializationStatus))]
+        [LayoutStart("./SaintsEvent Buttons", ELayout.Horizontal)]
 
-        // [InfoBox("Loading, please wait...", show: nameof(_loadingUnitySerialization))]
-
-        [LayoutStart("./SaintsEvent Install Buttons", ELayout.Horizontal)]
-#if SAINTSFIELD_SERIALIZATION
-        [DisableIf(true)]
-#endif
-        [Button("Install")]
-        // ReSharper disable once UnusedMember.Local
-        private IEnumerator InstallUnitySerialization()
+#if SAINTSFIELD_MEMORY_PACK
+        [Button("Remove Memory Pack")]
+        private RemoveRequest RemoveMemoryPack() => Client.Remove("com.cysharp.memorypack");
+#else
+        [Button("Install Memory Pack")]
+        private void InstallMemoryPack()
         {
-            const string packageName = "com.unity.serialization";
-            AddRequest addRequest = Client.Add(packageName);
-            int counter = 0;
-            bool wait = true;
-            while (wait)
+            Application.OpenURL("https://github.com/Cysharp/MemoryPack/");
+        }
+#endif
+
+        private static bool IsOdinSerializerInstalled() =>
+            Type.GetType("OdinSerializer.SerializationUtility, OdinSerializer") != null;
+
+        [DisableIf(nameof(IsOdinSerializerInstalled))]
+        [Button("Install Odin Serializer")]
+        private void InstallOdinSerializer()
+        {
+            Application.OpenURL("https://odininspector.com/odin-serializer");
+        }
+
+#if SAINTSFIELD_UNITY_SERIALIZATION
+        [Button("Remove Unity Serialization")]
+        private RemoveRequest RemoveUnitySerialization() => Client.Remove("com.unity.serialization");
+#else
+        [Button("<color=red>(Deprecated)</color> Install Unity Serialization")]
+        private AddRequest InstallUnitySerialization() => Client.Add("com.unity.serialization");
+#endif
+
+        [Serializable]
+        public enum SaintsFieldBackend
+        {
+            [InspectorName("I don't use this feature")]
+            None,
+            // ReSharper disable InconsistentNaming
+#if SAINTSFIELD_MEMORY_PACK
+            [InspectorName("Memory Pack")]
+            SAINTSFIELD_SERIALIZATION_MEMORY_PACK,
+#endif
+            [InspectorName("Odin Serializer")]
+            SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER,
+#if SAINTSFIELD_UNITY_SERIALIZATION
+            [InspectorName("Unity Serialization"), Obsolete]
+            SAINTSFIELD_SERIALIZATION_UNITY,
+#endif
+            // ReSharper restore InconsistentNaming
+        }
+
+        [LayoutEnd(".")]
+
+        [Separator(10)]
+        [AboveText("Please pick a backend for SaintsField")]
+
+#pragma warning disable CS0612
+        private static readonly SaintsFieldBackend CurBackend =
+#if SAINTSFIELD_EVENT_DISABLE
+                SaintsFieldBackend.None
+#elif USE_MEMORY_PACK_SERIALIZATION
+                SaintsFieldBackend.SAINTSFIELD_SERIALIZATION_MEMORY_PACK
+#elif USE_ODIN_SERIALIZER_SERIALIZATION
+                SaintsFieldBackend.SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER
+#elif USE_UNITY_SERIALIZATION
+                SaintsFieldBackend.SAINTSFIELD_SERIALIZATION_UNITY
+#else
+                SaintsFieldBackend.None
+#endif
+            ;
+#pragma warning restore CS0612
+
+        [ShowInInspector, LabelText(null), EnumToggleButtons(true, EObsolete.Include), OnValueChanged(nameof(OnBackendChanged))]
+        private SaintsFieldBackend ChooseBackend = CurBackend;
+
+        private void OnBackendChanged(SaintsFieldBackend backend)
+        {
+            if (backend == SaintsFieldBackend.SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER && !IsOdinSerializerInstalled())
             {
-                counter = (counter + 1) % 4;
-                switch (addRequest.Status)
+                EditorToastError("Odin Serializer is not installed");
+                return;
+            }
+
+            foreach (SaintsFieldBackend option in Enum.GetValues(typeof(SaintsFieldBackend)))
+            {
+                string define = option == SaintsFieldBackend.None ? "SAINTSFIELD_EVENT_DISABLE" : option.ToString();
+                if (option == backend)
                 {
-                    case StatusCode.InProgress:
-                        _installUnitySerializationStatus = (EMessageType.Warning, $"Installing {packageName}, please wait{new string('.', counter)}");
-                        break;
-                    case StatusCode.Success:
-                        _installUnitySerializationStatus = (EMessageType.Info, $"{packageName} Installed");
-                        wait = false;
-                        break;
-                    case StatusCode.Failure:
-                        _installUnitySerializationStatus = (EMessageType.Error, $"{packageName} install failed: {addRequest.Error.message}");
-                        wait = false;
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
+                    SaintsMenu.AddCompileDefine(define);
                 }
-                yield return null;
+                else
+                {
+                    SaintsMenu.RemoveCompileDefine(define);
+                }
             }
         }
 
 
-        [Button("Uninstall")]
-#if !SAINTSFIELD_SERIALIZATION
-        [PlayaDisableIf(true)]
-#endif
-        // ReSharper disable once UnusedMember.Local
-        private IEnumerator UninstallUnitySerialization()
-        {
-            const string packageName = "com.unity.serialization";
-            RemoveRequest removeRequest = Client.Remove(packageName);
-            int counter = 0;
-            bool wait = true;
-            while (wait)
-            {
-                counter = (counter + 1) % 4;
-                switch (removeRequest.Status)
-                {
-                    case StatusCode.InProgress:
-                        _installUnitySerializationStatus = (EMessageType.Warning, $"Uninstalling {packageName}, please wait{new string('.', counter)}");
-                        break;
-                    case StatusCode.Success:
-                        _installUnitySerializationStatus = (EMessageType.Info, $"{packageName} Uninstalled");
-                        wait = false;
-                        break;
-                    case StatusCode.Failure:
-                        _installUnitySerializationStatus = (EMessageType.Error, $"{packageName} uninstall failed: {removeRequest.Error.message}");
-                        wait = false;
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-                yield return null;
-            }
-        }
+        // public SaintsFieldBackend backEnd = CurBackend;
+
+
 
         #endregion
 
@@ -255,8 +310,8 @@ namespace SaintsField.Editor.Utils
         protected override void EditorRelinkRootUIToolkit()
         {
             rootVisualElement.Clear();
-            UnityEngine.UIElements.ScrollView scrollView = EditorCreatInspectingTarget();
-            scrollView.Add(AIAgentSkills.AIAgentSkillsWindow.CreateSkillsUI());
+            ScrollView scrollView = EditorCreatInspectingTarget();
+            scrollView.Add(AIAgentSkillsWindow.CreateSkillsUI());
             rootVisualElement.Add(scrollView);
         }
 #endif

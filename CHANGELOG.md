@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.33.4 ##
+
+1.  Fix: SaintsEvent now allows you to pick a backend from `Momory Pack`, `Odin Serializer` or `Unity Serialization`.
+    I dont write a migration script. If you need to migrate backend data, plz open an issue.
+2.  Improve: a bit proformance improve on SaintsEvent invoke
+
 ## 5.33.3 ##
 
 1.  Add: Toast can be dismissed on click if its not a defered type

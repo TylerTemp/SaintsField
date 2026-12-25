@@ -111,13 +111,11 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.33.3**
+**5.33.4**
 
-1.  Add: Toast can be dismissed on click if its not a defered type
-2.  Fix: Toast will not shift upward a bit when collapse -> expand
-3.  Fix: Auto Getters now use toast instead of scene view notice. Fix a name display when change an element of a list/array
-
-`com.unity.serialization` has now been [marked as deprecated](https://discussions.unity.com/t/coreclr-scripting-and-serialization-update-june-2026/1723299) by Unity... I'm still thinking how I should handle the `SaintsEvent` component... :(
+1.  Fix: SaintsEvent now allows you to pick a backend from `Momory Pack`, `Odin Serializer` or `Unity Serialization`.
+    I dont write a migration script. If you need to migrate backend data, plz open an issue.
+2.  Improve: a bit proformance improve on SaintsEvent invoke
 
 ## Usage ##
 

@@ -6,8 +6,22 @@ namespace SaintsField.Events
 {
     public abstract class CachedInvoker
     {
+        public enum FastInvokeMode
+        {
+            None,
+            ZeroDynamic,
+            SingleDynamic,
+            Direct2,
+            Direct3,
+            Direct4,
+        }
+
         protected readonly PersistentArgument[] Arguments;
         protected readonly object[] OptionalDefaults;
+
+        public FastInvokeMode FastMode { get; protected set; } = FastInvokeMode.None;
+        public int SingleDynamicIndex { get; protected set; } = -1;
+        public Delegate FastDelegate { get; protected set; }
 
         protected CachedInvoker(PersistentArgument[] arguments, object[] optionalDefaults)
         {
@@ -24,31 +38,36 @@ namespace SaintsField.Events
                 : Delegate.CreateDelegate(delegateType, invokeTarget, methodInfo);
         }
 
+        protected static T UnboxOrDefault<T>(object rawValue)
+        {
+            return rawValue == null ? default : (T)rawValue;
+        }
+
+        // Cache the argument mapping, but read editable values on every invocation.
+        protected T GetFixedArgument<T>(int index)
+        {
+            PersistentArgument argument = Arguments[index];
+            object value = argument.callType == PersistentArgument.CallType.OptionalDefault
+                ? OptionalDefaults[index]
+                : argument.GetArgumentValue();
+            return UnboxOrDefault<T>(value);
+        }
+
         protected (bool found, T value) TryGetArgument<T>(int index, object[] eventArguments)
         {
             PersistentArgument argument = Arguments[index];
-            object rawValue;
-            switch (argument.callType)
+            if (argument.callType != PersistentArgument.CallType.Dynamic)
             {
-                case PersistentArgument.CallType.Dynamic:
-                    int eventIndex = argument.invokedParameterIndex;
-                    if (eventIndex < 0 || eventIndex >= eventArguments.Length)
-                    {
-                        return (false, default);
-                    }
-                    rawValue = eventArguments[eventIndex];
-                    break;
-                case PersistentArgument.CallType.Serialized:
-                    rawValue = argument.isUnityObject ? argument.unityObject : argument.SerializeObject;
-                    break;
-                case PersistentArgument.CallType.OptionalDefault:
-                    rawValue = OptionalDefaults[index];
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(argument.callType), argument.callType, null);
+                return (true, GetFixedArgument<T>(index));
             }
 
-            return (true, (T)rawValue);
+            int eventIndex = argument.invokedParameterIndex;
+            if (eventIndex < 0 || eventIndex >= eventArguments.Length)
+            {
+                return (false, default);
+            }
+
+            return (true, UnboxOrDefault<T>(eventArguments[eventIndex]));
         }
     }
 }

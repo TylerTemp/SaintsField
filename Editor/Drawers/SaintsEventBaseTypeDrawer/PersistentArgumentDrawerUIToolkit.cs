@@ -1,3 +1,15 @@
+#if SAINTSFIELD_SERIALIZATION_MEMORY_PACK   // custom define
+    #define USE_MEMORY_PACK_SERIALIZATION
+#elif SAINTSFIELD_SERIALIZATION_UNITY
+    #define USE_UNITY_SERIALIZATION
+#elif SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER
+    #define USE_ODIN_SERIALIZER_SERIALIZATION
+#elif SAINTSFIELD_MEMORY_PACK  // package define
+    #define USE_MEMORY_PACK_SERIALIZATION
+#elif SAINTSFIELD_UNITY_SERIALIZATION
+    #define USE_UNITY_SERIALIZATION
+#endif
+
 #if UNITY_2021_3_OR_NEWER
 using System;
 using System.Collections.Generic;
@@ -464,45 +476,27 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
                         // Debug.Log(jsonC);
                         payload.Value = newValue;
 
-                        // SerializedProperty serializeBinaryDataProp = property.FindPropertyRelative(nameof(PersistentArgument.serializeBinaryData));
+#if USE_UNITY_SERIALIZATION
                         SerializedProperty serializeJsonDataProp = property.FindPropertyRelative(nameof(PersistentArgument.serializeJsonData));
-                        // byte[] binData = Array.Empty<byte>();
-                        // string jsonData = "";
-                        // bool useJson = false;
-                        // try
-                        // {
-                        //     binData = SerializationUtil.ToBinaryType(newValue);
-                        //     object rest = SerializationUtil.FromBinaryType(payload.Type, binData);
-                        //     if (rest != newValue)
-                        //     {
-                        //         throw new Exception("WTF Unity");
-                        //     }
-                        // }
-                        // catch (Exception)
-                        // {
-                        //     useJson = true;
-                        //     jsonData = SerializationUtil.ToJsonType(newValue);
-                        //     // Debug.Log(jsonV);
-                        //     // object jsonC = SerializationUtil.FromJsonType(payload.Type, jsonV);
-                        // }
                         string jsonData = SerializationUtil.ToJsonType(newValue);
-
-                        // if (useJson)
+                        serializeJsonDataProp.stringValue = jsonData;
+#elif USE_MEMORY_PACK_SERIALIZATION
+                        SerializedProperty serializeMemoryPackProp = property.FindPropertyRelative(nameof(PersistentArgument.serializeMemoryPack));
+                        byte[] binData = SerializationUtil.MemoryPackToBytes(newValue);
+                        serializeMemoryPackProp.arraySize = binData.Length;
+                        for (int binIndex = 0; binIndex < binData.Length; binIndex++)
                         {
-                            // serializedAsJsonProp.boolValue = true;
-                            serializeJsonDataProp.stringValue = jsonData;
-                            // serializeBinaryDataProp.arraySize = 0;
+                            serializeMemoryPackProp.GetArrayElementAtIndex(binIndex).intValue = binData[binIndex];
                         }
-                        // else
-                        // {
-                        //     serializedAsJsonProp.boolValue = false;
-                        //     serializeJsonDataProp.stringValue = string.Empty;
-                        //     serializeBinaryDataProp.arraySize = binData.Length;
-                        //     for (int binIndex = 0; binIndex < binData.Length; binIndex++)
-                        //     {
-                        //         serializeBinaryDataProp.GetArrayElementAtIndex(binIndex).intValue = binData[binIndex];
-                        //     }
-                        // }
+#elif USE_ODIN_SERIALIZER_SERIALIZATION
+                        SerializedProperty serializeOdinProp = property.FindPropertyRelative(nameof(PersistentArgument.serializeOdinSerializer));
+                        byte[] binData = SerializationUtil.OdinSerializerToBytes(newValue);
+                        serializeOdinProp.arraySize = binData.Length;
+                        for (int binIndex = 0; binIndex < binData.Length; binIndex++)
+                        {
+                            serializeOdinProp.GetArrayElementAtIndex(binIndex).intValue = binData[binIndex];
+                        }
+#endif
 
                         property.FindPropertyRelative(nameof(PersistentArgument.isUnityObject)).boolValue = false;
                         property.serializedObject.ApplyModifiedProperties();
@@ -555,52 +549,73 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
                     }
                 }
 
-                // SerializedProperty serializeBinaryDataProp = property.FindPropertyRelative(nameof(PersistentArgument.serializeBinaryData));
+#if USE_UNITY_SERIALIZATION
                 SerializedProperty serializeJsonDataProp = property.FindPropertyRelative(nameof(PersistentArgument.serializeJsonData));
-                // Debug.Log($"serializeBinaryDataProp.arraySize={serializeBinaryDataProp.arraySize}");
-                // if (serializedAsJsonProp.boolValue)
+                string jsonV = serializeJsonDataProp.stringValue;
+                if (!string.IsNullOrEmpty(jsonV))
                 {
-                    string jsonV = serializeJsonDataProp.stringValue;
-                    if (!string.IsNullOrEmpty(jsonV))
+                    try
                     {
-                        try
-                        {
-                            serializedObj = SerializationUtil.FromJsonType(serializedFieldType, jsonV);
-                        }
-                        catch (ArgumentException e)
-                        {
-                            Debug.LogError(e);
-                            Debug.LogError(jsonV);
-                            serializedObj = ActivatorCreateInstance(serializedFieldType);
-                        }
+                        serializedObj = SerializationUtil.FromJsonType(serializedFieldType, jsonV);
                     }
-                    else if(serializedFieldType != null)
+                    catch (ArgumentException e)
                     {
+                        Debug.LogError(e);
+                        Debug.LogError(jsonV);
                         serializedObj = ActivatorCreateInstance(serializedFieldType);
                     }
                 }
-                // else
-                // {
-                //     if (serializeBinaryDataProp.arraySize > 0 && serializedFieldType != null)
-                //     {
-                //         byte[] serializeBinaryData = Enumerable.Range(0, serializeBinaryDataProp.arraySize)
-                //             .Select(i => (byte)serializeBinaryDataProp.GetArrayElementAtIndex(i).intValue)
-                //             .ToArray();
-                //         try
-                //         {
-                //             serializedObj = SerializationUtil.FromBinaryType(serializedFieldType, serializeBinaryData);
-                //         }
-                //         catch (ArgumentException e)
-                //         {
-                //             Debug.LogError(e);
-                //             serializedObj = ActivatorCreateInstance(serializedFieldType);
-                //         }
-                //     }
-                //     else if (serializedFieldType != null)
-                //     {
-                //         serializedObj = ActivatorCreateInstance(serializedFieldType);
-                //     }
-                // }
+                else if (serializedFieldType != null)
+                {
+                    serializedObj = ActivatorCreateInstance(serializedFieldType);
+                }
+#elif USE_MEMORY_PACK_SERIALIZATION
+                SerializedProperty serializeMemoryPackProp = property.FindPropertyRelative(nameof(PersistentArgument.serializeMemoryPack));
+                if (serializeMemoryPackProp.arraySize > 0 && serializedFieldType != null)
+                {
+                    byte[] serializeMemoryPack = new byte[serializeMemoryPackProp.arraySize];
+                    for (int i = 0; i < serializeMemoryPack.Length; i++)
+                    {
+                        serializeMemoryPack[i] = (byte)serializeMemoryPackProp.GetArrayElementAtIndex(i).intValue;
+                    }
+                    try
+                    {
+                        serializedObj = SerializationUtil.MemoryPackFromBytes(serializedFieldType, serializeMemoryPack);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogError(e);
+                        serializedObj = ActivatorCreateInstance(serializedFieldType);
+                    }
+                }
+                else if (serializedFieldType != null)
+                {
+                    serializedObj = ActivatorCreateInstance(serializedFieldType);
+                }
+#elif USE_ODIN_SERIALIZER_SERIALIZATION
+                SerializedProperty serializeOdinProp = property.FindPropertyRelative(nameof(PersistentArgument.serializeOdinSerializer));
+                if (serializeOdinProp.arraySize > 0)
+                {
+                    byte[] serializeOdin = new byte[serializeOdinProp.arraySize];
+                    for (int i = 0; i < serializeOdin.Length; i++)
+                    {
+                        serializeOdin[i] = (byte)serializeOdinProp.GetArrayElementAtIndex(i).intValue;
+                    }
+                    try
+                    {
+                        serializedObj = SerializationUtil.OdinSerializerFromBytes(serializeOdin);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogError(e);
+                        serializedObj = ActivatorCreateInstance(serializedFieldType);
+                    }
+                }
+                else if (serializedFieldType != null)
+                {
+                    serializedObj = ActivatorCreateInstance(serializedFieldType);
+                }
+#endif
 
                 serializedValueEditor.userData = new SerializedValuePayload
                 {

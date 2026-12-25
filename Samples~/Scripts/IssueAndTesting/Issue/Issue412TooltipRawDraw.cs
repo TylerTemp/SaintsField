@@ -4,7 +4,7 @@ using SaintsField.Addressable;
 #if SAINTSFIELD_AI_NAVIGATION && !SAINTSFIELD_AI_NAVIGATION_DISABLED
 using SaintsField.AiNavigation;
 #endif
-#if SAINTSFIELD_SERIALIZATION
+#if SAINTSFIELD_UNITY_SERIALIZATION && !SAINTSFIELD_EVENT_DISABLE
 using SaintsField.Events;
 #endif
 #if SAINTSFIELD_SPINE_CSHARP && SAINTSFIELD_SPINE_UNITY && !SAINTSFIELD_SPINE_DISABLE
@@ -273,7 +273,7 @@ namespace SaintsField.Samples.Scripts.IssueAndTesting.Issue
         private half4 _half4;
 #endif
 
-#if SAINTSFIELD_SERIALIZATION
+#if SAINTSFIELD_UNITY_SERIALIZATION && !SAINTSFIELD_EVENT_DISABLE
         [SerializeField, Tooltip("Tooltip for SaintsEvent")]
         private SaintsEvent<int> _saintsEvent;
 #endif

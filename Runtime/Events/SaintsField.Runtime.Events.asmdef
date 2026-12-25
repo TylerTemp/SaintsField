@@ -2,10 +2,12 @@
     "name": "SaintsField.Runtime.Events",
     "rootNamespace": "SaintsField",
     "references": [
-        "GUID:e0cd26848372d4e5c891c569017e11f1",
-        "GUID:2765e68924a08a94ea0ea66b31c0168f",
-        "GUID:4088d7a88942d3946a9372aea28cbc8c",
-        "GUID:9b261077c7a2ac34886513ec1345f8e0"
+        "Unity.Collections",
+        "Unity.Serialization",
+        "SaintsField.Runtime.TypeReference",
+        "SaintsField.Runtime",
+        "MemoryPack.Unity",
+        "OdinSerializer"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -14,14 +16,19 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [
-        "!SAINTSFIELD_SERIALIZATION_DISABLE",
-        "SAINTSFIELD_SERIALIZATION"
+        "!SAINTSFIELD_EVENT_DISABLE",
+        "SAINTSFIELD_UNITY_SERIALIZATION || SAINTSFIELD_MEMORY_PACK || SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER"
     ],
     "versionDefines": [
         {
             "name": "com.unity.serialization",
             "expression": "",
-            "define": "SAINTSFIELD_SERIALIZATION"
+            "define": "SAINTSFIELD_UNITY_SERIALIZATION"
+        },
+        {
+            "name": "com.cysharp.memorypack",
+            "expression": "",
+            "define": "SAINTSFIELD_MEMORY_PACK"
         }
     ],
     "noEngineReferences": false

@@ -1,4 +1,5 @@
 using System;
+#if SAINTSFIELD_UNITY_SERIALIZATION
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -8,6 +9,13 @@ using Unity.Collections.LowLevel.Unsafe;
 using Unity.Collections.LowLevel.Unsafe.NotBurstCompatible;
 using Unity.Serialization.Binary;
 using Unity.Serialization.Json;
+#endif
+#if SAINTSFIELD_MEMORY_PACK
+using MemoryPack;
+#endif
+#if SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER
+using OdinSerializer;
+#endif
 
 // ReSharper disable once CheckNamespace
 namespace SaintsField.Events
@@ -36,7 +44,8 @@ namespace SaintsField.Events
         //     }
         // }
 
-        public static unsafe object FromBinaryType(Type type, Byte[] serializedBytes, IReadOnlyList<IBinaryAdapter> adapters = null)
+#if SAINTSFIELD_UNITY_SERIALIZATION
+        public static unsafe object FromBinaryType(Type type, byte[] serializedBytes, IReadOnlyList<IBinaryAdapter> adapters = null)
         {
             fixed (Byte* ptr = serializedBytes)
             {
@@ -101,8 +110,10 @@ namespace SaintsField.Events
         public static object FromJsonType(Type type, string jsonString, JsonSerializationParameters adapters = default)
         {
             return typeof(JsonSerialization)
+                // ReSharper disable once UseCollectionExpression
                 .GetMethod("FromJson", new[] { typeof(string), typeof(JsonSerializationParameters) })!
                 .MakeGenericMethod(type)
+                // ReSharper disable once UseCollectionExpression
                 .Invoke(null, new object[] { jsonString, adapters });
         }
 
@@ -111,5 +122,53 @@ namespace SaintsField.Events
         {
             return JsonSerialization.ToJson(obj, parameters);
         }
+#endif
+
+#if SAINTSFIELD_MEMORY_PACK
+        private static bool _memoryPackInitialized;
+
+        private static void EnsureMemoryPackInitialized()
+        {
+            if (_memoryPackInitialized)
+            {
+                return;
+            }
+
+            _memoryPackInitialized = true;
+            MemoryPackUnityFormatterProviderInitializer.RegisterInitialFormatters();
+        }
+
+        public static byte[] MemoryPackToBytes(object obj, MemoryPackSerializerOptions options = null)
+        {
+            EnsureMemoryPackInitialized();
+            return obj == null
+                ? Array.Empty<byte>()
+                : MemoryPackSerializer.Serialize(obj.GetType(), obj, options);
+        }
+
+        public static object MemoryPackFromBytes(Type type, byte[] bytes, MemoryPackSerializerOptions options = null)
+        {
+            EnsureMemoryPackInitialized();
+            return bytes == null || bytes.Length == 0
+                ? null
+                : MemoryPackSerializer.Deserialize(type, bytes, options);
+        }
+#endif
+
+#if SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER
+        public static byte[] OdinSerializerToBytes(object obj, DataFormat format = DataFormat.Binary, SerializationContext context = null)
+        {
+            return obj == null
+                ? Array.Empty<byte>()
+                : SerializationUtility.SerializeValueWeak(obj, format, context);
+        }
+
+        public static object OdinSerializerFromBytes(byte[] bytes, DataFormat format = DataFormat.Binary, DeserializationContext context = null)
+        {
+            return bytes == null || bytes.Length == 0
+                ? null
+                : SerializationUtility.DeserializeValueWeak(bytes, format, context);
+        }
+#endif
     }
 }

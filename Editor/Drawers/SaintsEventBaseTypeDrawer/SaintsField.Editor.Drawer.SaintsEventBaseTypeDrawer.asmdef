@@ -7,7 +7,8 @@
         "GUID:4088d7a88942d3946a9372aea28cbc8c",
         "GUID:9b261077c7a2ac34886513ec1345f8e0",
         "GUID:3ae0f0d40cb1ecc438fa8b5be1e00178",
-        "GUID:0a1d2219eb05a8f4aa17c55213c96832"
+        "GUID:0a1d2219eb05a8f4aa17c55213c96832",
+        "OdinSerializer"
     ],
     "includePlatforms": [
         "Editor"
@@ -20,14 +21,19 @@
     ],
     "autoReferenced": true,
     "defineConstraints": [
-        "!SAINTSFIELD_SERIALIZATION_DISABLE",
-        "SAINTSFIELD_SERIALIZATION"
+        "!SAINTSFIELD_EVENT_DISABLE",
+        "SAINTSFIELD_UNITY_SERIALIZATION || SAINTSFIELD_MEMORY_PACK || SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER"
     ],
     "versionDefines": [
         {
             "name": "com.unity.serialization",
             "expression": "",
-            "define": "SAINTSFIELD_SERIALIZATION"
+            "define": "SAINTSFIELD_UNITY_SERIALIZATION"
+        },
+        {
+            "name": "com.cysharp.memorypack",
+            "expression": "",
+            "define": "SAINTSFIELD_MEMORY_PACK"
         }
     ],
     "noEngineReferences": false

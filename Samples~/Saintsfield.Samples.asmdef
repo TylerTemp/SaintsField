@@ -82,7 +82,7 @@
         {
             "name": "com.unity.serialization",
             "expression": "",
-            "define": "SAINTSFIELD_SERIALIZATION"
+            "define": "SAINTSFIELD_UNITY_SERIALIZATION"
         },
         {
             "name": "com.cysharp.unitask",

@@ -9,7 +9,62 @@ namespace SaintsField.Events
         private readonly Action<T0, T1, T2> _call;
 
         public VoidInvoker(MethodInfo method, object target, PersistentArgument[] args, object[] defaults)
-            : base(args, defaults) => _call = (Action<T0, T1, T2>)CreateDelegate(typeof(Action<T0, T1, T2>), method, target);
+            : base(args, defaults)
+        {
+            _call = (Action<T0, T1, T2>)CreateDelegate(typeof(Action<T0, T1, T2>), method, target);
+
+            bool isFixed0 = args[0].callType != PersistentArgument.CallType.Dynamic;
+            bool isFixed1 = args[1].callType != PersistentArgument.CallType.Dynamic;
+            bool isFixed2 = args[2].callType != PersistentArgument.CallType.Dynamic;
+            int dynamicIndex0 = isFixed0 ? -1 : args[0].invokedParameterIndex;
+            int dynamicIndex1 = isFixed1 ? -1 : args[1].invokedParameterIndex;
+            int dynamicIndex2 = isFixed2 ? -1 : args[2].invokedParameterIndex;
+
+            if (isFixed0 && isFixed1 && isFixed2)
+            {
+                FastMode = FastInvokeMode.ZeroDynamic;
+                FastDelegate = (Action)(() =>
+                    _call(GetFixedArgument<T0>(0), GetFixedArgument<T1>(1), GetFixedArgument<T2>(2)));
+            }
+            else if (!isFixed0 && isFixed1 && isFixed2 && dynamicIndex0 >= 0)
+            {
+                FastMode = FastInvokeMode.SingleDynamic;
+                SingleDynamicIndex = dynamicIndex0;
+                FastDelegate = (Action<T0>)(a0 => _call(a0, GetFixedArgument<T1>(1), GetFixedArgument<T2>(2)));
+            }
+            else if (isFixed0 && !isFixed1 && isFixed2 && dynamicIndex1 >= 0)
+            {
+                FastMode = FastInvokeMode.SingleDynamic;
+                SingleDynamicIndex = dynamicIndex1;
+                FastDelegate = (Action<T1>)(a1 => _call(GetFixedArgument<T0>(0), a1, GetFixedArgument<T2>(2)));
+            }
+            else if (isFixed0 && isFixed1 && !isFixed2 && dynamicIndex2 >= 0)
+            {
+                FastMode = FastInvokeMode.SingleDynamic;
+                SingleDynamicIndex = dynamicIndex2;
+                FastDelegate = (Action<T2>)(a2 => _call(GetFixedArgument<T0>(0), GetFixedArgument<T1>(1), a2));
+            }
+            else if (isFixed2 && dynamicIndex0 == 0 && dynamicIndex1 == 1)
+            {
+                FastMode = FastInvokeMode.Direct2;
+                FastDelegate = (Action<T0, T1>)((a0, a1) => _call(a0, a1, GetFixedArgument<T2>(2)));
+            }
+            else if (isFixed1 && dynamicIndex0 == 0 && dynamicIndex2 == 1)
+            {
+                FastMode = FastInvokeMode.Direct2;
+                FastDelegate = (Action<T0, T2>)((a0, a2) => _call(a0, GetFixedArgument<T1>(1), a2));
+            }
+            else if (isFixed0 && dynamicIndex1 == 0 && dynamicIndex2 == 1)
+            {
+                FastMode = FastInvokeMode.Direct2;
+                FastDelegate = (Action<T1, T2>)((a1, a2) => _call(GetFixedArgument<T0>(0), a1, a2));
+            }
+            else if (dynamicIndex0 == 0 && dynamicIndex1 == 1 && dynamicIndex2 == 2)
+            {
+                FastMode = FastInvokeMode.Direct3;
+                FastDelegate = _call;
+            }
+        }
 
         public override void Invoke(object[] e)
         {

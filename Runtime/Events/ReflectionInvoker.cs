@@ -8,42 +8,56 @@ namespace SaintsField.Events
     {
         private readonly MethodInfo _method;
         private readonly object _target;
+        private readonly object[] _reusableValues;
+        private bool _inUse;
 
         public ReflectionInvoker(MethodInfo method, object target, PersistentArgument[] args, object[] defaults)
             : base(args, defaults)
         {
             _method = method;
             _target = target;
+            _reusableValues = args.Length == 0 ? Array.Empty<object>() : new object[args.Length];
+
+            foreach (PersistentArgument argument in args)
+            {
+                if (argument.callType == PersistentArgument.CallType.Dynamic)
+                {
+                    return;
+                }
+            }
+
+            FastMode = FastInvokeMode.ZeroDynamic;
+            FastDelegate = (Action)(() => Invoke(Array.Empty<object>()));
         }
 
         public override void Invoke(object[] eventArguments)
         {
-            object[] values = new object[Arguments.Length];
-            for (int index = 0; index < values.Length; index++)
+            // Nested invocations need their own buffer until MethodInfo.Invoke returns.
+            bool pooled = !_inUse;
+            object[] values = pooled ? _reusableValues : new object[Arguments.Length];
+            _inUse = true;
+            try
             {
-                PersistentArgument argument = Arguments[index];
-                switch (argument.callType)
+                for (int index = 0; index < values.Length; index++)
                 {
-                    case PersistentArgument.CallType.Dynamic:
-                        int eventIndex = argument.invokedParameterIndex;
-                        if (eventIndex < 0 || eventIndex >= eventArguments.Length)
-                        {
-                            return;
-                        }
-                        values[index] = eventArguments[eventIndex];
-                        break;
-                    case PersistentArgument.CallType.Serialized:
-                        values[index] = argument.isUnityObject ? argument.unityObject : argument.SerializeObject;
-                        break;
-                    case PersistentArgument.CallType.OptionalDefault:
-                        values[index] = OptionalDefaults[index];
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException(nameof(argument.callType), argument.callType, null);
+                    (bool found, object value) = TryGetArgument<object>(index, eventArguments);
+                    if (!found)
+                    {
+                        return;
+                    }
+                    values[index] = value;
+                }
+
+                _method.Invoke(_target, values);
+            }
+            finally
+            {
+                if (pooled)
+                {
+                    Array.Clear(values, 0, values.Length);
+                    _inUse = false;
                 }
             }
-
-            _method.Invoke(_target, values);
         }
     }
 }

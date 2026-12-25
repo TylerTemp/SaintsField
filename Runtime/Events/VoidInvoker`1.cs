@@ -9,7 +9,25 @@ namespace SaintsField.Events
         private readonly Action<T0> _call;
 
         public VoidInvoker(MethodInfo method, object target, PersistentArgument[] args, object[] defaults)
-            : base(args, defaults) => _call = (Action<T0>)CreateDelegate(typeof(Action<T0>), method, target);
+            : base(args, defaults)
+        {
+            _call = (Action<T0>)CreateDelegate(typeof(Action<T0>), method, target);
+
+            bool isFixed0 = args[0].callType != PersistentArgument.CallType.Dynamic;
+            int dynamicIndex0 = isFixed0 ? -1 : args[0].invokedParameterIndex;
+
+            if (isFixed0)
+            {
+                FastMode = FastInvokeMode.ZeroDynamic;
+                FastDelegate = (Action)(() => _call(GetFixedArgument<T0>(0)));
+            }
+            else if (dynamicIndex0 >= 0)
+            {
+                FastMode = FastInvokeMode.SingleDynamic;
+                SingleDynamicIndex = dynamicIndex0;
+                FastDelegate = _call;
+            }
+        }
 
         public override void Invoke(object[] e)
         {

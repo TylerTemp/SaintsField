@@ -1,3 +1,15 @@
+#if SAINTSFIELD_SERIALIZATION_MEMORY_PACK   // custom define
+    #define USE_MEMORY_PACK_SERIALIZATION
+#elif SAINTSFIELD_SERIALIZATION_UNITY
+    #define USE_UNITY_SERIALIZATION
+#elif SAINTSFIELD_SERIALIZATION_ODIN_SERIALIZER
+    #define USE_ODIN_SERIALIZER_SERIALIZATION
+#elif SAINTSFIELD_MEMORY_PACK  // package define
+    #define USE_MEMORY_PACK_SERIALIZATION
+#elif SAINTSFIELD_UNITY_SERIALIZATION
+    #define USE_UNITY_SERIALIZATION
+#endif
+
 #if UNITY_2021_3_OR_NEWER
 using System;
 using System.Collections.Generic;
@@ -68,7 +80,13 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
                 property.FindPropertyRelative(nameof(PersistentArgument.invokedParameterIndex));
             SerializedProperty unityObjectProp = property.FindPropertyRelative(nameof(PersistentArgument.unityObject));
             SerializedProperty serializeJsonDataProp =
+#if USE_UNITY_SERIALIZATION
                 property.FindPropertyRelative(nameof(PersistentArgument.serializeJsonData));
+#elif USE_MEMORY_PACK_SERIALIZATION
+                property.FindPropertyRelative(nameof(PersistentArgument.serializeMemoryPack));
+#elif USE_ODIN_SERIALIZER_SERIALIZATION
+                property.FindPropertyRelative(nameof(PersistentArgument.serializeOdinSerializer));
+#endif
 
             Type argumentType = GetArgumentType(property);
             EventArgumentContextIMGUI eventContext = GetEventArgumentContext(property);
@@ -263,20 +281,20 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
 
             if (!TryDrawSerializedPrimitive(rect, property, argumentType, serializeJsonDataProp))
             {
-                GUI.Label(rect, GetSerializedValueDisplay(argumentType, serializeJsonDataProp.stringValue),
+                GUI.Label(rect, GetSerializedValueDisplay(argumentType, serializeJsonDataProp),
                     RichLabelStyle);
             }
         }
 
         private bool TryDrawSerializedPrimitive(Rect rect, SerializedProperty property, Type argumentType,
-            SerializedProperty serializeJsonDataProp)
+            SerializedProperty serializeDataProp)
         {
             if (argumentType == null)
             {
                 return false;
             }
 
-            object currentValue = LoadSerializedValue(argumentType, serializeJsonDataProp.stringValue);
+            object currentValue = LoadSerializedValue(argumentType, serializeDataProp);
             using EditorGUI.ChangeCheckScope changed = new EditorGUI.ChangeCheckScope();
             object newValue;
             if (argumentType == typeof(int))
@@ -327,7 +345,7 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
 
             if (changed.changed)
             {
-                serializeJsonDataProp.stringValue = SerializationUtil.ToJsonType(newValue);
+                SetSerializedValue(serializeDataProp, newValue);
                 property.FindPropertyRelative(nameof(PersistentArgument.isUnityObject)).boolValue = false;
                 NotifyChanged(property);
             }
@@ -335,8 +353,31 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
             return true;
         }
 
-        private static object LoadSerializedValue(Type argumentType, string json)
+        private static void SetSerializedValue(SerializedProperty serializeDataProp, object newValue)
         {
+#if USE_UNITY_SERIALIZATION
+            serializeDataProp.stringValue = SerializationUtil.ToJsonType(newValue);
+#elif USE_MEMORY_PACK_SERIALIZATION
+            byte[] bytes = SerializationUtil.MemoryPackToBytes(newValue);
+            serializeDataProp.arraySize = bytes.Length;
+            for (int index = 0; index < bytes.Length; index++)
+            {
+                serializeDataProp.GetArrayElementAtIndex(index).intValue = bytes[index];
+            }
+#elif USE_ODIN_SERIALIZER_SERIALIZATION
+            byte[] bytes = SerializationUtil.OdinSerializerToBytes(newValue);
+            serializeDataProp.arraySize = bytes.Length;
+            for (int index = 0; index < bytes.Length; index++)
+            {
+                serializeDataProp.GetArrayElementAtIndex(index).intValue = bytes[index];
+            }
+#endif
+        }
+
+        private static object LoadSerializedValue(Type argumentType, SerializedProperty serializeDataProp)
+        {
+#if USE_UNITY_SERIALIZATION
+            string json = serializeDataProp.stringValue;
             if (!string.IsNullOrEmpty(json))
             {
                 try
@@ -347,13 +388,48 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
                 {
                 }
             }
+#elif USE_MEMORY_PACK_SERIALIZATION
+            if (serializeDataProp.arraySize > 0 && argumentType != null)
+            {
+                byte[] bytes = new byte[serializeDataProp.arraySize];
+                for (int index = 0; index < bytes.Length; index++)
+                {
+                    bytes[index] = (byte)serializeDataProp.GetArrayElementAtIndex(index).intValue;
+                }
+
+                try
+                {
+                    return SerializationUtil.MemoryPackFromBytes(argumentType, bytes);
+                }
+                catch (Exception)
+                {
+                }
+            }
+#elif USE_ODIN_SERIALIZER_SERIALIZATION
+            if (serializeDataProp.arraySize > 0)
+            {
+                byte[] bytes = new byte[serializeDataProp.arraySize];
+                for (int index = 0; index < bytes.Length; index++)
+                {
+                    bytes[index] = (byte)serializeDataProp.GetArrayElementAtIndex(index).intValue;
+                }
+
+                try
+                {
+                    return SerializationUtil.OdinSerializerFromBytes(bytes);
+                }
+                catch (Exception)
+                {
+                }
+            }
+#endif
 
             return ActivatorCreateInstance(argumentType);
         }
 
-        private static string GetSerializedValueDisplay(Type argumentType, string json)
+        private static string GetSerializedValueDisplay(Type argumentType, SerializedProperty serializeDataProp)
         {
-            object value = LoadSerializedValue(argumentType, json);
+            object value = LoadSerializedValue(argumentType, serializeDataProp);
             return value == null ? "[Null]" : value.ToString();
         }
 

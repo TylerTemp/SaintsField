@@ -10,13 +10,10 @@ namespace SaintsField.Events
 
         public void Invoke(T0 arg0, T1 arg1, T2 arg2)
         {
-            if (_persistentCalls.Length > 0)
+            object[] fallbackArgs = null;
+            foreach (PersistentCall persistentCall in _persistentCalls)
             {
-                object[] args = { arg0, arg1, arg2 };
-                foreach (PersistentCall persistentCall in _persistentCalls)
-                {
-                    persistentCall.Invoke(args);
-                }
+                persistentCall.Invoke(arg0, arg1, arg2, ref fallbackArgs);
             }
 
             _runtimeCalls?.Invoke(arg0, arg1, arg2);

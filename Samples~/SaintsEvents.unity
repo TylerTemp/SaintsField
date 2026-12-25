@@ -53,7 +53,7 @@ LightmapSettings:
     m_EnableBakedLightmaps: 1
     m_EnableRealtimeLightmaps: 0
   m_LightmapEditorSettings:
-    serializedVersion: 12
+    serializedVersion: 13
     m_Resolution: 2
     m_BakeResolution: 40
     m_AtlasSize: 1024
@@ -76,9 +76,9 @@ LightmapSettings:
     m_PVREnvironmentSampleCount: 256
     m_PVREnvironmentReferencePointCount: 2048
     m_PVRFilteringMode: 1
-    m_PVRDenoiserTypeDirect: 1
-    m_PVRDenoiserTypeIndirect: 1
-    m_PVRDenoiserTypeAO: 1
+    m_PVRDenoiserTypeDirect: 2
+    m_PVRDenoiserTypeIndirect: 2
+    m_PVRDenoiserTypeAO: 2
     m_PVRFilterTypeDirect: 0
     m_PVRFilterTypeIndirect: 0
     m_PVRFilterTypeAO: 0
@@ -277,8 +277,7 @@ MonoBehaviour:
       isStatic: 0
       target: {fileID: 1896239866}
       staticType:
-        _typeNameAndAssembly: SaintsField.Samples.Scripts.SaintsEventExamples.EventNotMatch,
-          today.comes.saintsfield.Samples
+        _typeNameAndAssembly: SaintsField.Samples.Scripts.SaintsEventExamples.EventNotMatch, today.comes.saintsfield.Samples
         _monoScriptGuid: 
       persistentArguments:
       - name: i
@@ -291,6 +290,8 @@ MonoBehaviour:
           _monoScriptGuid: 
         unityObject: {fileID: 0}
         serializeJsonData: 
+        serializeMemoryPack: 
+        serializeOdinSerializer: 
       - name: s
         callType: 0
         isOptional: 0
@@ -301,6 +302,8 @@ MonoBehaviour:
           _monoScriptGuid: 
         unityObject: {fileID: 0}
         serializeJsonData: 
+        serializeMemoryPack: 
+        serializeOdinSerializer: 
       returnType:
         _typeNameAndAssembly: System.Void, mscorlib
         _monoScriptGuid: 
@@ -309,8 +312,7 @@ MonoBehaviour:
       isStatic: 0
       target: {fileID: 1896239866}
       staticType:
-        _typeNameAndAssembly: SaintsField.Samples.Scripts.SaintsEventExamples.EventNotMatch,
-          SaintsField.Samples.SaintsEvent
+        _typeNameAndAssembly: SaintsField.Samples.Scripts.SaintsEventExamples.EventNotMatch, SaintsField.Samples.SaintsEvent
         _monoScriptGuid: 
       persistentArguments: []
       returnType:

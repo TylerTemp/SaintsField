@@ -12,7 +12,7 @@ namespace SaintsField.Events
         {
             foreach (PersistentCall persistentCall in _persistentCalls)
             {
-                persistentCall.Invoke(Array.Empty<object>());
+                persistentCall.Invoke();
             }
 
             _runtimeCalls?.Invoke();
