@@ -32,7 +32,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             Object curValueObj = (Object)curValue;
 
-            GetXPathValuesResult result = GetXPathValues(getByXPathAttributes
+            GetByXPathUtils.GetXPathValuesResult result = GetXPathValues(getByXPathAttributes
                     .Select(xPathAttribute => new XPathResourceInfo
                     {
                         OptimizationPayload = xPathAttribute.OptimizationPayload,

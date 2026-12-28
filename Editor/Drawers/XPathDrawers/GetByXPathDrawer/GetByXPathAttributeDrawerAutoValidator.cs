@@ -11,7 +11,8 @@ using UnityEngine;
 
 namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 {
-    public partial class GetByXPathAttributeDrawer
+    // ReSharper disable once UnusedType.Global
+    public static class GetByXPathAttributeDrawerAutoValidator
     {
         [AutoValidator(typeof(GetByXPathAttribute), ValidateArray = true)]
         [AutoValidator(typeof(GetComponentAttribute), ValidateArray = true)]
@@ -34,17 +35,17 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             return ValidateXPath(propertyAttribute, allAttributes, property, memberInfo, parent,
-                CalcXPathValues, ReadXPathValue, HelperDoSignPropertyCache);
+                GetByXPathUtils.CalcXPathValues, GetByXPathUtils.ReadXPathValue, GetByXPathUtils.HelperDoSignPropertyCache);
         }
 
-        protected delegate GetXPathValuesResult XPathResolver(IReadOnlyList<XPathResourceInfo> resources,
+        public delegate GetByXPathUtils.GetXPathValuesResult XPathResolver(IReadOnlyList<GetByXPathAttributeDrawer.XPathResourceInfo> resources,
             Type expectedType, Type expectedInterface, SerializedProperty property, MemberInfo info, object parent);
 
-        protected static ValidationCheck ValidateXPath(PropertyAttribute propertyAttribute,
+        internal static ValidationCheck ValidateXPath(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes, SerializedProperty property, MemberInfo memberInfo,
             object parent, XPathResolver resolve,
             Func<SerializedProperty, MemberInfo, object, (string error, object value)> readValue,
-            Action<PropertyCache> sign)
+            Action<GetByXPathUtils.PropertyCache> sign)
         {
             // ReSharper disable once UseNegatedPatternInIsExpression
             if(!(propertyAttribute is GetByXPathAttribute getByXPathAttribute))
@@ -59,12 +60,12 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 return null;
             }
 
-            if(NothingSigner(getByXPathAttribute))
+            if(GetByXPathUtils.NothingSigner(getByXPathAttribute))
             {
                 return null;
             }
 
-            (string typeError, Type expectType, Type expectInterface) = GetExpectedTypeOfProp(property, memberInfo);
+            (string typeError, Type expectType, Type expectInterface) = GetByXPathUtils.GetExpectedTypeOfProp(property, memberInfo);
             if (typeError != "")
             {
                 return new ValidationCheck
@@ -73,9 +74,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 };
             }
 
-            GetXPathValuesResult iterResults = resolve(
+            GetByXPathUtils.GetXPathValuesResult iterResults = resolve(
                 getByXPathAttributes
-                    .Select(xPathAttribute => new XPathResourceInfo
+                    .Select(xPathAttribute => new GetByXPathAttributeDrawer.XPathResourceInfo
                     {
                         OptimizationPayload = xPathAttribute.OptimizationPayload,
                         OrXPathInfoList = xPathAttribute.XPathInfoAndList.SelectMany(each => each).ToArray(),
@@ -117,7 +118,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             bool forceReOrder = getByXPathAttributes[0].ForceReOrder;
 
             List<object> processingTargets = new List<object>();
-            List<ProcessPropertyInfo> processingProperties = new List<ProcessPropertyInfo>();
+            List<GetByXPathUtils.ProcessPropertyInfo> processingProperties = new List<GetByXPathUtils.ProcessPropertyInfo>();
 
             // not directly array target
             foreach ((object targetResult, int index) in useResult.WithIndex())
@@ -127,7 +128,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 (SerializedUtils.FieldOrProp fieldOrProp, object fieldParent) =
                     SerializedUtils.GetFieldInfoAndDirectParent(processingProperty);
 
-                PropertyCache propertyCache = new PropertyCache
+                GetByXPathUtils.PropertyCache propertyCache = new GetByXPathUtils.PropertyCache
                 {
                     Error = "",
                     // ReSharper disable once RedundantCast
@@ -147,7 +148,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 }
 
                 processingTargets.Add(targetResult);
-                processingProperties.Add(new ProcessPropertyInfo
+                processingProperties.Add(new GetByXPathUtils.ProcessPropertyInfo
                 (
                     originalValue,
                     propertyCache
@@ -168,7 +169,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                     }
                 }
             }
-            foreach ((object targetResult, ProcessPropertyInfo propertyInfo) in processingTargets.Zip(processingProperties, (targetResult, propertyInfo) => (targetResult, propertyInfo)))
+            foreach ((object targetResult, GetByXPathUtils.ProcessPropertyInfo propertyInfo) in processingTargets.Zip(processingProperties, (targetResult, propertyInfo) => (targetResult, propertyInfo)))
             {
                 propertyInfo.PropertyCache.OriginalValue = propertyInfo.Value;
                 bool fieldIsNull = RuntimeUtil.IsNull(propertyInfo.Value);
@@ -176,7 +177,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 bool targetIsNull = RuntimeUtil.IsNull(targetResult);
                 propertyInfo.PropertyCache.TargetIsNull = targetIsNull;
 
-                propertyInfo.PropertyCache.MisMatch = Mismatch(propertyInfo.Value, targetResult);
+                propertyInfo.PropertyCache.MisMatch = GetByXPathUtils.Mismatch(propertyInfo.Value, targetResult);
 
 
                 if(propertyInfo.PropertyCache.MisMatch)
@@ -198,7 +199,8 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                             validateMessage = $"{property.displayName}({property.propertyPath}): Value mismatch {propertyInfo.Value} -> {targetResult}",
                             Callback = () =>
                             {
-                                if (DoSignPropertyCache(propertyInfo.PropertyCache, true, sign))
+                                // We no longer notice for auto validator
+                                if (GetByXPathUtils.DoSignPropertyCacheAction(propertyInfo.PropertyCache, sign) != string.Empty)
                                 {
                                     propertyInfo.PropertyCache.SerializedProperty.serializedObject.ApplyModifiedProperties();
                                 }

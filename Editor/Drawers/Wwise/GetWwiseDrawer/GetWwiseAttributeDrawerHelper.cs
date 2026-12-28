@@ -64,16 +64,16 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
             return WwiseObjectType.None;
         }
 
-        public static bool HelperGetArraySize(SerializedProperty arrayProperty, FieldInfo info, bool isImGui)
+        public static (bool, string noticeMessage) HelperGetArraySize(SerializedProperty arrayProperty, FieldInfo info, bool isImGui)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
-                return false;
+                return (false, string.Empty);
             }
 
             if (arrayProperty.arraySize > 0)
             {
-                return isImGui;
+                return (isImGui, string.Empty);
             }
 
             string key = arrayProperty.propertyPath;
@@ -86,7 +86,7 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
                 ArrayProperty = arrayProperty,
             };
 
-            if (GetByXPathAttributeDrawer.SharedCache.TryGetValue(key, out GetByXPathAttributeDrawer.GetByXPathGenericCache exists))
+            if (GetByXPathUtils.SharedCache.TryGetValue(key, out GetByXPathAttributeDrawer.GetByXPathGenericCache exists))
             {
                 target = exists;
             }
@@ -94,18 +94,18 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
             (GetByXPathAttribute[] attributes, object parent) = SerializedUtils.GetAttributesAndDirectParent<GetByXPathAttribute>(arrayProperty);
             target.GetByXPathAttributes = attributes;
 
-            if(GetByXPathAttributeDrawer.NothingSigner(target.GetByXPathAttributes[0]))
+            if(GetByXPathUtils.NothingSigner(target.GetByXPathAttributes[0]))
             {
-                return false;
+                return (false, string.Empty);
             }
 
-            (string typeError, Type expectType, Type expectInterface) = GetByXPathAttributeDrawer.GetExpectedTypeOfProp(arrayProperty, info);
+            (string typeError, Type expectType, Type expectInterface) = GetByXPathUtils.GetExpectedTypeOfProp(arrayProperty, info);
 
             // Debug.Log($"array expectType={expectType}");
 
             if (typeError != "")
             {
-                return false;
+                return (false, string.Empty);
             }
 
             target.ExpectedType = expectType;
@@ -120,7 +120,7 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
 #endif
                 Type rawType = ReflectUtils.GetElementType(info.FieldType);
 
-                GetByXPathAttributeDrawer.GetXPathValuesResult iterResults = GetWwiseAttributeDrawer.CalcXPathValues(
+                GetByXPathUtils.GetXPathValuesResult iterResults = GetWwiseAttributeDrawer.CalcXPathValues(
                     GetWwiseObjectType(rawType),
                     target.GetByXPathAttributes
                         .Select(xPathAttribute => new GetByXPathAttributeDrawer.XPathResourceInfo
@@ -141,9 +141,11 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
 
             if (expandedResults.Count == 0)
             {
-                return true;
+                return (true, string.Empty);
             }
             GetByXPathAttribute getByXPathAttribute = target.GetByXPathAttributes[0];
+
+            List<string> messages = new List<string>();
 
             if (arrayProperty.arraySize != 0 && arrayProperty.arraySize < expandedResults.Count && !getByXPathAttribute.AutoResignToNull)
             {
@@ -152,8 +154,8 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
             {
                 int originalLength = arrayProperty.arraySize;
                 arrayProperty.arraySize = expandedResults.Count;
-                Toast.Success(
-                    $"Array {arrayProperty.displayName} length {originalLength} -> {arrayProperty.arraySize}");
+                string message = $"{arrayProperty.displayName} length {originalLength} -> {arrayProperty.arraySize}";
+                messages.Add(message);
 #if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_GET_BY_XPATH
                 Debug.Log($"#GetByXPath# Helper: Adjust array {arrayProperty.displayName} to length {arrayProperty.arraySize}");
 #endif
@@ -183,14 +185,14 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
                         Debug.LogException(e);
 #endif
 
-                        return false;
+                        return (false, string.Join("\n", messages));
                     }
 
                     (SerializedUtils.FieldOrProp fieldOrProp, object fieldParent) =
                         SerializedUtils.GetFieldInfoAndDirectParent(processingProperty);
-                    GetByXPathAttributeDrawer.PropertyCache propertyCache
+                    GetByXPathUtils.PropertyCache propertyCache
                         = target.IndexToPropertyCache[propertyCacheKey]
-                            = new GetByXPathAttributeDrawer.PropertyCache
+                            = new GetByXPathUtils.PropertyCache
                             {
                                 // ReSharper disable once RedundantCast
                                 MemberInfo = fieldOrProp.IsField ? (MemberInfo)fieldOrProp.FieldInfo : fieldOrProp.PropertyInfo,
@@ -209,13 +211,15 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
                     Debug.Log($"#GetByXPath# Helper: Sign {propertyCache.SerializedProperty.propertyPath} from {propertyCache.OriginalValue} to {propertyCache.TargetValue}");
 #endif
 
-                    bool canSign = GetByXPathAttributeDrawer.HelperPreDoSignPropertyCache(propertyCache, true);
+                    bool canSign = GetByXPathUtils.HelperPreDoSignPropertyCache(propertyCache);
 
                     // ReSharper disable once InvertIf
                     if (canSign)
                     {
+                        string msg = GetByXPathUtils.GetToastMessage(propertyCache);
+                        messages.Add(msg);
                         GetWwiseAttributeDrawer.HelperDoSignPropertyCache(propertyCache);
-                        GetByXPathAttributeDrawer.HelperPostDoSignPropertyCache(propertyCache);
+                        GetByXPathUtils.HelperPostDoSignPropertyCache(propertyCache);
                         propertyCache.SerializedProperty.serializedObject.ApplyModifiedProperties();
                     }
                 }
@@ -227,9 +231,9 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
             }
 
 
-            GetByXPathAttributeDrawer.SharedCache[key] = target;
+            GetByXPathUtils.SharedCache[key] = target;
 
-            return isImGui;
+            return (isImGui, string.Join("\n", messages));
         }
     }
 }

@@ -19,7 +19,13 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
         protected bool CheckArraySizeAttribute(PreCheckResult preCheckResult)
         {
             bool changed = false;
-            (int min, int max) arraySize = preCheckResult.ArraySize;
+            (int min, int max, string notice) arraySize = preCheckResult.ArraySize;
+
+            if (arraySize.notice != null)
+            {
+                Toast.Success(arraySize.notice);
+            }
+
             if(arraySize.min > 0 && FieldWithInfo.SerializedProperty.arraySize < arraySize.min)
             {
                 changed = true;

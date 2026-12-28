@@ -207,7 +207,12 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
 
         protected virtual PreCheckResult OnUpdateUIToolKit(VisualElement root)
         {
-            return UpdatePreCheckUIToolkitInternal(FieldWithInfo, root);
+            PreCheckResult info = UpdatePreCheckUIToolkitInternal(FieldWithInfo, root);
+            if (info.ArraySize.message != string.Empty)
+            {
+                Toast.Success(info.ArraySize.message, element: root);
+            }
+            return info;
         }
 
         // protected PreCheckResult HelperOnUpdateUIToolKitRawBase()

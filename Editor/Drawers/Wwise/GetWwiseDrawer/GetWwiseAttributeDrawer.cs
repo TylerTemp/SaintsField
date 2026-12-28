@@ -27,7 +27,7 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
             IReadOnlyList<UnityEngine.PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
-            return ValidateXPath(propertyAttribute, allAttributes, property, memberInfo, parent,
+            return GetByXPathAttributeDrawerAutoValidator.ValidateXPath(propertyAttribute, allAttributes, property, memberInfo, parent,
                 ResolveWwiseValues, ReadWwiseValue, HelperDoSignPropertyCache);
         }
 
@@ -91,12 +91,12 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
                 : (true, $"Expect Wwise object, get {info.FieldType}({wwiseProperty.propertyType})", null);
         }
 
-        protected override void ActualSignPropertyCache(PropertyCache propertyCache)
+        protected override void ActualSignPropertyCache(GetByXPathUtils.PropertyCache propertyCache)
         {
             HelperDoSignPropertyCache(propertyCache);
         }
 
-        public static void HelperDoSignPropertyCache(PropertyCache propertyCache)
+        public static void HelperDoSignPropertyCache(GetByXPathUtils.PropertyCache propertyCache)
         {
             // Debug.Log($"Do Sign {propertyCache}");
             UnityEngine.Object targetValue = (UnityEngine.Object)propertyCache.TargetValue;
@@ -172,13 +172,13 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
             return ($"Unsupported type {value?.GetType()}", null);
         }
 
-        protected override GetXPathValuesResult GetXPathValues(IReadOnlyList<XPathResourceInfo> andXPathInfoList, Type expectedType, Type expectedInterface,
+        protected override GetByXPathUtils.GetXPathValuesResult GetXPathValues(IReadOnlyList<XPathResourceInfo> andXPathInfoList, Type expectedType, Type expectedInterface,
             SerializedProperty property, MemberInfo info, object parent)
         {
             return ResolveWwiseValues(andXPathInfoList, expectedType, expectedInterface, property, info, parent);
         }
 
-        private static GetXPathValuesResult ResolveWwiseValues(IReadOnlyList<XPathResourceInfo> andXPathInfoList,
+        private static GetByXPathUtils.GetXPathValuesResult ResolveWwiseValues(IReadOnlyList<XPathResourceInfo> andXPathInfoList,
             Type expectedType, Type expectedInterface, SerializedProperty property, MemberInfo info, object parent)
         {
             return CalcXPathValues(GetWwiseAttributeDrawerHelper.GetWwiseObjectType(expectedType), andXPathInfoList, expectedType, expectedInterface, property, info, parent);
@@ -379,7 +379,7 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
         }
 #endif
 
-        public static GetXPathValuesResult CalcXPathValues(WwiseObjectType wwiseObjectType, IReadOnlyList<XPathResourceInfo> andXPathInfoList, Type expectedType, Type expectedInterface, SerializedProperty property, MemberInfo info, object parent)
+        public static GetByXPathUtils.GetXPathValuesResult CalcXPathValues(WwiseObjectType wwiseObjectType, IReadOnlyList<XPathResourceInfo> andXPathInfoList, Type expectedType, Type expectedInterface, SerializedProperty property, MemberInfo info, object parent)
         {
             AkWwiseProjectData wwiseData = AkWwiseProjectInfo.GetData();
             // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
@@ -462,12 +462,12 @@ namespace SaintsField.Editor.Drawers.Wwise.GetWwiseDrawer
             }
 
             return anyResult
-                ? new GetXPathValuesResult
+                ? new GetByXPathUtils.GetXPathValuesResult
                 {
                     XPathError = "",
                     Results = finalResultsCollected.SelectMany(each => each),
                 }
-                : new GetXPathValuesResult
+                : new GetByXPathUtils.GetXPathValuesResult
                 {
                     XPathError = string.Join("\n", errors),
                     Results = Array.Empty<object>(),

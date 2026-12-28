@@ -15,7 +15,7 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
     public partial class ListDrawerSettingsRenderer
     {
         private SerializedListElement _element;
-        private (int min, int max) _sizeLimits = (-1, -1);
+        private (int min, int max, string message) _sizeLimits = (-1, -1, string.Empty);
 
         protected override (VisualElement target, bool needUpdate) CreateSerializedUIToolkit()
         {
@@ -35,7 +35,7 @@ namespace SaintsField.Editor.Playa.Renderer.ListDrawerSettings
             _element = new SerializedListElement(property, elementType, property.displayName, settings,
                 (item, index) => CreateListItem(item, elementAttributes, index),
                 SerializedListUtils.CreateExtraSearch(property, elementType, FieldWithInfo.Targets[0], settings.ExtraSearch),
-                () => configuredLimits?.Invoke() ?? _sizeLimits);
+                () => configuredLimits?.Invoke() ?? (_sizeLimits.min, _sizeLimits.max));
 
             SearchFuncUIToolkit = text =>
             {

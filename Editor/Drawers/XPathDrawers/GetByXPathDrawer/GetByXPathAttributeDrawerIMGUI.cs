@@ -81,7 +81,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 return 0;
             }
 
-            if (!SharedCache.TryGetValue(key, out GetByXPathGenericCache genericCache))
+            if (!GetByXPathUtils.SharedCache.TryGetValue(key, out GetByXPathGenericCache genericCache))
             {
                 return pickerWidth;
             }
@@ -91,7 +91,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 return 0;
             }
 
-            if (NothingSigner(getByXPathAttribute))
+            if (GetByXPathUtils.NothingSigner(getByXPathAttribute))
             {
                 return pickerWidth;
             }
@@ -102,7 +102,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
 
             if (!TryGetPropertyIndex(property, out int propertyIndex) ||
-                !genericCache.IndexToPropertyCache.TryGetValue(propertyIndex, out PropertyCache propertyCache))
+                !genericCache.IndexToPropertyCache.TryGetValue(propertyIndex, out GetByXPathUtils.PropertyCache propertyCache))
             {
                 return pickerWidth;
             }
@@ -153,7 +153,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
 
             if (genericCache.Error != "" ||
-                !genericCache.IndexToPropertyCache.TryGetValue(propertyIndex, out PropertyCache propertyCache) ||
+                !genericCache.IndexToPropertyCache.TryGetValue(propertyIndex, out GetByXPathUtils.PropertyCache propertyCache) ||
                 propertyCache.Error != "")
             {
                 return false;
@@ -163,7 +163,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             Rect pickerRect = position;
             bool willDraw = false;
 
-            if (!NothingSigner(firstAttr) && propertyCache.MisMatch && firstAttr.UseResignButton)
+            if (!GetByXPathUtils.NothingSigner(firstAttr) && propertyCache.MisMatch && firstAttr.UseResignButton)
             {
                 willDraw = true;
                 (Rect actionButtonRect, Rect remainingRect) = RectUtils.SplitWidthRect(position, SingleLineHeight);
@@ -236,9 +236,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
 
             bool created = false;
-            if (!SharedCache.TryGetValue(key, out GetByXPathGenericCache genericCache))
+            if (!GetByXPathUtils.SharedCache.TryGetValue(key, out GetByXPathGenericCache genericCache))
             {
-                SharedCache[key] = genericCache = new GetByXPathGenericCache
+                GetByXPathUtils.SharedCache[key] = genericCache = new GetByXPathGenericCache
                 {
                     Error = "",
                     GetByXPathAttributes = allAttributes.OfType<GetByXPathAttribute>().ToArray(),
@@ -265,7 +265,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             GetByXPathStatusIMGUI status = new GetByXPathStatusIMGUI();
             void ProjectChangedHandler()
             {
-                if (!SharedCache.TryGetValue(key, out GetByXPathGenericCache cache))
+                if (!GetByXPathUtils.SharedCache.TryGetValue(key, out GetByXPathGenericCache cache))
                 {
                     return;
                 }
@@ -285,7 +285,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             {
                 SaintsEditorApplicationChanged.OnAnyEvent.RemoveListener(status.ProjectChangedHandler);
                 InfoCacheIMGUI.Remove(key);
-                SharedCache.Remove(key);
+                GetByXPathUtils.SharedCache.Remove(key);
             });
         }
 
@@ -300,11 +300,14 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
 
             UpdateSharedCacheSource(genericCache, property, info);
-            UpdateSharedCacheSetValue(genericCache, isFirstTime, property);
+            foreach (string msg in UpdateSharedCacheSetValue(genericCache, isFirstTime, property))
+            {
+                Toast.Success(msg);
+            }
         }
 
         private bool DrawPicker(GetByXPathAttribute firstAttr, GetByXPathGenericCache genericCache, Rect position,
-            SerializedProperty property, PropertyCache propertyCache, FieldInfo info)
+            SerializedProperty property, GetByXPathUtils.PropertyCache propertyCache, FieldInfo info)
         {
             if (!firstAttr.UsePickerButton)
             {
@@ -322,7 +325,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             return true;
         }
 
-        private void SignPickedValue(SerializedProperty property, PropertyCache propertyCache, object newValue)
+        private void SignPickedValue(SerializedProperty property, GetByXPathUtils.PropertyCache propertyCache, object newValue)
         {
             object oldValue = propertyCache.TargetValue;
             if (Util.GetIsEqual(oldValue, newValue))
@@ -332,7 +335,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             propertyCache.TargetValue = newValue;
             propertyCache.TargetIsNull = RuntimeUtil.IsNull(newValue);
-            if (DoSignPropertyCache(propertyCache, false))
+            if (DoSignPropertyCache(propertyCache) != string.Empty)
             {
                 propertyCache.SerializedProperty.serializedObject.ApplyModifiedProperties();
                 TriggerChangedIMGUI(property, newValue);
@@ -343,9 +346,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             propertyCache.TargetIsNull = RuntimeUtil.IsNull(oldValue);
         }
 
-        private void SignPropertyAndNotify(SerializedProperty property, PropertyCache propertyCache)
+        private void SignPropertyAndNotify(SerializedProperty property, GetByXPathUtils.PropertyCache propertyCache)
         {
-            if (!DoSignPropertyCache(propertyCache, false))
+            if (DoSignPropertyCache(propertyCache) == string.Empty)
             {
                 return;
             }
@@ -397,7 +400,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
 
             if (!TryGetKey(property, out string key) ||
-                !SharedCache.TryGetValue(key, out GetByXPathGenericCache genericCache))
+                !GetByXPathUtils.SharedCache.TryGetValue(key, out GetByXPathGenericCache genericCache))
             {
                 return "";
             }
@@ -409,7 +412,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             if (!IsFirstAttribute(genericCache, saintsAttribute) ||
                 !TryGetPropertyIndex(property, out int propertyIndex) ||
-                !genericCache.IndexToPropertyCache.TryGetValue(propertyIndex, out PropertyCache propertyCache))
+                !genericCache.IndexToPropertyCache.TryGetValue(propertyIndex, out GetByXPathUtils.PropertyCache propertyCache))
             {
                 return "";
             }

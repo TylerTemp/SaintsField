@@ -224,6 +224,7 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
         protected override PreCheckResult OnUpdateUIToolKit(VisualElement root)
         {
             PreCheckResult preCheckResult = base.OnUpdateUIToolKit(root);
+
             if (_container == null)
             {
                 return preCheckResult;

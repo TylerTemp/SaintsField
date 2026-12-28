@@ -11,9 +11,9 @@ using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 {
-    public partial class GetByXPathAttributeDrawer
+    public partial class GetByXPathAttributeDrawerTargetGetterOptimization
     {
-        private static (string error, bool hasElement, IEnumerable<object> results) GetXPathByOptimized(OptimizationPayload optimizationPayload, SerializedProperty property, MemberInfo info)
+        public static (string error, bool hasElement, IEnumerable<object> results) GetXPathByOptimized(OptimizationPayload optimizationPayload, SerializedProperty property, MemberInfo info)
         {
             // ReSharper disable once ConvertSwitchStatementToSwitchExpression
             switch (optimizationPayload)
@@ -39,7 +39,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
         private static (string error, bool hasElement, IEnumerable<object>  results) GetComponentOptimized(Type compType, SerializedProperty property, MemberInfo info)
         {
-            (string error, Type fieldType, Type interfaceType) = GetExpectedTypeOfProp(property, info);
+            (string error, Type fieldType, Type interfaceType) = GetByXPathUtils.GetExpectedTypeOfProp(property, info);
             if (error != "")
             {
                 return (error, false, null);
@@ -118,7 +118,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
 #endif
 
-            (string error, Type fieldType, Type interfaceType) = GetExpectedTypeOfProp(property, info);
+            (string error, Type fieldType, Type interfaceType) = GetByXPathUtils.GetExpectedTypeOfProp(property, info);
             if (error != "")
             {
                 return (error, false, null);
@@ -171,7 +171,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                     foreach (Transform trans in allGo)
                     {
                         GameObject eachGo = trans.gameObject;
-                        if (!PrefabCanSignCheck(property.serializedObject.targetObject, eachGo))
+                        if (!GetByXPathUtils.PrefabCanSignCheck(property.serializedObject.targetObject, eachGo))
                         {
                             continue;
                         }
@@ -189,7 +189,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                     }
 
                     results.AddRange(components
-                        .Where(each => PrefabCanSignCheck(property.serializedObject.targetObject, each))
+                        .Where(each => GetByXPathUtils.PrefabCanSignCheck(property.serializedObject.targetObject, each))
                         .SelectMany(each => SceneFilterComponent(each, type, fieldType))
                     );
                 }
@@ -233,7 +233,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
         private static (string error, bool hasElement, IEnumerable<object> results) GetPrefabWithComponentOptimized(Type compType, SerializedProperty property, MemberInfo info)
         {
-            (string error, Type fieldType, Type interfaceType) = GetExpectedTypeOfProp(property, info);
+            (string error, Type fieldType, Type interfaceType) = GetByXPathUtils.GetExpectedTypeOfProp(property, info);
             if (error != "")
             {
                 return (error, false, null);
@@ -310,7 +310,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
         private static (string error, bool hasElement, IEnumerable<object> results) GetScriptableObjectOptimized(string pathSuffix, SerializedProperty property, MemberInfo info)
         {
-            (string error, Type fieldType, Type interfaceType) = GetExpectedTypeOfProp(property, info);
+            (string error, Type fieldType, Type interfaceType) = GetByXPathUtils.GetExpectedTypeOfProp(property, info);
             if (error != "")
             {
                 return (error, false, null);
@@ -347,7 +347,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
         private static (string error, bool hasElement, IEnumerable<object> results) GetComponentInChildrenOptimized(Type compType, bool includeInactive, bool excludeSelf, SerializedProperty property, MemberInfo info)
         {
-            (string error, Type fieldType, Type interfaceType) = GetExpectedTypeOfProp(property, info);
+            (string error, Type fieldType, Type interfaceType) = GetByXPathUtils.GetExpectedTypeOfProp(property, info);
             if (error != "")
             {
                 return (error, false, null);
@@ -470,7 +470,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
         private static (string error, bool hasElement, IEnumerable<object> results) GetComponentInParentsOptimized(Type compType, bool includeInactive, bool excludeSelf, int limit, SerializedProperty property, MemberInfo info)
         {
-            (string error, Type fieldType, Type interfaceType) = GetExpectedTypeOfProp(property, info);
+            (string error, Type fieldType, Type interfaceType) = GetByXPathUtils.GetExpectedTypeOfProp(property, info);
             if (error != "")
             {
                 return (error, false, null);
@@ -501,7 +501,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             List<Component> componentsInParents = new List<Component>();
 
             Transform prefabRootTrans = null;
-            (bool hasRoot, GameObject prefabRoot) = GetPrefabRoot();
+            (bool hasRoot, GameObject prefabRoot) = GetByXPathUtils.GetPrefabRoot();
             if (hasRoot)
             {
                 prefabRootTrans = prefabRoot.transform;
@@ -588,7 +588,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             // UnityEngine.Object result = componentInParent;
             // Debug.Log($"fieldType={fieldType}, type={type}, propPath={targetProperty.propertyPath}");
-            foreach (Component componentInParent in componentsInParents.Where(each => PrefabCanSignCheck(property.serializedObject.targetObject, each)))
+            foreach (Component componentInParent in componentsInParents.Where(each => GetByXPathUtils.PrefabCanSignCheck(property.serializedObject.targetObject, each)))
             {
                 if (isGameObject && fieldType.IsInstanceOfType(componentInParent.gameObject))
                 {
@@ -621,7 +621,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
         private static (string error, bool hasElement, IEnumerable<object> results) GetInSiblingsOptimized(bool includeInactive, Type compType, SerializedProperty property, MemberInfo info)
         {
-            (string error, Type fieldType, Type interfaceType) = GetExpectedTypeOfProp(property, info);
+            (string error, Type fieldType, Type interfaceType) = GetByXPathUtils.GetExpectedTypeOfProp(property, info);
             if (error != "")
             {
                 return (error, false, null);
@@ -694,7 +694,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             // UnityEngine.Object result = componentInParent;
             // Debug.Log($"fieldType={fieldType}, type={type}, propPath={targetProperty.propertyPath}");
-            foreach (Component componentInParent in fineComponents.Where(each => PrefabCanSignCheck(property.serializedObject.targetObject, each)))
+            foreach (Component componentInParent in fineComponents.Where(each => GetByXPathUtils.PrefabCanSignCheck(property.serializedObject.targetObject, each)))
             {
                 if (isGameObject && fieldType.IsInstanceOfType(componentInParent.gameObject))
                 {

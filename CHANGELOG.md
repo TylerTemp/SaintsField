@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.33.5 ##
+
+1.  Fix: Auto Getter Toast got the wrong window when clicking from hierarchy window
+
 ## 5.33.4 ##
 
 1.  Fix: SaintsEvent now allows you to pick a backend from `Momory Pack`, `Odin Serializer` or `Unity Serialization`.

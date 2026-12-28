@@ -42,11 +42,12 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
             public readonly bool IsShown;
             public readonly bool IsDisabled;
             // public int ArraySize;  // NOTE: -1=No Limit, 0=0, 1=More Than 0
-            public readonly (int min, int max) ArraySize;
+            public readonly (int min, int max, string message) ArraySize;
             public readonly bool HasRichLabel;
             public readonly string RichLabelXml;
 
-            public PreCheckResult(string error, bool isShown, bool isDisabled, (int min, int max) arraySize,
+            // ReSharper disable once ConvertToPrimaryConstructor
+            public PreCheckResult(string error, bool isShown, bool isDisabled, (int min, int max, string message) arraySize,
                 bool hasRichLabel, string richLabelXml)
             {
                 Error = error;
@@ -104,11 +105,12 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
         {
             if (fieldWithInfo.PlayaAttributes == null)
             {
-                return new PreCheckResult("", true, false, (-1, -1), false, "");
+                return new PreCheckResult("", true, false, (-1, -1, string.Empty), false, "");
             }
 
             List<ToggleCheckInfo> preCheckInternalInfos = new List<ToggleCheckInfo>(fieldWithInfo.PlayaAttributes.Count);
-            (int, int) arraySize = (-1, -1);
+            (int min, int max, string message) arraySize = (-1, -1, string.Empty);
+            List<string> arraySizeMessages = null;
 
             // object parent = fieldWithInfo.Targets[0];
             // object parent = GetRefreshedTarget(FieldWithInfo, FieldWithInfo.Targets[0]).useTarget;
@@ -146,11 +148,24 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                         if(SerializedUtils.IsOk(fieldWithInfo.SerializedProperty))
                         {
                             // ReSharper disable once ArrangeRedundantParentheses
-                            arraySize = (fieldWithInfo.SerializedProperty.propertyType == SerializedPropertyType.Generic
-                                         && fieldWithInfo.SerializedProperty.isArray)
-                                ? GetArraySize(arraySizeAttribute, fieldWithInfo.SerializedProperty,
-                                    fieldWithInfo.FieldInfo, fieldWithInfo.Targets[0], isImGui)
-                                : (-1, -1);
+                            if (fieldWithInfo.SerializedProperty.propertyType == SerializedPropertyType.Generic
+                                && fieldWithInfo.SerializedProperty.isArray)
+                            {
+                                (int min, int max, string noticeMessage) result = GetArraySize(arraySizeAttribute,
+                                    fieldWithInfo.SerializedProperty, fieldWithInfo.FieldInfo,
+                                    fieldWithInfo.Targets[0], isImGui);
+                                if (result.min != -1 || result.max != -1)
+                                {
+                                    arraySize.min = result.min;
+                                    arraySize.max = result.max;
+                                }
+
+                                if (!string.IsNullOrEmpty(result.noticeMessage))
+                                {
+                                    arraySizeMessages ??= new List<string>();
+                                    arraySizeMessages.Add(result.noticeMessage);
+                                }
+                            }
                         }
                         break;
                 }
@@ -204,21 +219,27 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 }
             }
 
+            if (arraySizeMessages != null)
+            {
+                arraySize.message = string.Join("\n", arraySizeMessages);
+            }
+
             return new PreCheckResult(string.Join("\n", errors), showIfResult, disableIfResult, arraySize, hasRichLabel, richLabelXml);
         }
 
         private bool _getByXPathKeepUpdate = true;
 
-        private (int min, int max) GetArraySize(IPlayaArraySizeAttribute genArraySizeAttribute, SerializedProperty property, FieldInfo info, object parent, bool isImGui)
+        private (int min, int max, string noticeMessage) GetArraySize(IPlayaArraySizeAttribute genArraySizeAttribute, SerializedProperty property, FieldInfo info, object parent, bool isImGui)
         {
             switch (genArraySizeAttribute)
             {
 #pragma warning disable 0618
                 case PlayaArraySizeAttribute playaArraySizeAttribute:
-                    return (playaArraySizeAttribute.Size, playaArraySizeAttribute.Size);
+                    return (playaArraySizeAttribute.Size, playaArraySizeAttribute.Size, string.Empty);
 #pragma warning restore 0618
                 case ArraySizeAttribute arraySizeAttribute:
                 {
+                    // ReSharper disable once UnusedVariable
                     (string error, bool _, int min, int max) = ArraySizeAttributeDrawer.GetMinMax(arraySizeAttribute, property, info, parent);
 #if SAINTSFIELD_DEBUG
                     if (error != "")
@@ -226,7 +247,7 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                         Debug.LogError(error);
                     }
 #endif
-                    return (min, max);
+                    return (min, max, string.Empty);
                 }
 #if SAINTSFIELD_WWISE
                 // ReSharper disable once RedundantDiscardDesignation
@@ -234,90 +255,32 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 {
                     if (!_getByXPathKeepUpdate)
                     {
-                        return (-1, -1);
+                        return (-1, -1, string.Empty);
                     }
-                    _getByXPathKeepUpdate = GetWwiseAttributeDrawerHelper.HelperGetArraySize(property, info, isImGui);
+                    (_getByXPathKeepUpdate, string noticeMessage) = GetWwiseAttributeDrawerHelper.HelperGetArraySize(property, info, isImGui);
+                    return (-1, -1, noticeMessage);
                 }
-                    return (-1, -1);
 #endif
                 // ReSharper disable once RedundantDiscardDesignation
                 case GetByXPathAttribute _:
                 {
                     if (!_getByXPathKeepUpdate)
                     {
-                        return (-1, -1);
+                        return (-1, -1, string.Empty);
                     }
-                    _getByXPathKeepUpdate = GetByXPathAttributeDrawer.HelperGetArraySize(property, info, isImGui);
+
+                    (_getByXPathKeepUpdate, string noticeMessage) = GetByXPathUtils.HelperGetArraySize(property, info, isImGui);
+                    return (-1, -1, noticeMessage);
                 }
-                    return (-1, -1);
+
                 default:
-                    return (-1, -1);
+                    return (-1, -1, string.Empty);
             }
         }
 
-//         protected IReadOnlyList<object> GetFreshTargets()
-//         {
-//             bool isStruct = ReflectUtils.TypeIsStruct(FieldWithInfo.Targets[0].GetType());
-//             if (!isStruct || FieldWithInfo.TargetParent == null || FieldWithInfo.TargetMemberInfo == null)
-//             {
-//                 return FieldWithInfo.Targets;
-//             }
-//
-//             List<object> refreshedTargets = new List<object>(FieldWithInfo.Targets.Count);
-//             foreach (var target in FieldWithInfo.Targets)
-//             {
-//                 switch (FieldWithInfo.TargetMemberInfo)
-//                 {
-//                     case FieldInfo fieldInfo:
-//                     {
-//                         try
-//                         {
-//                             object useTarget = fieldInfo.GetValue(FieldWithInfo.TargetParent);
-//                             if (FieldWithInfo.TargetMemberIndex != -1)
-//                             {
-//                                 useTarget = GetCollectionIndex(useTarget, FieldWithInfo.TargetMemberIndex);
-//                             }
-//                             refreshedTargets.Add(useTarget);
-//                             // Debug.Log($"useTarget={useTarget}");
-//                         }
-//                         catch (Exception e)
-//                         {
-// #if SAINTSFIELD_DEBUG
-//                             Debug.LogException(e);
-// #endif
-//                             refreshedTargets.Add(target);
-//                         }
-//                     }
-//                         break;
-//                     case PropertyInfo propertyInfo:
-//                     {
-//                         if (propertyInfo.CanRead)
-//                         {
-//                             try
-//                             {
-//                                 object useTarget = propertyInfo.GetValue(FieldWithInfo.TargetParent);
-//                                 if (FieldWithInfo.TargetMemberIndex != -1)
-//                                 {
-//                                     useTarget = GetCollectionIndex(useTarget, FieldWithInfo.TargetMemberIndex);
-//                                 }
-//                                 refreshedTargets.Add(useTarget);
-//                             }
-//                             catch (Exception e)
-//                             {
-// #if SAINTSFIELD_DEBUG
-//                                 Debug.LogException(e);
-// #endif
-//                             }
-//                         }
-//                     }
-//                         break;
-//                 }
-//             }
-//         }
-//
-        // This is wrapped inside try-catch already
         protected static object GetCollectionIndex(object collectionInfo, int targetMemberIndex)
         {
+            // ReSharper disable once ConvertSwitchStatementToSwitchExpression
             switch (collectionInfo)
             {
                 case Array arr:
