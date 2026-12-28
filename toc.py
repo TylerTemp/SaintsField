@@ -203,6 +203,8 @@ def get_first_change_log(changelog):
 
 with open(os.path.join(os.path.dirname(__file__), 'Packages', 'today.comes.saintsfield', 'README.md'), 'w', encoding='utf-8') as main_readme:
 
+    main_readme.write("<!-- Don't edit this file. Edit Docs~/ instead -->\n\n")
+
     with open(readme_home_path, 'r', encoding='utf-8') as home:
         main_readme.write(home.read())
         main_readme.write('\n')
