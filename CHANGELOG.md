@@ -3,6 +3,7 @@
 ## 5.33.5 ##
 
 1.  Fix: Auto Getter Toast got the wrong window when clicking from hierarchy window
+2.  Fix: `ReferencePicker`/`TypeReference` failed if the target type is nested under another class/struct
 
 ## 5.33.4 ##
 

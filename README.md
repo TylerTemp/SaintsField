@@ -113,11 +113,10 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.33.4**
+**5.33.5**
 
-1.  Fix: SaintsEvent now allows you to pick a backend from `Momory Pack`, `Odin Serializer` or `Unity Serialization`.
-    I dont write a migration script. If you need to migrate backend data, plz open an issue.
-2.  Improve: a bit proformance improve on SaintsEvent invoke
+1.  Fix: Auto Getter Toast got the wrong window when clicking from hierarchy window
+2.  Fix: `ReferencePicker`/`TypeReference` failed if the target type is nested under another class/struct
 
 ## Usage ##
 
