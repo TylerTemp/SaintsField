@@ -11152,6 +11152,24 @@ which means
 
 The `Child1` will be looked from the directly children of current GameObject, and then the `Content` in `Child1`
 
+With syntax mentioned before, for case you need to make a script work accordingly on different scenes:
+
+```csharp
+using SaintsField
+    
+[GetByXPath("scene::[@{name} = Example]//ExampleSpecialNode")]  // search when scene is Example
+[GetByXPath("scene::[@{name} = SaintsEditorExample]//ExampleOfEditorNode")]  // search when scene is SaintsEditorExample
+public GameObject go;
+```
+
+And surely, you can check if the target is in some scene and filtering out
+
+```csharp
+[GetByXPath("./OneName[@{scene.name} = Example]")]  // for Example scene we looking for OneName
+[GetByXPath("./OtherName[@{scene.name} = SaintsEditorExample]")]  // for SaintsEditorExample scene we looking for OtherName
+public Transform goScene;
+```
+
 #### Callback ####
 
 For all callback related parameter like `ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `RequiredIf`, `FieldShowIf`, `FieldHideIf`, `FieldEnableIf`, `FieldDisableIf`,
@@ -11230,6 +11248,14 @@ namespace SaintsField.Samples.Scripts
 ```
 
 You can skip the `namespace` part. And if you also skip the `type` part, we'll try to find the callback from the current type first, then search all types in the current assembly, and finally search all types in all assemblies.
+
+It's very powerful to condition by scene name etc. For case that a script need to work in different scene with different validator:
+
+```csharp
+[RequiredIf("scene::[@{name} = Example]")]  // This is required if in scene Example
+[DisableIf("scene::[@{name} = SaintsEditorExample]")]  // This is disabled if in scene SaintsEditorExample 
+public GameObject callbackCheck;
+```
 
 ### Syntax for Show/Hide/Enable/Disable/Required-If ###
 

@@ -37,6 +37,7 @@ Read the section and its subsections. Stop at the next heading of the same or a 
 | Find the cause of missing Inspector features | `SaintsEditor` → `Overview` and `Setup` |
 | Serialize custom data | `Extended Serialization` |
 | Easy trigger + Debugging | `ShowInInspector`, `Button` |
+| Auto Assign for human working flow friendly | `Saints XPath-like Syntax` |
 
 ## Apply the instructions
 
