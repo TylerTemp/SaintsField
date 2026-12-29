@@ -41,17 +41,15 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
                     _containerTree = Util.LoadResource<VisualTreeAsset>("UIToolkit/SaintsEvent/SaintsEventContainer.uxml");
                 }
 
-                TemplateContainer element = _containerTree.CloneTree();
+                _containerTree.CloneTree(this);
 
-                _container = element.Q<VisualElement>("saints-event-container");
+                _container = this.Q<VisualElement>("saints-event-container");
                 Label = _container.Q<Label>("saints-event-label");
                 AddInstanceButton = _container.Q<Button>("saints-event-add-instance-button");
                 AddStaticButton = _container.Q<Button>("saints-event-add-static-button");
                 RemoveButton = _container.Q<Button>("saints-event-remove-button");
 
                 SetLabel(label);
-
-                Add(element);
             }
 
             private void SetLabel(string label)
@@ -80,6 +78,11 @@ namespace SaintsField.Editor.Drawers.SaintsEventBaseTypeDrawer
             SaintsEventView field = new SaintsEventView(useLabel)
             {
                 name = NameSaintsEventView(property),
+                style =
+                {
+                    marginTop = 1,
+                    marginBottom = 1,
+                },
             };
             if (!string.IsNullOrEmpty(property.tooltip))
             {

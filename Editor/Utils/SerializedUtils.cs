@@ -16,6 +16,25 @@ namespace SaintsField.Editor.Utils
     {
         public static readonly char[] DotSplitSeparator = { '.' };
 
+        internal static Type ResolveManagedReferenceType(string typeName)
+        {
+            if (string.IsNullOrEmpty(typeName))
+            {
+                return null;
+            }
+
+            int separator = typeName.IndexOf(' ');
+            if (separator <= 0 || separator == typeName.Length - 1)
+            {
+                return null;
+            }
+
+            string assemblyName = typeName.Substring(0, separator);
+            // Unity separates nested types with '/', while reflection expects '+'.
+            string className = typeName.Substring(separator + 1).Replace('/', '+');
+            return Type.GetType($"{className}, {assemblyName}");
+        }
+
         public static SerializedProperty FindPropertyByAutoPropertyName(SerializedObject obj, string propName)
         {
             return obj.FindProperty(RuntimeUtil.GetAutoPropertyName(propName));

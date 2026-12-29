@@ -25,6 +25,7 @@ namespace SaintsField
         public TypeReference(Type type)
         {
             _type = type;
+            _typeNameAndAssembly = GetTypeNameAndAssembly(type);
             _monoScriptGuid =
 #if UNITY_EDITOR
                 EditorGetMonoGuid(type)

@@ -806,17 +806,7 @@ namespace SaintsField.Editor.Utils.RuntimeSave
                 return (true, null);
             }
 
-            // "AssemblyName Full.Type.Name"
-            string[] parts = fullTypename.Split(' ');
-            if (parts.Length < 2)
-            {
-                return (false, null);
-            }
-
-            string assemblyName = parts[0];
-            string className = parts[1];
-
-            Type type = Type.GetType($"{className}, {assemblyName}");
+            Type type = SerializedUtils.ResolveManagedReferenceType(fullTypename);
             if (type == null)
             {
                 return (false, null);
@@ -838,7 +828,7 @@ namespace SaintsField.Editor.Utils.RuntimeSave
             }
             catch (Exception e)
             {
-                Debug.LogError($"Failed to create instance of {className}: {e.Message}");
+                Debug.LogError($"Failed to create instance of {type.FullName}: {e.Message}");
                 return (false, null);
             }
         }
