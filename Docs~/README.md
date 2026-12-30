@@ -13,7 +13,7 @@ Parameters:
 
 *   `string richTextXml` the rich text xml for the label. Supported tag:
 
-    *   All Unity rich label tag, like `<color=#ff0000>red</color>`
+    *   Unity rich text tags such as `<color=#ff0000>red</color>`
     *   `<icon=path/to/image.png />` for icon
     *   `<label />` for current field name
     *   `<field />`, `<field.subField/>`, `<field.subField=formatControl />` read the value from the field first, if tag has sub-field, continue to read, then use `string.Format` if there is a `formatControl`. See the example below.
@@ -39,7 +39,7 @@ Parameters:
 
     for `color`, you can use `Tools` - `Saints Field` - `EColor Preview` to view all the pre-set colors. It supports:
 
-    *   Standard [Unity Rich Label](https://docs.unity3d.com/Packages/com.unity.ugui@1.0/manual/StyledText.html#ColorNames) colors:
+    *   Standard [Unity Rich Text](https://docs.unity3d.com/Packages/com.unity.ugui@1.0/manual/StyledText.html#ColorNames) colors:
 
         `aqua`, `black`, `blue`, `brown`, `cyan`, `darkblue`, `fuchsia`, `green`, `gray`, `grey`, `lightblue`, `lime`, `magenta`, `maroon`, `navy`, `olive`, `orange`, `purple`, `red`, `silver`, `teal`, `white`, `yellow`
 
@@ -61,7 +61,7 @@ Parameters:
 
 ```csharp
 // Please ensure you already have SaintsEditor enabled in your project before trying this example
-using SaintsField.Playa;
+using SaintsField;
 
 [LabelText("<color=lime>It's Labeled!")]
 public List<string> myList;
@@ -111,10 +111,10 @@ public class SubField : MonoBehaviour
 
 [![video](https://github.com/user-attachments/assets/dc65d897-fcbf-4a40-b4aa-d99a8a4975a7)](https://github.com/user-attachments/assets/a6d93600-500b-4a0e-bf2d-9f2e8fb8bc32)
 
-Example of quoted fancy formatting:
+Use `FieldLabelText` to format each array element and its index with quoted format strings.
 
 ```csharp
-[LabelText("<field=\">><color=yellow>{0}</color><<\"/> <index=\"[<color=blue>>></color>{0}<color=blue><<</color>]\"/>")]
+[FieldLabelText("<field=\">><color=yellow>{0}</color><<\"/> <index=\"[<color=blue>>></color>{0}<color=blue><<</color>]\"/>")]
 public string[] sindices;
 ```
 
@@ -181,7 +181,7 @@ public enum Direction
 > [!IMPORTANT]
 > Enable `SaintsEditor` before using
 
-Like `LabelLabel`, but it's rendered above/below the field in full width of view instead.
+`AboveText` and `BelowText` use the same rich text tags as `LabelText` and span the full width above or below the field.
 
 It can also be applied on a class/struct, which can act like a class/struct comment
 
@@ -193,7 +193,6 @@ Parameters:
 
 ```csharp
 using SaintsField;
-using SaintsField.Playa;
 
 [AboveText("<color=gray>-- Above --")]
 [AboveText("$" + nameof(dynamicContent))]
@@ -211,7 +210,6 @@ Example of using on a class/struct like a comment:
 
 ```csharp
 using SaintsField;
-using SaintsField.Playa;
 
 [AboveText("<color=gray>This is a class message")]
 [AboveText("$" + nameof(dynamicContent))]
@@ -294,7 +292,7 @@ public string singleField;
 
 #### `OverlayText` ####
 
-Like `TextLabel`, but it's rendered on top of the field.
+`OverlayText` uses the same rich text tags as `LabelText` and draws the text over the field.
 
 Only supports string/number type of field. Does not work with any kind of `TextArea` (multiple line) and `Range`.
 
@@ -322,7 +320,7 @@ using SaintsField;
 [OverlayText("<color=grey>suffix", end: true)] public string atEnd;
 ```
 
-![overlay_rich_label](https://github.com/TylerTemp/SaintsField/assets/6391063/bd85b5c8-3ef2-4899-9bc3-b9799e3331ed)
+![OverlayText](https://github.com/TylerTemp/SaintsField/assets/6391063/bd85b5c8-3ef2-4899-9bc3-b9799e3331ed)
 
 #### `EndText` ####
 
@@ -363,7 +361,7 @@ public string TakeAGuess()
 }
 ```
 
-![post_field_rich_label](https://github.com/TylerTemp/SaintsField/assets/6391063/bdd9446b-97fe-4cd2-900a-f5ed5f1ccb56)
+![EndText](https://github.com/TylerTemp/SaintsField/assets/6391063/bdd9446b-97fe-4cd2-900a-f5ed5f1ccb56)
 
 
 #### `InfoBox`/`BelowInfoBox` ####
@@ -412,6 +410,7 @@ It can also be directly applied on a class/struct definition, to act like a comm
 
 ```csharp
 // Please ensure you already have SaintsEditor enabled in your project before trying this example
+using SaintsField;
 using SaintsField.Playa;
 
 [InfoBox("Please Note: special label like <icon=star.png/> only works for <color=lime>UI Toolkit</color> <color=red>(not IMGUI)</color> in InfoBox.")]
@@ -549,7 +548,7 @@ Unlike `InfoBox`, use this on an array/list, the box will be applied to every el
 
 *   AllowMultiple: Yes
 
-`BelowInfoBox` is a shortcut for `[InfoBox(..., below: true)]`
+`FieldBelowInfoBox` is a shortcut for `[FieldInfoBox(..., below: true)]`
 
 ```csharp
 using SaintsField;
@@ -617,9 +616,9 @@ Using it with `Layout`, you can create some fancy appearance:
 [LayoutStart("./Head")]
 [Separator("Head", EAlign.Center)]
 public string st;
-[LayoutCloseHere]
 public MyStruct inOneStruct;
 
+[LayoutEnd(".")]
 [LayoutStart("./Upper Body")]
 
 [InfoBox("Note：left hand can be empty, but not right hand", EMessageType.Warning)]
@@ -745,9 +744,9 @@ A separator with text. This is a decorator type attribute, which means used on l
 
 *   `string title=null` display a title. `null` for no title, only separator.
 
-    UI Toolkit: support rich labels except `<field/>` & `<container/>` tag.
+    UI Toolkit supports rich text except for the `<field/>` and `<container/>` tags.
 
-    IMGUI: only support unity standard rich labels
+    IMGUI supports only standard Unity rich text.
 
 *   `EColor color=EColor.Gray` color for the title and the separator
 *   `EAlign eAlign=EAlign.Start` how the title is positioned, options are:
@@ -2553,7 +2552,7 @@ private class MyClass
 An array/list can be created, edited and set to `null`:
 
 ```csharp
-using SaintsField;
+using SaintsField.Playa;
 
 private class MyClass
 {
@@ -2563,15 +2562,15 @@ private class MyClass
 }
 
 [ShowInInspector] private Color[] _colors = {Color.red, Color.green, Color.blue};
-[ShowInInspector, Ordered] private Color[] _colorEmptyArray;
+[ShowInInspector] private Color[] _colorEmptyArray;
 
-[Button, Ordered]
+[Button]
 private void ArrayChange0ToRed()
 {
     _colorEmptyArray[0] = Color.red;
 }
 
-[ShowInInspector, Ordered] private MyClass[] _myClasses;
+[ShowInInspector] private MyClass[] _myClasses;
 ```
 
 [![video](https://github.com/user-attachments/assets/99201b88-439c-4508-a1cf-04cf32748ca7)](https://github.com/user-attachments/assets/0baed2e8-13ad-41f8-88e4-9a8bb32d0dd1)
@@ -2950,7 +2949,7 @@ public int maxValue;
         , step: 0.05f
         , backgroundColorCallback: nameof(BackgroundColor)  // dynamic background color
         , colorCallback: nameof(FillColor)  // dynamic fill color
-        , titleCallback: nameof(Title)  // dynamic title, does not support rich label
+        , titleCallback: nameof(Title)  // dynamic titles do not support rich text
     ),
 ]
 [NoLabel]  // make this full width
@@ -4134,6 +4133,7 @@ public bool bool2 {
 A more complex example about logic operation:
 
 ```csharp
+using SaintsField;
 using SaintsField.Playa;
 
 public bool _bool1;
@@ -4204,41 +4204,42 @@ It also supports sub-field, and value comparison like `==`, `>`, `<=`. Read more
 
 ```csharp
 // Please ensure you already have SaintsEditor enabled in your project before trying this example
+using SaintsField;
 using SaintsField.Playa;
 
 public bool boolValue;
 
-[PlayaHideIf] public int[] justHide;
-[PlayaShowIf] public int[] justShow;
+[HideIf] public int[] justHide;
+[ShowIf] public int[] justShow;
 
-[PlayaHideIf(nameof(boolValue))] public int[] hideIf;
-[PlayaShowIf(nameof(boolValue))] public int[] showIf;
+[HideIf(nameof(boolValue))] public int[] hideIf;
+[ShowIf(nameof(boolValue))] public int[] showIf;
 
-[PlayaHideIf(EMode.Edit)] public int[] hideEdit;
-[PlayaHideIf(EMode.Play)] public int[] hidePlay;
-[PlayaShowIf(EMode.Edit)] public int[] showEdit;
-[PlayaShowIf(EMode.Play)] public int[] showPlay;
+[HideIf(EMode.Edit)] public int[] hideEdit;
+[HideIf(EMode.Play)] public int[] hidePlay;
+[ShowIf(EMode.Edit)] public int[] showEdit;
+[ShowIf(EMode.Play)] public int[] showPlay;
 
-[ShowInInspector, PlayaHideIf(nameof(boolValue))] public const float HideIfConst = 3.14f;
-[ShowInInspector, PlayaShowIf(nameof(boolValue))] public const float ShowIfConst = 3.14f;
-[ShowInInspector, PlayaHideIf(EMode.Edit)] public const float HideEditConst = 3.14f;
-[ShowInInspector, PlayaHideIf(EMode.Play)] public const float HidePlayConst = 3.14f;
-[ShowInInspector, PlayaShowIf(EMode.Edit)] public const float ShowEditConst = 3.14f;
-[ShowInInspector, PlayaShowIf(EMode.Play)] public const float ShowPlayConst = 3.14f;
+[ShowInInspector, HideIf(nameof(boolValue))] public const float HideIfConst = 3.14f;
+[ShowInInspector, ShowIf(nameof(boolValue))] public const float ShowIfConst = 3.14f;
+[ShowInInspector, HideIf(EMode.Edit)] public const float HideEditConst = 3.14f;
+[ShowInInspector, HideIf(EMode.Play)] public const float HidePlayConst = 3.14f;
+[ShowInInspector, ShowIf(EMode.Edit)] public const float ShowEditConst = 3.14f;
+[ShowInInspector, ShowIf(EMode.Play)] public const float ShowPlayConst = 3.14f;
 
-[ShowInInspector, PlayaHideIf(nameof(boolValue))] public static readonly Color HideIfStatic = Color.green;
-[ShowInInspector, PlayaShowIf(nameof(boolValue))] public static readonly Color ShowIfStatic = Color.green;
-[ShowInInspector, PlayaHideIf(EMode.Edit)] public static readonly Color HideEditStatic = Color.green;
-[ShowInInspector, PlayaHideIf(EMode.Play)] public static readonly Color HidePlayStatic = Color.green;
-[ShowInInspector, PlayaShowIf(EMode.Edit)] public static readonly Color ShowEditStatic = Color.green;
-[ShowInInspector, PlayaShowIf(EMode.Play)] public static readonly Color ShowPlayStatic = Color.green;
+[ShowInInspector, HideIf(nameof(boolValue))] public static readonly Color HideIfStatic = Color.green;
+[ShowInInspector, ShowIf(nameof(boolValue))] public static readonly Color ShowIfStatic = Color.green;
+[ShowInInspector, HideIf(EMode.Edit)] public static readonly Color HideEditStatic = Color.green;
+[ShowInInspector, HideIf(EMode.Play)] public static readonly Color HidePlayStatic = Color.green;
+[ShowInInspector, ShowIf(EMode.Edit)] public static readonly Color ShowEditStatic = Color.green;
+[ShowInInspector, ShowIf(EMode.Play)] public static readonly Color ShowPlayStatic = Color.green;
 
-[Button, PlayaHideIf(nameof(boolValue))] private void HideIfBtn() => Debug.Log("HideIfBtn");
-[Button, PlayaShowIf(nameof(boolValue))] private void ShowIfBtn() => Debug.Log("ShowIfBtn");
-[Button, PlayaHideIf(EMode.Edit)] private void HideEditBtn() => Debug.Log("HideEditBtn");
-[Button, PlayaHideIf(EMode.Play)] private void HidePlayBtn() => Debug.Log("HidePlayBtn");
-[Button, PlayaShowIf(EMode.Edit)] private void ShowEditBtn() => Debug.Log("ShowEditBtn");
-[Button, PlayaShowIf(EMode.Play)] private void ShowPlayBtn() => Debug.Log("ShowPlayBtn");
+[Button, HideIf(nameof(boolValue))] private void HideIfBtn() => Debug.Log("HideIfBtn");
+[Button, ShowIf(nameof(boolValue))] private void ShowIfBtn() => Debug.Log("ShowIfBtn");
+[Button, HideIf(EMode.Edit)] private void HideEditBtn() => Debug.Log("HideEditBtn");
+[Button, HideIf(EMode.Play)] private void HidePlayBtn() => Debug.Log("HidePlayBtn");
+[Button, ShowIf(EMode.Edit)] private void ShowEditBtn() => Debug.Log("ShowEditBtn");
+[Button, ShowIf(EMode.Play)] private void ShowPlayBtn() => Debug.Log("ShowPlayBtn");
 ```
 
 ![image](https://github.com/TylerTemp/SaintsField/assets/6391063/eb07de01-3210-4f4b-be58-b5fadd899f1a)
@@ -5164,7 +5165,7 @@ A dropdown selector. Supports reference type, sub-menu, separator, search, and d
 ```csharp
 using SaintsField;
 
-[AdvancedDropdown(nameof(AdvDropdown)), BelowText(nameof(drops), true)] public int drops;
+[AdvancedDropdown(nameof(AdvDropdown)), BelowText("$" + nameof(drops))] public int drops;
 
 public Dropdown<int> AdvDropdown()
 {
@@ -7175,7 +7176,7 @@ All together showcase:
 
 A layout decorator to group fields.
 
-*   `string groupBy` the grouping key. Use `/` to separate different groups and create subgroups.
+*   `[Optional] string groupBy` the grouping key. Use `/` to separate different groups and create subgroups.
 *   `ELayout layout=ELayout.Vertical` the layout of the current group. Note this is a `EnumFlag`, means you can mix with options.
 *   `bool keepGrouping=false`: See `LayoutStart` below
 *   `float marginTop = -1f` add some space before the layout. `-1` for using default spacing.
@@ -7196,7 +7197,7 @@ For more information, see `LayoutStart` below
 
 For `LayoutStart`:
 
-*   `string groupBy` the grouping key. Use `/` to separate different groups and create subgroups.
+*   `[Optional] string groupBy` the grouping key. Use `/` to separate different groups and create subgroups. When omitted, use a random string as name. Useful when you just want to group some fields/property/buttons together without any `Title` displayed
 *   `ELayout layout=ELayout.Vertical` the layout of the current group. Note this is a `EnumFlag`, means you can mix with options.
 *   `float marginTop = -1f` add some space before the layout. `-1` for using default spacing.
 *   `float marginBottom = -1f` add some space after the layout. `-1` for using default spacing.
@@ -7205,8 +7206,9 @@ For `LayoutStart`:
 
 For `LayoutEnd`:
 
-*   `string groupBy=null` same as `Layout`. When `null`, close all existing groups.
-*   `float marginTop = -1f`, `float marginBottom = -1f`, `float paddingLeft = 0f`, and `float paddingRight = 0f` update the layout being closed.
+*   `string groupBy=null` same as `Layout`. When `null`, close all existing groups. `"."` to close current last segment group
+
+For `LayoutPop`: it's a shortcut of `[LayoutEnd(".")]
 
 It supports `./SubGroup` to create a nested subgroup:
 
@@ -7276,13 +7278,15 @@ Example of tabs:
 public string t1;
 public string t2;
 public string t3;
+[LayoutPop]  // upwalk to tab main
 
-[LayoutStart("../Tab2")]
+[LayoutStart("./Tab2")]
 public string b1;
 public string b2;
 public string b3;
+[LayoutPop]  // upwalk to tab main
 
-[LayoutStart("../Tab3")]
+[LayoutStart("./Tab3")]
 public string o1;
 public string o2;
 public string o3;
@@ -7294,13 +7298,15 @@ public string o3;
 public string mt1;
 public string mt2;
 public string mt3;
+[LayoutPop]  // upwalk to tab main
 
-[LayoutStart("../Tab2")]
+[LayoutStart("./Tab2")]
 public string mb1;
 public string mb2;
 public string mb3;
+[LayoutPop]  // upwalk to tab main
 
-[LayoutStart("../Tab3")]
+[LayoutStart("./Tab3")]
 public string mo1;
 public string mo2;
 public string mo3;
@@ -7313,33 +7319,39 @@ public string mo3;
 public string m1;
 public string m2;
 public string m3;
+[LayoutPop]  // upwalk to tab main
 
-[LayoutStart("../<color=#34F42B><icon=greenLight/>Light")]
+[LayoutStart("./<color=#34F42B><icon=greenLight/>Light")]
 public string l1;
 public string l2;
 public string l3;
+[LayoutPop]  // upwalk to tab main
 
-[LayoutStart("../<color=#B0FC58><icon=d_Cloth Icon/>Skin")]
+[LayoutStart("./<color=#B0FC58><icon=d_Cloth Icon/>Skin")]
 public string skin1;
 public string skin2;
 public string skin3;
-
-[LayoutStart("../<color=Aquamarine><icon=d_Settings Icon/>Settings")]
+[LayoutPop]  // upwalk to tab main
+    
+[LayoutStart("./<color=Aquamarine><icon=d_Settings Icon/>Settings")]
 public string s1;
 public string s2;
 public string s3;
-
-[LayoutStart("../<color=Bisque><icon=d_UnityEditor.GameView/>Controller")]
+[LayoutPop]  // upwalk to tab main
+    
+[LayoutStart("./<color=Bisque><icon=d_UnityEditor.GameView/>Controller")]
 public string g1;
 public string g2;
 public string g3;
-
-[LayoutStart("../<color=CadetBlue><icon=star.png/>Favorite")]
+[LayoutPop]  // upwalk to tab main
+    
+[LayoutStart("./<color=CadetBlue><icon=star.png/>Favorite")]
 public string f1;
 public string f2;
 public string f3;
-
-[LayoutStart("../<color=Chartreuse><icon=AudioSource Gizmo/>Audio")]
+[LayoutPop]  // upwalk to tab main
+    
+[LayoutStart("./<color=Chartreuse><icon=AudioSource Gizmo/>Audio")]
 public string a1;
 public string a2;
 public string a3;
@@ -7464,8 +7476,8 @@ public string outOfAll;
 [LayoutStart("./Tab1")]
 public string tab1Item1;
 public int tab1Item2;
-[LayoutEnd(".")]
 
+[LayoutPop]  // upwalk to tab main
 [LayoutStart("./Tab2")]
 public string tab2Item1;
 public int tab2Item2;
@@ -8383,7 +8395,7 @@ Draw a button in the component header. Method which returns an `IEnumerator` wil
 
 Arguments:
 
-*   `string label = null`: label of the button. `null` means using function name. If starts with `$`, then a dynamic label will be created to use a field/property/callback as label. Dynamic label when returning null or empty string will hide the button. Rich Label supported.
+*   `string label = null`: label of the button. `null` means using function name. If starts with `$`, then a dynamic label will be created to use a field/property/callback as label. Dynamic label when returning null or empty string will hide the button. Rich text is supported.
 *   `string toolTip = null`: tool tip for the button.
 
 ```csharp
@@ -8434,7 +8446,7 @@ Method which returns an `IEnumerator` will start a coroutine
 
 Arguments:
 
-*   `string label = null`: label of the button. `null` means using function name. If starts with `$`, then a dynamic label will be created to use a field/property/callback as label. Dynamic label when returning null or empty string will hide the button. Rich Label supported.
+*   `string label = null`: label of the button. `null` means using function name. If starts with `$`, then a dynamic label will be created to use a field/property/callback as label. Dynamic label when returning null or empty string will hide the button. Rich text is supported.
 *   `string toolTip = null`: tool tip for the button.
 
 ```csharp
@@ -9795,7 +9807,7 @@ The method need to return a `Tween` or a `Sequence` (`Sequence` is actually also
 
 Parameters:
 
-*   `[Optional] string label = null` the label of the button. Use method name if null. Rich label not supported.
+*   `[Optional] string label = null` the label of the button. Use method name if null. Rich text is not supported.
 *   `ETweenStop stopAction = ETweenStop.Rewind` the action after the tween is finished or killed. Options are:
     *   `None`: do nothing
     *   `Complete`: complete the tween. This only works if the tween get killed
@@ -10147,13 +10159,14 @@ Unity's [Netcode for Game Objects](https://docs-multiplayer.unity3d.com/netcode/
 To use ability from `SaintsEditor`, the most simple way is to inherent from `SaintsField.Playa.SaintsNetworkBehaviour`
 
 ```csharp
+using SaintsField;
 using SaintsField.Playa;
 using Unity.Netcode;
 using UnityEngine;
 
 public class RpcTestSaints : SaintsNetworkBehaviour  // inherent this one
 {
-    [PlayaInfoBox("Saints Info Box for Array")]  // SaintsEditor specific decorator
+    [InfoBox("Saints Info Box for Array")]  // SaintsEditor specific decorator
     public int[] normalIntArrays;
 
     [LayoutStart("SaintsLayout", ELayout.FoldoutBox)]  // SaintsEditor specific decorator
@@ -11259,7 +11272,7 @@ public GameObject callbackCheck;
 
 ### Syntax for Show/Hide/Enable/Disable/Required-If ###
 
-This applies to `ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `RequiredIf`, `PlayaShowIf`, `PlayaHideIf`, `PlayaEnableIf`, `PlayaDisableIf`.
+This applies to `ShowIf`, `HideIf`, `EnableIf`, `DisableIf`, `RequiredIf`, `FieldShowIf`, `FieldHideIf`, `FieldEnableIf`, `FieldDisableIf`.
 
 These decorators accept many objects.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## WIP ##
+
+1. Add: `LayoutStart` now can omit the group by which will auto gives a random string for group name. Useful if you just want to group some field together
+2. Add: `[LayoutPop]` as an alias of `[LayoutEnd(".")]` for quick upwalk. Useful for tab scope.
+
 ## 5.33.5 ##
 
 1.  Fix: Auto Getter Toast got the wrong window when clicking from hierarchy window
