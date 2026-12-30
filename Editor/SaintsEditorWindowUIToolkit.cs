@@ -1,4 +1,4 @@
-#if UNITY_2021_3_OR_NEWER && !SAINTSFIELD_UI_TOOLKIT_DISABLE && !SAINTSFIELD_UI_TOOLKIT_DISABLE
+#if UNITY_2021_3_OR_NEWER
 using System;
 using SaintsField.Editor.Playa;
 using SaintsField.Editor.Playa.SaintsEditorWindowUtils;
@@ -11,6 +11,8 @@ namespace SaintsField.Editor
 {
     public partial class SaintsEditorWindow
     {
+
+#if !SAINTSFIELD_UI_TOOLKIT_DISABLE
         // [NonSerialized] private UnityEngine.Object _editorTargetUIToolkit;
         public virtual void CreateGUI()
         {
@@ -18,6 +20,7 @@ namespace SaintsField.Editor
             EditorApplication.playModeStateChanged += EditorOnPlayModeStateChangeUIToolkit;
             // _editorChangeTargetEvent.AddListener(EditorChangeTargetUIToolkit);
         }
+#endif
 
         // private void EditorChangeTargetUIToolkit(UnityEngine.Object newTarget)
         // {

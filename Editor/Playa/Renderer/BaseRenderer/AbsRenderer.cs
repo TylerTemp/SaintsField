@@ -257,7 +257,8 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                     {
                         return (-1, -1, string.Empty);
                     }
-                    (_getByXPathKeepUpdate, string noticeMessage) = GetWwiseAttributeDrawerHelper.HelperGetArraySize(property, info, isImGui);
+                    string noticeMessage;
+                    (_getByXPathKeepUpdate, noticeMessage) = GetWwiseAttributeDrawerHelper.HelperGetArraySize(property, info, isImGui);
                     return (-1, -1, noticeMessage);
                 }
 #endif
@@ -269,7 +270,8 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                         return (-1, -1, string.Empty);
                     }
 
-                    (_getByXPathKeepUpdate, string noticeMessage) = GetByXPathUtils.HelperGetArraySize(property, info, isImGui);
+                    string noticeMessage;
+                    (_getByXPathKeepUpdate, noticeMessage) = GetByXPathUtils.HelperGetArraySize(property, info, isImGui);
                     return (-1, -1, noticeMessage);
                 }
 
