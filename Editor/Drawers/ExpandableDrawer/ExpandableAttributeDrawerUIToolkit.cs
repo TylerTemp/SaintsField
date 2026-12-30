@@ -26,14 +26,40 @@ namespace SaintsField.Editor.Drawers.ExpandableDrawer
             ISaintsAttribute saintsAttribute, int index,
             VisualElement container, object parent)
         {
+#if UNITY_7000_0_OR_NEWER
+            return null;
+#else
+            return CreateFoldout(property, container);
+#endif
+        }
+
+
+        protected override VisualElement CreatePreFieldUIToolkit(
+            SerializedProperty property,
+            ISaintsAttribute saintsAttribute, int index, IReadOnlyList<Attribute> allAttributes,
+            VisualElement container, FieldInfo info, object parent)
+        {
+#if UNITY_7000_0_OR_NEWER
+            return CreateFoldout(property, container);
+#else
+            return null;
+#endif
+        }
+
+        private static Foldout CreateFoldout(SerializedProperty property, VisualElement container)
+        {
             Foldout foldOut = new Foldout
             {
                 style =
                 {
                     // backgroundColor = Color.green,
                     // left = -5,
+#if UNITY_7000_0_OR_NEWER
+                    width = 12,
+#else
                     position = Position.Absolute,
                     width = LabelBaseWidth - IndentWidth,
+#endif
                 },
                 name = NameFoldout(property),
                 // This is broken and not fixed even in Unity 6k
@@ -74,6 +100,8 @@ namespace SaintsField.Editor.Drawers.ExpandableDrawer
             return visualElement;
         }
 
+        private bool _labelClickBind;
+
         protected override void OnAwakeUIToolkit(SerializedProperty property, ISaintsAttribute saintsAttribute, int index,
             IReadOnlyList<Attribute> allAttributes, VisualElement container, Action<object> onValueChangedCallback, FieldInfo info, object parent)
         {
@@ -93,6 +121,48 @@ namespace SaintsField.Editor.Drawers.ExpandableDrawer
             SaintsEditorApplicationChanged.OnAnyEvent.AddListener(UpdateDisplay);
             foldOut.RegisterCallback<DetachFromPanelEvent>(_ => SaintsEditorApplicationChanged.OnAnyEvent.RemoveListener(UpdateDisplay));
             foldOut.TrackSerializedObjectValue(property.serializedObject, _ => UpdateDisplay());
+
+#if UNITY_7000_0_OR_NEWER
+            bool noLabel = false;
+            foreach (Attribute attr in allAttributes)
+            {
+                if (attr is NoLabelAttribute
+                    || attr is LabelTextAttribute lt && string.IsNullOrEmpty(lt.RichTextXml)
+                    || attr is FieldLabelTextAttribute flt && string.IsNullOrEmpty(flt.RichTextXml))
+                {
+                    noLabel = true;
+                }
+            }
+
+            if (!noLabel)
+            {
+                UIToolkitUtils.OnAttachToPanelOnceWithEnsure(foldOut, () =>
+                {
+                    if (_labelClickBind)
+                    {
+                        return;
+                    }
+
+                    _labelClickBind = true;
+                    VisualElement field = container.Q<VisualElement>(name: NameLabelFieldUIToolkit(property));
+                    if (field != null)
+                    {
+                        Label label = field.Q<Label>(className: "unity-label");
+                        if (label != null)
+                        {
+                            label.RegisterCallback<ClickEvent>(evt =>
+                            {
+                                if (evt.button == 0 && foldOut.enabledInHierarchy && foldOut.resolvedStyle.display != DisplayStyle.None)
+                                {
+                                    foldOut.value = !foldOut.value;
+                                    evt.StopPropagation();
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+#endif
 
             return;
 
