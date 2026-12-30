@@ -21,7 +21,7 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
             bool changed = false;
             (int min, int max, string notice) arraySize = preCheckResult.ArraySize;
 
-            if (arraySize.notice != null)
+            if (!string.IsNullOrEmpty(arraySize.notice))
             {
                 Toast.Success(arraySize.notice);
             }
