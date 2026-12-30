@@ -221,6 +221,7 @@ with open(os.path.join(os.path.dirname(__file__), 'Packages', 'today.comes.saint
     with open(os.path.join(os.path.dirname(__file__), 'Packages', 'today.comes.saintsfield', 'CHANGELOG.md'), 'r',
                 encoding='utf-8') as changelog:
         main_readme.writelines(get_first_change_log(changelog))
+    main_readme.write('\n\nCheck the [Full Changelog](https://github.com/TylerTemp/SaintsField/blob/master/CHANGELOG.md)\n\n')
 
     with open(readme_path, 'r', encoding='utf-8') as source_readme:
 
