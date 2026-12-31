@@ -941,7 +941,7 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 DelayedAttributeDrawer.ApplyDelayed(element, hasDelayed);
                 if (labelGrayColor)
                 {
-                    element.labelElement.style.color = ReColor;
+                    element.labelElement.style.color = AbsRenderer.ReColor;
                 }
                 if (inHorizontalLayout)
                 {
@@ -954,7 +954,7 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 if (setterOrNull == null)
                 {
                     element.SetEnabled(false);
-                    element.AddToClassList(ClassSaintsFieldEditingDisabled);
+                    element.AddToClassList(AbsRenderer.ClassSaintsFieldEditingDisabled);
                 }
                 else
                 {
@@ -1188,7 +1188,7 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 DelayedAttributeDrawer.ApplyDelayed(element, hasDelayed);
                 if (labelGrayColor)
                 {
-                    element.labelElement.style.color = ReColor;
+                    element.labelElement.style.color = AbsRenderer.ReColor;
                 }
                 if (inHorizontalLayout)
                 {
@@ -1201,7 +1201,7 @@ namespace SaintsField.Editor.Playa.Renderer.BaseRenderer
                 if (setterOrNull == null)
                 {
                     element.SetEnabled(false);
-                    element.AddToClassList(ClassSaintsFieldEditingDisabled);
+                    element.AddToClassList(AbsRenderer.ClassSaintsFieldEditingDisabled);
                 }
                 else
                 {

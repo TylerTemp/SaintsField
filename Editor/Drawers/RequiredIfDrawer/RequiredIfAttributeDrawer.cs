@@ -173,18 +173,28 @@ namespace SaintsField.Editor.Drawers.RequiredIfDrawer
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
-            foreach (PropertyAttribute attr in allAttributes)
+            // The validator visits every attribute. Evaluate the combined conditions once per field.
+            RequiredIfAttribute[] conditions = allAttributes.OfType<RequiredIfAttribute>().ToArray();
+            if (!ReferenceEquals(propertyAttribute, conditions.FirstOrDefault()))
             {
-                // ReSharper disable once InvertIf
-                if (attr is RequiredAttribute requiredAttribute)
-                {
-                    // skip the validation
-                    if (requiredAttribute.MessageType == EMessageType.Info ||
-                        requiredAttribute.MessageType == EMessageType.None)
-                    {
-                        return null;
-                    }
-                }
+                return null;
+            }
+
+            RequiredAttribute config = allAttributes.OfType<RequiredAttribute>().FirstOrDefault();
+            if (config?.MessageType == EMessageType.Info || config?.MessageType == EMessageType.None)
+            {
+                return null;
+            }
+
+            (string error, bool required) = GetIfRequired(conditions, property, memberInfo, parent);
+            if (error != "")
+            {
+                return new ValidationCheck { executeErrorMessage = error };
+            }
+
+            if (!required)
+            {
+                return null;
             }
 
             (string curError, int _, object curValue) = Util.GetValue(property, memberInfo, parent);
