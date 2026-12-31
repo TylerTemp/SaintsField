@@ -30,10 +30,21 @@ namespace SaintsField.Editor.Drawers.RequiredDrawer
         }
 
         [AutoValidator(typeof(RequiredAttribute))]
+        // ReSharper disable once UnusedMember.Global
         public static ValidationCheck AutoRunFix(PropertyAttribute propertyAttribute,
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
+            foreach (PropertyAttribute attr in allAttributes)
+            {
+                // ReSharper disable once InvertIf
+                if (attr is RequiredIfAttribute)
+                {
+                    // skip the validation as this is just a config provider
+                    return null;
+                }
+            }
+
             (string curError, int _, object curValue) = Util.GetValue(property, memberInfo, parent);
             if (curError != "")
             {

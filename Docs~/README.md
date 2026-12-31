@@ -3179,27 +3179,22 @@ All accept config `EXP` to change it's behavior independently.
 
 `EXP` is how all the auto getters works, behaviors in the inspector. The values are:
 
-*   `NoInitSign`: do not assign the value if the value is null on firsts rendering.
-*   `NoAutoResignToValue`: do not assign the value to the correct value on the following renderings.
-*   `NoAutoResignToNull`: do not assign the value to null value if the target disappears on the following renderings.
-*   `NoResignButton`: when `NoAutoResign` is on, by default there will be a `reload` button when value is mismatched. Turn this on to hide the `reload` button.
-*   `NoMessage`: when `NoAutoResign` and `NOResignButton` is on, by default there will be an error box when value is mismatched. Turn this on to hide the error message.
-*   `NoPicker`: this will remove the custom picker. This is on by default (if you do not pass `EXP` as first argument) to keep the consistency.
-*   `KeepOriginalPicker`: UI Toolkit only. By default, when a custom picker is shown, Unity's default picker will hide. This will keep Unity's picker together.
-*   `ForceReOrder`: Force the auto-getters to changes the order the way how the resources are found for list/array. This is useful when you want to get children of way points, as the order is important.
+Pass an explicit `EXP` argument to replace the default settings for a field.
 
-And some shortcut:
-
-*   `NoAutoResign` = `NoAutoResignToValue | NoAutoResignToNull`
-*   `Silent` = `NoAutoResign | NoMessage`. Useful if you want to allow you to manually assign a different value with no buttons and error box.
-*   `JustPicker` = `NoInitSign | NoAutoResignToValue | NoAutoResignToNull | NoResignButton | NoMessage`. Do nothing but just give you a picker with matched targets.
-*   `Message` = `NoAutoResignToValue | NoAutoResignToNull | NoResignButton`. Just give an error message if target is mismatched.
+*   `None` enables automatic reassignment to both matching values and null.
+*   `NoInitSign` disables the initial fill. Combine it with `NoAutoResign` to keep empty fields empty.
+*   `NoAutoResignToValue` prevents automatic replacement with a non-null match.
+*   `NoAutoResignToNull` prevents automatic clearing when the match disappears.
+*   `NoAutoResign` combines both reassignment restrictions.
+*   `NoResignButton` hides the reload and close buttons.
+*   `JustPicker` combines `NoInitSign | NoAutoResign | NoResignButton`. Use it for a manual selection from the filtered picker.
+*   `ForceReOrder` compares array elements in query order instead of matching them in any order.
 
 #### `GetComponent` ####
 
 Automatically assign a component to a field, if the field value is null and the component is already attached to current target. (First one found will be used)
 
-*   (Optional) `EXP config`: config. See `Saints XPath-like Syntax` section for more information.
+*   (Optional) `EXP config`: config. See `Overview` section for more information.
 
     Note: You can change the default behavior of these attributes using `Window/Saints/Create or Edit SaintsField Config`
 
@@ -3211,7 +3206,7 @@ Automatically assign a component to a field, if the field value is null and the 
 
     For error message grouping.
 
-*   AllowMultiple: No
+*   Allow Multiple: No
 
 ```csharp
 using SaintsField;
@@ -3232,7 +3227,7 @@ Automatically assign a component to a field, if the field value is null and the 
 
 NOTE: Like `GetComponentInChildren` by Unity, this **will** check the target object itself.
 
-*   (Optional) `EXP config`: config. See `Saints XPath-like Syntax` section for more information.
+*   (Optional) `EXP config`: config. See `Overview` section for more information.
 
     Note: You can change the default behavior of these attributes using `Window/Saints/Create or Edit SaintsField Config`
 
@@ -3277,9 +3272,11 @@ Note:
 1.  Like Unity's `GetComponentInParent`, this **will** check the target object itself.
 2.  `GetComponentInParent` will only check the target & its direct parent. `GetComponentInParents` will search all the way up to the root.
 
+`[GetInParents]` is a shortcut of `[GetComponentInParents(includeInactive: true)]`
+
 Parameters:
 
-*   (Optional) `EXP config`: config. See `Saints XPath-like Syntax` section for more information.
+*   (Optional) `EXP config`: config. See `Overview` section for more information.
 
     Note: You can change the default behavior of these attributes using `Window/Saints/Create or Edit SaintsField Config`
 
@@ -3319,7 +3316,7 @@ Automatically assign a component to a field, if the field value is null and the 
 
 (Old Name: `GetComponentInScene`)
 
-*   (Optional) `EXP config`: config. See `Saints XPath-like Syntax` section for more information.
+*   (Optional) `EXP config`: config. See `Overview` section for more information.
 
     Note: You can change the default behavior of these attributes using `Window/Saints/Create or Edit SaintsField Config`
 
@@ -3357,7 +3354,7 @@ Automatically assign a prefab to a field, if the field value is null and the pre
 
 Recommended to use it with `FieldType`!
 
-*   (Optional) `EXP config`: config. See `Saints XPath-like Syntax` section for more information.
+*   (Optional) `EXP config`: config. See `Overview` section for more information.
 
     Note: You can change the default behavior of these attributes using `Window/Saints/Create or Edit SaintsField Config`
 
@@ -3389,7 +3386,7 @@ Automatically assign a `ScriptableObject` file to this field. (First one found w
 
 Recommended to use it with `Expandable`!
 
-*   (Optional) `EXP config`: config. See `Saints XPath-like Syntax` section for more information.
+*   (Optional) `EXP config`: config. See `Overview` section for more information.
 
     Note: You can change the default behavior of these attributes using `Window/Saints/Create or Edit SaintsField Config`
 
@@ -3409,7 +3406,7 @@ using SaintsField;
 
 Automatically assign a sibling target.
 
-*   (Optional) `EXP config`: config. See `Saints XPath-like Syntax` section for more information.
+*   (Optional) `EXP config`: config. See `Overview` section for more information.
 
 *   `bool includeInactive = true`
 
@@ -3516,7 +3513,7 @@ using SaintsField;
 
 Automatically find a component under the current target. This is very similar to Unity's [`transform.Find`](https://docs.unity3d.com/ScriptReference/Transform.Find.html), except it accepts many paths, and it's returning value is not limited to `transform`
 
-*   (Optional) `EXP config`: config. See `Saints XPath-like Syntax` section for more information.
+*   (Optional) `EXP config`: config. See `Overview` section for more information.
 *   `string path` a path to search
 *   `params string[] paths` more paths to search
 *   AllowMultiple: Yes but not necessary
@@ -7176,7 +7173,7 @@ All together showcase:
 
 A layout decorator to group fields.
 
-*   `[Optional] string groupBy` the grouping key. Use `/` to separate different groups and create subgroups.
+*   `[Optional] string groupBy` the grouping key. Use `/` to separate different groups and create subgroups. Omit to use a random string.
 *   `ELayout layout=ELayout.Vertical` the layout of the current group. Note this is a `EnumFlag`, means you can mix with options.
 *   `bool keepGrouping=false`: See `LayoutStart` below
 *   `float marginTop = -1f` add some space before the layout. `-1` for using default spacing.

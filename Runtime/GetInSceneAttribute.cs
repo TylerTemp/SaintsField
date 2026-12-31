@@ -7,7 +7,7 @@ namespace SaintsField
     public class GetInSceneAttribute: FindObjectsByTypeAttribute
     {
         public GetInSceneAttribute(bool includeInactive = true, Type compType = null, string groupBy = "")
-            : base(EXP.None, compType, includeInactive, groupBy)
+            : base(compType, includeInactive, groupBy)
         {
         }
 

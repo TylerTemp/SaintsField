@@ -21,6 +21,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
         [AutoValidator(typeof(GetInChildrenAttribute), ValidateArray = true)]
         [AutoValidator(typeof(GetComponentInParentAttribute), ValidateArray = true)]
         [AutoValidator(typeof(GetComponentInParentsAttribute), ValidateArray = true)]
+        [AutoValidator(typeof(GetInParentsAttribute), ValidateArray = true)]
         [AutoValidator(typeof(GetInSiblingsAttribute), ValidateArray = true)]
         [AutoValidator(typeof(FindComponentAttribute), ValidateArray = true)]
         [AutoValidator(typeof(FindObjectsByTypeAttribute), ValidateArray = true)]
@@ -60,7 +61,8 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 return null;
             }
 
-            if(GetByXPathUtils.NothingSigner(getByXPathAttribute))
+            // Picker-only fields allow any selected result. Other getters always validate.
+            if (GetByXPathUtils.NothingSigner(getByXPathAttribute))
             {
                 return null;
             }
@@ -172,42 +174,25 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             foreach ((object targetResult, GetByXPathUtils.ProcessPropertyInfo propertyInfo) in processingTargets.Zip(processingProperties, (targetResult, propertyInfo) => (targetResult, propertyInfo)))
             {
                 propertyInfo.PropertyCache.OriginalValue = propertyInfo.Value;
-                bool fieldIsNull = RuntimeUtil.IsNull(propertyInfo.Value);
                 propertyInfo.PropertyCache.TargetValue = targetResult;
-                bool targetIsNull = RuntimeUtil.IsNull(targetResult);
-                propertyInfo.PropertyCache.TargetIsNull = targetIsNull;
-
+                propertyInfo.PropertyCache.TargetIsNull = RuntimeUtil.IsNull(targetResult);
                 propertyInfo.PropertyCache.MisMatch = GetByXPathUtils.Mismatch(propertyInfo.Value, targetResult);
-
-
-                if(propertyInfo.PropertyCache.MisMatch)
+                if (!propertyInfo.PropertyCache.MisMatch)
                 {
-                    bool resign = getByXPathAttribute.AutoResignToValue && !targetIsNull;
-                    if (!resign)
-                    {
-                        resign = getByXPathAttribute.AutoResignToNull && targetIsNull;
-                    }
-                    if (!resign)
-                    {
-                        resign = getByXPathAttribute.InitSign && fieldIsNull;
-                    }
-
-                    if (resign)
-                    {
-                        return new ValidationCheck
-                        {
-                            validateMessage = $"{property.displayName}({property.propertyPath}): Value mismatch {propertyInfo.Value} -> {targetResult}",
-                            Callback = () =>
-                            {
-                                // We no longer notice for auto validator
-                                if (GetByXPathUtils.DoSignPropertyCacheAction(propertyInfo.PropertyCache, sign) != string.Empty)
-                                {
-                                    propertyInfo.PropertyCache.SerializedProperty.serializedObject.ApplyModifiedProperties();
-                                }
-                            },
-                        };
-                    }
+                    continue;
                 }
+
+                return new ValidationCheck
+                {
+                    validateMessage = $"{property.displayName}({property.propertyPath}): Value mismatch {propertyInfo.Value} -> {targetResult}",
+                    Callback = () =>
+                    {
+                        if (GetByXPathUtils.DoSignPropertyCacheAction(propertyInfo.PropertyCache, sign) != string.Empty)
+                        {
+                            propertyInfo.PropertyCache.SerializedProperty.serializedObject.ApplyModifiedProperties();
+                        }
+                    },
+                };
             }
 
             return null;

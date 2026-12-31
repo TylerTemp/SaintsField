@@ -69,7 +69,7 @@ namespace SaintsField.Utils
         [Separator]
 
         [LayoutStart("./GetComponentInParents.EXP", ELayout.Horizontal)]
-        [FieldLabelText("Override GetComponentInParent.EXP")] public bool getComponentInParentsExpOverride;
+        [FieldLabelText("Override GetComponentInParents.EXP")] public bool getComponentInParentsExpOverride;
         [ShowInInspector, PlayaHideIf(nameof(getComponentInParentsExpOverride)), LabelText(null)] public const EXP GetComponentInParentsExpDefault = GetComponentInParentsAttribute.DefaultEXP;
         [LayoutEnd(".")]
         [EnumToggleButtons, FieldDefaultExpand, ShowIf(nameof(getComponentInParentsExpOverride)), NoLabel] public EXP getComponentInParentsExp = GetComponentInParentsExpDefault;
@@ -77,7 +77,7 @@ namespace SaintsField.Utils
         [Separator]
 
         [LayoutStart("./GetComponentInScene.EXP", ELayout.Horizontal)]
-        [FieldLabelText("Override GetComponentInParent.EXP")] public bool getComponentInSceneExpOverride;
+        [FieldLabelText("Override GetComponentInScene.EXP")] public bool getComponentInSceneExpOverride;
         [ShowInInspector, PlayaHideIf(nameof(getComponentInSceneExpOverride)), LabelText(null)] public const EXP GetComponentInSceneExpDefault = FindObjectsByTypeAttribute.DefaultEXP;
         [LayoutEnd(".")]
         [EnumToggleButtons, FieldDefaultExpand, ShowIf(nameof(getComponentInSceneExpOverride)), NoLabel] public EXP getComponentInSceneExp = GetComponentInSceneExpDefault;
@@ -106,8 +106,6 @@ namespace SaintsField.Utils
         [LayoutEnd(".")]
         [EnumToggleButtons, FieldDefaultExpand, ShowIf(nameof(getByXPathExpOverride)), NoLabel] public EXP getByXPathExp = GetByXPathExpDefault;
 
-        // [EnumToggleButtons, FieldDefaultExpand] public EXP getByXPathExp = EXP.None;
-
         [LayoutStart("Deprecated", ELayout.CollapseBox)]
 
         [FieldInfoBox("Deprecated", EMessageType.Warning)]
@@ -117,9 +115,9 @@ namespace SaintsField.Utils
         public const int FoldoutSpaceImGuiDefault = 13;
 
         [FieldInfoBox("Deprecated", EMessageType.Warning)]
-        [EnumToggleButtons, FieldDefaultExpand] public EXP getComponentByPathExp = EXP.NoAutoResignToValue | EXP.NoAutoResignToNull | EXP.NoPicker;
+        [EnumToggleButtons, FieldDefaultExpand] public EXP getComponentByPathExp = GetByXPathAttribute.DefaultEXP;
         [FieldInfoBox("Deprecated", EMessageType.Warning)]
-        [EnumToggleButtons, FieldDefaultExpand] public EXP findComponentExp = EXP.NoPicker | EXP.NoAutoResignToNull;
+        [EnumToggleButtons, FieldDefaultExpand] public EXP findComponentExp = GetByXPathAttribute.DefaultEXP;
 
         [LayoutStart("Hidden Configs", ELayout.Collapse)]
         public bool setupWindowPopOnce;

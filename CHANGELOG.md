@@ -1,9 +1,16 @@
 # Changelog
 
-## WIP ##
+## 5.34.0 ##
 
-1. Add: `LayoutStart` now can omit the group by which will auto gives a random string for group name. Useful if you just want to group some field together
-2. Add: `[LayoutPop]` as an alias of `[LayoutEnd(".")]` for quick upwalk. Useful for tab scope.
+> [!WARNING]
+> Contains breaking changes
+
+1. Add: `LayoutStart` now can omit the group name and will auto gives a random string for group name. Useful if you just want to group some field together
+2. Add: `[LayoutPop]` as an alias of `[LayoutEnd(".")]` for quick upwalk. Useful for tab scope
+3. Fix: Auto validator now skip `info`/`none` type for `[RequiredIf]`; also fix auto validator didn't treat `[Required]` as a config provider when working together with `[RequiredIf]` 
+4. Fix: Auto getters refresh/clean button now shows as expected
+5. Fix: `FindObjectsByType` / `GetInScene` now accepts `EXP`
+6. **Breaking Change**: Auto getters now default to `EXP.NoAutoResign`. Use Saints Field Config to override the default. The SaintsField picker replaces Unity's picker. The deprecated flags `NoPicker`, `KeepOriginalPicker`, `Message`, `NoMessage`, are ignored. Mismatches no longer show an info box. `EXP.Silent` is deprecated and should be `NoAutoResign`.
 
 ## 5.33.5 ##
 

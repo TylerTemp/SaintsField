@@ -11,7 +11,7 @@ namespace SaintsField.Wwise
     {
         public GetWwiseAttribute(params string[] resourcePath)
         {
-            ParseOptions(EXP.NoAutoResignToNull | EXP.NoPicker);
+            ParseOptions(DefaultEXP);
             ParseXPaths(GetPath(resourcePath));
         }
 

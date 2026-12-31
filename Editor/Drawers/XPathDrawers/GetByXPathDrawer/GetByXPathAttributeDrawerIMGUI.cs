@@ -75,7 +75,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 return 0;
             }
 
-            float pickerWidth = getByXPathAttribute.UsePickerButton ? SingleLineHeight : 0;
+            const float pickerWidth = SingleLineHeight;
             if (!TryGetKey(property, out string key))
             {
                 return 0;
@@ -161,11 +161,9 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 
             GetByXPathAttribute firstAttr = genericCache.GetByXPathAttributes[0];
             Rect pickerRect = position;
-            bool willDraw = false;
 
             if (!GetByXPathUtils.NothingSigner(firstAttr) && propertyCache.MisMatch && firstAttr.UseResignButton)
             {
-                willDraw = true;
                 (Rect actionButtonRect, Rect remainingRect) = RectUtils.SplitWidthRect(position, SingleLineHeight);
                 pickerRect = remainingRect;
                 if (GUI.Button(actionButtonRect,
@@ -176,12 +174,8 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 }
             }
 
-            if (DrawPicker(firstAttr, genericCache, pickerRect, property, propertyCache, info))
-            {
-                willDraw = true;
-            }
-
-            return willDraw;
+            DrawPicker(genericCache, pickerRect, property, propertyCache, info);
+            return true;
         }
 
         private static bool TryGetKey(SerializedProperty property, out string key)
@@ -306,44 +300,43 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
         }
 
-        private bool DrawPicker(GetByXPathAttribute firstAttr, GetByXPathGenericCache genericCache, Rect position,
+        private void DrawPicker(GetByXPathGenericCache genericCache, Rect position,
             SerializedProperty property, GetByXPathUtils.PropertyCache propertyCache, FieldInfo info)
         {
-            if (!firstAttr.UsePickerButton)
-            {
-                return false;
-            }
-
             if (GUI.Button(position, PickerContent, ImageButtonStyle))
             {
                 OpenPicker(property, info, genericCache.GetByXPathAttributes,
                     genericCache.ExpectedType, genericCache.ExpectedInterface,
-                    newValue => SignPickedValue(property, propertyCache, newValue),
+                    newValue => SignPickedValue(genericCache, property, propertyCache, newValue),
                     propertyCache.Parent);
             }
-
-            return true;
         }
 
-        private void SignPickedValue(SerializedProperty property, GetByXPathUtils.PropertyCache propertyCache, object newValue)
+        private void SignPickedValue(GetByXPathGenericCache genericCache, SerializedProperty property,
+            GetByXPathUtils.PropertyCache propertyCache, object newValue)
         {
-            object oldValue = propertyCache.TargetValue;
-            if (Util.GetIsEqual(oldValue, newValue))
+            (string error, object oldValue) = GetCurValue(property, propertyCache.MemberInfo, propertyCache.Parent);
+            if (error != "" || Util.GetIsEqual(oldValue, newValue))
             {
                 return;
             }
 
-            propertyCache.TargetValue = newValue;
-            propertyCache.TargetIsNull = RuntimeUtil.IsNull(newValue);
-            if (DoSignPropertyCache(propertyCache) != string.Empty)
+            GetByXPathUtils.PropertyCache selection = new GetByXPathUtils.PropertyCache
             {
-                propertyCache.SerializedProperty.serializedObject.ApplyModifiedProperties();
+                SerializedProperty = property,
+                MemberInfo = propertyCache.MemberInfo,
+                Parent = propertyCache.Parent,
+                OriginalValue = oldValue,
+                TargetValue = newValue,
+                TargetIsNull = RuntimeUtil.IsNull(newValue),
+            };
+            if (DoSignPropertyCache(selection) != string.Empty)
+            {
+                property.serializedObject.ApplyModifiedProperties();
+                // Recompute matches for all slots on the next draw.
+                genericCache.IndexToPropertyCache.Clear();
                 TriggerChangedIMGUI(property, newValue);
-                return;
             }
-
-            propertyCache.TargetValue = oldValue;
-            propertyCache.TargetIsNull = RuntimeUtil.IsNull(oldValue);
         }
 
         private void SignPropertyAndNotify(SerializedProperty property, GetByXPathUtils.PropertyCache propertyCache)
@@ -417,18 +410,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 return "";
             }
 
-            if (propertyCache.Error != "")
-            {
-                return propertyCache.Error;
-            }
-
-            if(propertyCache.MisMatch && genericCache.GetByXPathAttributes[0].UseErrorMessage)
-            {
-                return GetMismatchErrorMessage(propertyCache.OriginalValue, propertyCache.TargetValue, propertyCache.TargetIsNull);
-            }
-
-            return "";
+            return propertyCache.Error;
         }
-
     }
 }

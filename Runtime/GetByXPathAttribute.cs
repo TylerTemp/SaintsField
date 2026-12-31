@@ -18,7 +18,7 @@ namespace SaintsField
     [AttributeUsage(AttributeTargets.Field, AllowMultiple = true)]
     public class GetByXPathAttribute: PropertyAttribute, ISaintsAttribute, IPlayaDownpourAttribute, IPlayaArraySizeAttribute
     {
-        public const EXP DefaultEXP = EXP.None;
+        public const EXP DefaultEXP = EXP.NoAutoResign;
         public SaintsAttributeType AttributeType => SaintsAttributeType.Other;
         public virtual string GroupBy => "";
 
@@ -26,9 +26,6 @@ namespace SaintsField
         public bool AutoResignToValue;
         public bool AutoResignToNull;
         public bool UseResignButton;
-        public bool UsePickerButton;
-        public bool UseErrorMessage;
-        public bool KeepOriginalPicker;
         public bool ForceReOrder;
 
         public OptimizationPayload OptimizationPayload { get; protected set; }
@@ -53,28 +50,10 @@ namespace SaintsField
         protected void ParseOptions(EXP config)
         {
             InitSign = !config.HasFlagFast(EXP.NoInitSign);
-            UsePickerButton = !config.HasFlagFast(EXP.NoPicker);
-            KeepOriginalPicker = !UsePickerButton || config.HasFlagFast(EXP.KeepOriginalPicker);
             AutoResignToValue = !config.HasFlagFast(EXP.NoAutoResignToValue);
             AutoResignToNull = !config.HasFlagFast(EXP.NoAutoResignToNull);
-            if (AutoResignToValue && AutoResignToNull)
-            {
-                UseResignButton = false;
-            }
-            else
-            {
-                UseResignButton = !config.HasFlagFast(EXP.NoResignButton);
-            }
-
-            if (config.HasFlagFast(EXP.NoMessage))
-            {
-                UseErrorMessage = false;
-            }
-            else
-            {
-                UseErrorMessage = !UseResignButton;
-            }
-
+            UseResignButton = (!AutoResignToValue || !AutoResignToNull)
+                              && !config.HasFlagFast(EXP.NoResignButton);
             ForceReOrder = config.HasFlagFast(EXP.ForceReOrder);
         }
 
@@ -122,7 +101,7 @@ namespace SaintsField
 
             SaintsFieldConfigUtil.GetByXPathExp(DefaultEXP)
 #else
-            EXP.None
+            DefaultEXP
 #endif
             , ePaths)
         {

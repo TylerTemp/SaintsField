@@ -13,7 +13,7 @@ namespace SaintsField
     public class GetPrefabWithComponentAttribute: GetByXPathAttribute
     {
         // ReSharper disable once InconsistentNaming
-        public new const EXP DefaultEXP = EXP.NoPicker | EXP.NoAutoResignToNull;
+        public new const EXP DefaultEXP = GetByXPathAttribute.DefaultEXP;
         public override string GroupBy { get; }
 
         // ReSharper disable once NotAccessedField.Global

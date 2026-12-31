@@ -17,7 +17,7 @@ namespace SaintsField
         public override string GroupBy { get; }
 
         // ReSharper disable once InconsistentNaming
-        public new const EXP DefaultEXP = EXP.NoPicker | EXP.NoAutoResignToNull;
+        public new const EXP DefaultEXP = GetByXPathAttribute.DefaultEXP;
 
         // public readonly Type CompType;
         // public readonly bool IncludeInactive;

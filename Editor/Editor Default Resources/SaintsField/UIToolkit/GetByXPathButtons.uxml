@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True" authoring-id="239659738">
+    <Style src="project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/UIToolkit/GetByXPathButtonsStyle.uss?fileID=7433441132597879392&amp;guid=4f0e3381cfad41b5b1aea4a16e45a221&amp;type=3#GetByXPathButtonsStyle"/>
+    <ui:Button name="RefreshButton" tooltip="Set to correct value" class="xpath-button xpath-action"/>
+    <ui:Button name="RemoveButton" tooltip="Unset this value" class="xpath-button xpath-action"/>
+    <ui:Button name="SelectorButton" tooltip="Pick a target in range" class="xpath-button xpath-selector"/>
+</ui:UXML>

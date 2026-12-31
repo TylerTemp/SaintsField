@@ -17,9 +17,9 @@ namespace SaintsField
 
         public FindComponentAttribute(string path, params string[] paths): this(
 #if UNITY_EDITOR
-            SaintsFieldConfigUtil.FindComponentExp(EXP.NoPicker | EXP.NoAutoResignToNull)
+            SaintsFieldConfigUtil.FindComponentExp(DefaultEXP)
 #else
-            EXP.NoPicker | EXP.NoAutoResignToNull
+            DefaultEXP
 #endif
             , path, paths)
         {

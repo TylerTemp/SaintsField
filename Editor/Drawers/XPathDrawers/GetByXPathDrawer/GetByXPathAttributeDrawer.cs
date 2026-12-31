@@ -9,7 +9,6 @@ using SaintsField.Utils;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
 {
@@ -158,98 +157,57 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             bool forceReOrder = getByXPathAttribute.ForceReOrder;
 
 
-            if(!nothingSigner && isArray && target.ArrayProperty.arraySize != expandedResults.Count)
+            if (isArray)
             {
-                bool arrayShiftNeedApply = false;
-                if(!forceReOrder)
+                int size = target.ArrayProperty.arraySize;
+                bool grow = expandedResults.Count > size && getByXPathAttribute.AutoResignToValue;
+                bool shrink = expandedResults.Count < size && getByXPathAttribute.AutoResignToNull;
+                if (grow || shrink)
                 {
-                    if (expandedResults.Count <
-                        target.ArrayProperty
-                            .arraySize) // reducing the size, let's check if we need to shift the array first (to erase null values)
+                    if (shrink && !forceReOrder)
                     {
-                        int accValueIndex = 0;
-                        for (int arrayIndex = 0; arrayIndex < target.ArrayProperty.arraySize; arrayIndex++)
+                        // Keep non-null references ahead of empty slots before trimming.
+                        int next = 0;
+                        for (int i = 0; i < size; i++)
                         {
-                            SerializedProperty element = target.ArrayProperty.GetArrayElementAtIndex(arrayIndex);
+                            SerializedProperty element = target.ArrayProperty.GetArrayElementAtIndex(i);
                             if (element.propertyType != SerializedPropertyType.ObjectReference)
                             {
                                 break;
                             }
 
-                            Object elementValue = element.objectReferenceValue;
-                            if (RuntimeUtil.IsNull(elementValue))
+                            if (!RuntimeUtil.IsNull(element.objectReferenceValue))
                             {
-
-                            }
-                            else
-                            {
-                                if (arrayIndex != accValueIndex)
+                                if (i != next)
                                 {
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_GET_BY_XPATH
-                                    Debug.Log($"#GetByXPath# shift array element {arrayIndex} to {accValueIndex}");
-#endif
-
-                                    target.ArrayProperty.MoveArrayElement(arrayIndex, accValueIndex);
-                                    arrayShiftNeedApply = true;
+                                    target.ArrayProperty.MoveArrayElement(i, next);
                                 }
-
-                                accValueIndex += 1;
+                                next++;
                             }
                         }
                     }
-                }
 
-                // TODO: add size for it because null ones still takes the places
-                if (expandedResults.Count < target.ArrayProperty.arraySize && !getByXPathAttribute.AutoResignToNull)
-                {
-
-                }
-                else
-                {
-                    int originalLength = target.ArrayProperty.arraySize;
                     target.ArrayProperty.arraySize = expandedResults.Count;
-                    yield return
-                        $"{target.ArrayProperty.displayName} length {originalLength} -> {target.ArrayProperty.arraySize}";
-                    // Toast.Success(
-                    //     $"Array {target.ArrayProperty.displayName} length {originalLength} -> {target.ArrayProperty.arraySize}");
-                    // EnqueueSceneViewNotification(
-                    //     $"Adjust array {target.ArrayProperty.displayName} to length {target.ArrayProperty.arraySize}");
-                    arrayShiftNeedApply = true;
-                }
-#if SAINTSFIELD_DEBUG && SAINTSFIELD_DEBUG_GET_BY_XPATH
-                Debug.Log($"#GetByXPath# Raw: Adjust array {target.ArrayProperty.displayName} to length {target.ArrayProperty.arraySize}");
-#endif
-                if(arrayShiftNeedApply)
-                {
                     target.ArrayProperty.serializedObject.ApplyModifiedProperties();
+                    yield return $"{target.ArrayProperty.displayName} length {size} -> {expandedResults.Count}";
                 }
             }
 
-
-            // Debug.Log($"expandedResults count = {expandedResults.Count}");
-
-            // property.serializedObject.Update();
-            List<object> processingTargets = new List<object>();
-            List<GetByXPathUtils.ProcessPropertyInfo> processingProperties = new List<GetByXPathUtils.ProcessPropertyInfo>();
-
-            foreach ((object targetResult, int index) in expandedResults.WithIndex())
+            // Manual arrays can have more or fewer slots than results. Match all candidates
+            // before pairing leftover slots with null, without changing the user's array.
+            int propertyCount = isArray ? target.ArrayProperty.arraySize : 1;
+            List<object> processingTargets = new List<object>(expandedResults);
+            while (processingTargets.Count < propertyCount)
             {
-                SerializedProperty processingProperty;
-                if (isArray)
-                {
-                    if(index >= target.ArrayProperty.arraySize)
-                    {
-                        break;  // let the array target to deal with this
-                    }
-                    processingProperty = target.ArrayProperty.GetArrayElementAtIndex(index);
-                }
-                else
-                {
-                    processingProperty = property;
-                }
-                int propertyCacheKey = isArray
-                    ? index
-                    : -1;
+                processingTargets.Add(null);
+            }
+
+            List<GetByXPathUtils.ProcessPropertyInfo> processingProperties = new List<GetByXPathUtils.ProcessPropertyInfo>();
+            target.IndexToPropertyCache.Clear();
+            for (int index = 0; index < propertyCount; index++)
+            {
+                SerializedProperty processingProperty = isArray ? target.ArrayProperty.GetArrayElementAtIndex(index) : property;
+                int propertyCacheKey = isArray ? index : -1;
 
                 (SerializedUtils.FieldOrProp fieldOrProp, object fieldParent) = SerializedUtils.GetFieldInfoAndDirectParent(processingProperty);
                 // Debug.Log(propertyCacheKey);
@@ -281,7 +239,6 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                     originalValue = Util.GetWrapValue(wrapProp);
                 }
 
-                processingTargets.Add(targetResult);
                 processingProperties.Add(new GetByXPathUtils.ProcessPropertyInfo
                 (
                     originalValue,
@@ -377,11 +334,6 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
         protected virtual (string error, object value) GetCurValue(SerializedProperty property, MemberInfo memberInfo, object parent)
         {
             return GetByXPathUtils.ReadXPathValue(property, memberInfo, parent);
-        }
-
-        private static string GetMismatchErrorMessage(object originalValue, object targetValue, bool targetValueIsNull)
-        {
-            return $"Expected {(targetValueIsNull? "null": targetValue)}, but got {(RuntimeUtil.IsNull(originalValue)? "null": originalValue)}";
         }
     }
 }

@@ -13,15 +13,19 @@ namespace SaintsField.Playa
 
         public bool KeepGrouping => false;
 
-        float ISaintsLayout.MarginTop => -1f;
-        float ISaintsLayout.MarginBottom => -1f;
-        float ISaintsLayout.PaddingLeft => 0f;
-        float ISaintsLayout.PaddingRight => 0f;
+        public float MarginTop { get; }
+        public float MarginBottom { get; }
+        public float PaddingLeft { get; }
+        public float PaddingRight { get; }
 
-        // ReSharper disable once ConvertToPrimaryConstructor
-        public LayoutEndAttribute(string layoutBy = null)
+        public LayoutEndAttribute(string layoutBy = null, float marginTop = -1f, float marginBottom = -1f,
+            float paddingLeft = 0, float paddingRight = 0)
         {
             LayoutBy = layoutBy?.Trim('/');
+            MarginTop = marginTop;
+            MarginBottom = marginBottom;
+            PaddingLeft = paddingLeft;
+            PaddingRight = paddingRight;
         }
     }
 }

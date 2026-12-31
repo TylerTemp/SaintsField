@@ -1,18 +1,22 @@
 using SaintsField.Playa;
 using SaintsField.Samples.Scripts.SaintsEditor;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SaintsField.Samples.Scripts.GetByXPathExamples
 {
     public class GetByXPathObjectPathExample : SaintsMonoBehaviour
     {
         [GetByXPath(".//Must*/Child")] public GameObject child;
-        [GetByXPath(EXP.NoPicker, ".//Must*/Child")] public GameObject noPicker;
-        [GetByXPath(EXP.Silent, ".//Must*/Child")] public GameObject refreshButton;
-        [GetByXPath(EXP.Silent, ".//No/Such/Child")] public GameObject removeButton;
+        [FormerlySerializedAs("noPicker")]
+        [GetByXPath(EXP.JustPicker, ".//Must*/Child")] public GameObject justPicker;
+        [GetByXPath(EXP.NoAutoResign, ".//Must*/Child")] public GameObject refreshButton;
+        [GetByXPath(EXP.NoAutoResign, ".//No/Such/Child")] public GameObject removeButton;
 
-        [GetByXPath(EXP.Message, ".//Must*/Child")] public GameObject messageMismatch;
-        [GetByXPath(EXP.Message, ".//No/Such/Child")] public GameObject messageNotFound;
+        [FormerlySerializedAs("messageMismatch")]
+        [GetByXPath(EXP.NoAutoResign | EXP.NoResignButton, ".//Must*/Child")] public GameObject hiddenMismatch;
+        [FormerlySerializedAs("messageNotFound")]
+        [GetByXPath(EXP.NoAutoResign | EXP.NoResignButton, ".//No/Such/Child")] public GameObject hiddenMissingTarget;
 
         // Show if sign the auto target, hide otherwise
         // Note: this only works for UI Toolkit. For IMGUI, the ShowIf/HideIf will work first, and completely disable the other attributes

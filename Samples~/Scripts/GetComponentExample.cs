@@ -4,7 +4,7 @@ namespace SaintsField.Samples.Scripts
 {
     public class GetComponentExample: MonoBehaviour
     {
-        [GetComponent(EXP.NoAutoResignToValue | EXP.NoAutoResignToNull | EXP.NoPicker), PostFieldButton(nameof(DebugShow), "D")] public BoxCollider otherComponent;
+        [GetComponent(EXP.NoAutoResign), PostFieldButton(nameof(DebugShow), "D")] public BoxCollider otherComponent;
         [GetComponent] public GameObject selfGameObject;  // get the GameObject itself
         [GetComponent] public RectTransform selfRectTransform;  // useful for UI
 

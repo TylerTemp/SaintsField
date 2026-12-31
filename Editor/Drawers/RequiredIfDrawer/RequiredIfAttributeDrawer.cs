@@ -173,6 +173,20 @@ namespace SaintsField.Editor.Drawers.RequiredIfDrawer
             IReadOnlyList<PropertyAttribute> allAttributes,
             SerializedProperty property, MemberInfo memberInfo, object parent)
         {
+            foreach (PropertyAttribute attr in allAttributes)
+            {
+                // ReSharper disable once InvertIf
+                if (attr is RequiredAttribute requiredAttribute)
+                {
+                    // skip the validation
+                    if (requiredAttribute.MessageType == EMessageType.Info ||
+                        requiredAttribute.MessageType == EMessageType.None)
+                    {
+                        return null;
+                    }
+                }
+            }
+
             (string curError, int _, object curValue) = Util.GetValue(property, memberInfo, parent);
             if (curError != "")
             {

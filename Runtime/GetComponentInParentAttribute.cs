@@ -14,7 +14,7 @@ namespace SaintsField
     public class GetComponentInParentAttribute: GetComponentInParentsAttribute
     {
         // ReSharper disable once InconsistentNaming
-        public new const EXP DefaultEXP = EXP.NoPicker | EXP.NoAutoResignToNull;
+        public new const EXP DefaultEXP = GetByXPathAttribute.DefaultEXP;
         public override int Limit => 1;
 
         public override string GroupBy { get; }

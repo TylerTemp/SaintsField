@@ -1,0 +1,36 @@
+:root {
+    flex-direction: row;
+    flex-shrink: 0;
+    flex-grow: 0;
+}
+
+.xpath-button-hidden {
+    display: none;
+}
+
+.xpath-button {
+    width: 20px;
+    margin-left: 0;
+    margin-right: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.xpath-action {
+    padding: 0;
+    border-radius: 0;
+    -unity-background-image-tint-color: rgb(196, 196, 196);
+}
+
+#RefreshButton {
+    background-image: url("project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/refresh.png?fileID=2800000&guid=bfdf848cb00f1544db8f6a367acd4d8e&type=3#refresh");
+}
+
+#RemoveButton {
+    background-image: url("project://database/Packages/today.comes.saintsfield/Editor/Editor%20Default%20Resources/SaintsField/close.png?fileID=2800000&guid=f2d0b83660a56994fa039297f84cbf05&type=3#close");
+}
+
+.xpath-selector {
+    background-image: resource("d_pick_uielements");
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}

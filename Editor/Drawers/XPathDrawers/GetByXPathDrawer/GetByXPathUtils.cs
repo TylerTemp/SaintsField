@@ -249,7 +249,7 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
         public static bool NothingSigner(GetByXPathAttribute getByXPathAttribute)
         {
             return !getByXPathAttribute.AutoResignToValue && !getByXPathAttribute.AutoResignToNull && !getByXPathAttribute.InitSign
-                   && !getByXPathAttribute.UseResignButton && !getByXPathAttribute.UseErrorMessage;
+                   && !getByXPathAttribute.UseResignButton;
         }
 
         public static (string error, Type expectType, Type expectInterface) GetExpectedTypeOfProp(

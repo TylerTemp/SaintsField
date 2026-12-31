@@ -78,7 +78,7 @@ namespace SaintsField
                 })
                 .ToArray();
 #if UNITY_EDITOR
-            ParseOptions(SaintsFieldConfigUtil.GetComponentByPathExp(EXP.NoAutoResignToValue | EXP.NoAutoResignToNull | EXP.NoPicker));
+            ParseOptions(SaintsFieldConfigUtil.GetComponentByPathExp(DefaultEXP));
 #endif
             ParseXPaths(paths.Prepend(path).Select(TranslatePath).ToArray());
         }
@@ -134,17 +134,7 @@ namespace SaintsField
 
         private static EXP TranslateConfig(EGetComp config)
         {
-            EXP exp = EXP.NoPicker;
-            if (config.HasFlagFast(EGetComp.ForceResign))
-            {
-                // do nothing
-            }
-            else
-            {
-                exp |= EXP.NoAutoResignToValue;
-                exp |= EXP.NoAutoResignToNull;
-            }
-
+            EXP exp = config.HasFlagFast(EGetComp.ForceResign) ? EXP.None : EXP.NoAutoResign;
             if (config.HasFlagFast(EGetComp.NoResignButton))
             {
                 exp |= EXP.NoResignButton;

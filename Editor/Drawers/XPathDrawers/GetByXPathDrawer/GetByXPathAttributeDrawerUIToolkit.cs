@@ -10,6 +10,7 @@ using SaintsField.Editor.Utils.SaintsObjectPickerWindow;
 using SaintsField.Interfaces;
 using SaintsField.Utils;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
@@ -24,107 +25,20 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
         private static string NameContainer(SerializedProperty property, int index) => $"{property.propertyPath}_{index}__GetByXPath";
 
         private static string NameHelpBox(SerializedProperty property, int index) => $"{property.propertyPath}_{index}__GetByXPath_HelpBox";
-        private static string NameResignButton(SerializedProperty property, int index) => $"{property.propertyPath}_{index}__GetByXPath_ResignButton";
-        private static string NameRemoveButton(SerializedProperty property, int index) => $"{property.propertyPath}_{index}__GetByXPath_RemoveButton";
-        private static string NameSelectorButton(SerializedProperty property, int index) => $"{property.propertyPath}_{index}__GetByXPath_SelectorButton";
-
-        // private const string ClassGetByXPath = "saints-field-get-by-xpath-attribute-drawer";
-
         private SaintsObjectPickerWindowUIToolkit _saintsObjectPickerWindowUIToolkit;
         private IEnumerator _enumeratorResources;
 
         protected override VisualElement CreatePostFieldUIToolkit(SerializedProperty property,
             ISaintsAttribute saintsAttribute, int index, VisualElement container, FieldInfo info, object parent)
         {
-            string className = ClassContainer(property);
-            // GetByXPathAttribute getByXPathAttribute = (GetByXPathAttribute)saintsAttribute;
-
-            VisualElement root = new VisualElement
+            GetByXPathButtons root = new GetByXPathButtons
             {
-                style =
-                {
-                    flexDirection = FlexDirection.Row,
-                    flexShrink = 0,
-                    flexGrow = 0,
-                },
                 name = NameContainer(property, index),
             };
-            root.AddToClassList(className);
-
-            Button refreshButton = new Button
-            {
-                style =
-                {
-                    height = SingleLineHeight,
-                    width = SingleLineHeight,
-                    display = DisplayStyle.None,
-                    paddingLeft = 0,
-                    paddingRight = 0,
-                    paddingTop = 0,
-                    paddingBottom = 0,
-                    marginLeft = 0,
-                    marginRight = 0,
-                    marginTop = 0,
-                    marginBottom = 0,
-                },
-                name = NameResignButton(property, index),
-            };
-            refreshButton.Add(new Image
-            {
-                image = Util.LoadResource<Texture2D>("refresh.png"),
-            });
-
-            Button removeButton = new Button
-            {
-                style =
-                {
-                    height = SingleLineHeight,
-                    width = SingleLineHeight,
-                    display = DisplayStyle.None,
-                    paddingLeft = 0,
-                    paddingRight = 0,
-                    paddingTop = 0,
-                    paddingBottom = 0,
-                    marginLeft = 0,
-                    marginRight = 0,
-                    marginTop = 0,
-                    marginBottom = 0,
-                },
-                name = NameRemoveButton(property, index),
-            };
-            removeButton.Add(new Image
-            {
-                image = Util.LoadResource<Texture2D>("close.png"),
-            });
-
-            Texture2D pickerImage = EditorGUIUtility.IconContent("d_pick_uielements").image as Texture2D;
-            Button selectorButton = new Button
-            {
-                // text = "��",
-                style =
-                {
-                    width = SingleLineHeight,
-                    display = DisplayStyle.None,
-                    marginLeft = 0,
-                    marginRight = 0,
-                    borderTopLeftRadius = 0,
-                    borderBottomLeftRadius = 0,
-                    backgroundImage = pickerImage,
-#if UNITY_2022_2_OR_NEWER
-                    backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center),
-                    backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Center),
-                    backgroundRepeat = new BackgroundRepeat(Repeat.NoRepeat, Repeat.NoRepeat),
-                    backgroundSize  = new BackgroundSize(BackgroundSizeType.Contain),
-#else
-                    unityBackgroundScaleMode = ScaleMode.ScaleToFit,
-#endif
-                },
-                name = NameSelectorButton(property, index),
-            };
-
-            root.Add(refreshButton);
-            root.Add(removeButton);
-            root.Add(selectorButton);
+            GetByXPathButtons.ShowButton(root.RefreshButton, false);
+            GetByXPathButtons.ShowButton(root.RemoveButton, false);
+            GetByXPathButtons.ShowButton(root.SelectorButton, false);
+            root.AddToClassList(ClassContainer(property));
             root.AddToClassList(ClassAllowDisable);
 
             return root;
@@ -280,188 +194,184 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 return;
             }
 
-            Button refreshButton = container.Q<Button>(NameResignButton(property, index));
-            Button removeButton = container.Q<Button>(NameRemoveButton(property, index));
-            Button selectorButton = container.Q<Button>(NameSelectorButton(property, index));
-
-            refreshButton.clicked += () =>
-            {
-                string result = string.Join(string.Empty, DoSignPropertyCache(genericCache.IndexToPropertyCache[propertyIndex]));
-                if(result != string.Empty)
-                {
-                    property.serializedObject.ApplyModifiedProperties();
-                    refreshButton.style.display = DisplayStyle.None;
-                    onValueChangedCallback.Invoke(genericCache.IndexToPropertyCache[propertyIndex].OriginalValue);
-                }
-            };
-
-            removeButton.clicked += () =>
-            {
-                string result = string.Join(string.Empty, DoSignPropertyCache(genericCache.IndexToPropertyCache[propertyIndex]));
-                if(result != string.Empty)
-                {
-                    property.serializedObject.ApplyModifiedProperties();
-                    removeButton.style.display = DisplayStyle.None;
-                    onValueChangedCallback.Invoke(genericCache.IndexToPropertyCache[propertyIndex].OriginalValue);
-                }
-            };
+            GetByXPathButtons buttons = container.Q<GetByXPathButtons>(NameContainer(property, index));
 
             GetByXPathAttribute getByXPathAttribute = genericCache.GetByXPathAttributes[0];
-
-            if (getByXPathAttribute.UsePickerButton)
+            if (getByXPathAttribute.UseResignButton)
             {
-                selectorButton.style.display = DisplayStyle.Flex;
-                selectorButton.clicked += () =>
+                UpdateResignButtons(buttons, propertyCache);
+                buttons.TrackPropertyValue(property, _ =>
                 {
-                    object updatedParent = SerializedUtils.GetFieldInfoAndDirectParent(property).parent;
-                    if (updatedParent == null)
-                    {
-                        Debug.LogWarning($"{property.propertyPath} parent disposed unexpectedly");
-                        return;
-                    }
+                    genericCache.UpdateResourceAfterTime = EditorApplication.timeSinceStartup;
+                });
 
-                    (string getValueError, object curValue) = GetCurValue(property, info, updatedParent);
-
-                    // ReSharper disable once UseNegatedPatternInIsExpression
-                    if (!(curValue is Object) && curValue != null)
-                    {
-                        Debug.LogError($"targetValue is not Object: {curValue}");
-                        return;
-                    }
-                    Object curValueObj = (Object)curValue;
-                    bool curValueObjIsNull = RuntimeUtil.IsNull(curValueObj);
-
-                    if (getValueError != "")
-                    {
-                        Debug.LogError(getValueError);
-                        return;
-                    }
-
-                    GetByXPathUtils.GetXPathValuesResult r = GetXPathValues(genericCache.GetByXPathAttributes
-                            .Select(xPathAttribute => new XPathResourceInfo
-                            {
-                                OptimizationPayload = xPathAttribute.OptimizationPayload,
-                                OrXPathInfoList = xPathAttribute.XPathInfoAndList.SelectMany(each => each).ToArray(),
-                            })
-                            .ToArray(),
-                        genericCache.ExpectedType, genericCache.ExpectedInterface, property, info, updatedParent);
-                    if (r.XPathError != "")
-                    {
-                        Debug.LogError(r.XPathError);
-                        return;
-                    }
-
-                    SaintsObjectPickerWindowUIToolkit objectPickerWindowUIToolkit = EditorWindow.GetWindow<SaintsObjectPickerWindowUIToolkit>();
-                    // objectPickerWindowUIToolkit.ResetClose();
-                    objectPickerWindowUIToolkit.titleContent = new GUIContent($"Select {genericCache.ExpectedType}" + (genericCache.ExpectedInterface == null? "": $"({genericCache.ExpectedInterface})"));
-
-                    if(_useCache)
-                    {
-                        objectPickerWindowUIToolkit.AssetsObjects =
-                            new List<SaintsObjectPickerWindowUIToolkit.ObjectInfo>(_assetsObjectInfos);
-                        objectPickerWindowUIToolkit.SceneObjects =
-                            new List<SaintsObjectPickerWindowUIToolkit.ObjectInfo>(_sceneObjectInfos);
-                    }
-                    _assetsObjectInfos.Clear();
-                    _sceneObjectInfos.Clear();
-
-                    objectPickerWindowUIToolkit.OnSelectedEvent.AddListener(objInfo =>
-                    {
-                        object oldValue = propertyCache.TargetValue;
-                        Object newValue = objInfo.BaseInfo.Target;
-
-                        if(!Util.GetIsEqual(newValue, oldValue))
-                        {
-                            propertyCache.TargetValue = newValue;
-                            string result = string.Join(string.Empty, DoSignPropertyCache(propertyCache));
-
-                            if (result != string.Empty)
-                            {
-                                // Debug.Log($"sign {property.propertyPath} to {propertyCache.TargetValue}");
-                                property.serializedObject.ApplyModifiedProperties();
-                                onValueChangedCallback.Invoke(newValue);
-                            }
-                            else
-                            {
-                                propertyCache.TargetValue = oldValue;
-                            }
-                        }
-                    });
-                    objectPickerWindowUIToolkit.OnDestroyEvent.AddListener(() =>
-                    {
-                        _objectPickerWindowUIToolkit = null;
-                        _assetsObjectInfos = new List<SaintsObjectPickerWindowUIToolkit.ObjectInfo>(objectPickerWindowUIToolkit.AssetsObjects);
-                        _sceneObjectInfos = new List<SaintsObjectPickerWindowUIToolkit.ObjectInfo>(objectPickerWindowUIToolkit.SceneObjects);
-                    });
-                    objectPickerWindowUIToolkit.PleaseCloseMeEvent.AddListener(() =>
-                    {
-                        if (_objectPickerWindowUIToolkit)
-                        {
-                            _objectPickerWindowUIToolkit.Close();
-                        }
-                        else
-                        {
-                            objectPickerWindowUIToolkit.Close();
-                        }
-                    });
-
-                    objectPickerWindowUIToolkit.ShowAuxWindow();
-                    if (curValueObjIsNull)
-                    {
-                        objectPickerWindowUIToolkit.SetInitDetailPanel(SaintsObjectPickerWindowUIToolkit.NoneObjectInfo);
-                    }
-                    else
-                    {
-                        objectPickerWindowUIToolkit.SetInitDetailPanel(new SaintsObjectPickerWindowUIToolkit.ObjectBaseInfo(
-                            curValueObj,
-                            // ReSharper disable once PossibleNullReferenceException
-                            curValueObj.name,
-                            curValueObj.GetType().Name,
-                            AssetDatabase.GetAssetPath(curValueObj)
-                        ));
-                    }
-
-                    objectPickerWindowUIToolkit.RefreshDisplay();
-                    if(_useCache)
-                    {
-                        objectPickerWindowUIToolkit.EnqueueAssetsObjects(_assetsObjectBaseInfos);
-                        objectPickerWindowUIToolkit.EnqueueSceneObjects(_sceneObjectBaseInfos);
-                    }
-                    _assetsObjectBaseInfos.Clear();
-                    _sceneObjectBaseInfos.Clear();
-                    // objectPickerWindowUIToolkit.Show();
-                    // objectPickerWindowUIToolkit.SetLoadingImage(true);
-
-                    if (_useCache)
-                    {
-                        objectPickerWindowUIToolkit.SetItemActive(new SaintsObjectPickerWindowUIToolkit.ObjectBaseInfo(
-                            curValueObj,
-                            curValueObj?.name ?? "",
-                            curValueObj?.GetType().Name ?? "",
-                            ""
-                        ));
-                    }
-                    else
-                    {
-                        objectPickerWindowUIToolkit.SetItemActive(SaintsObjectPickerWindowUIToolkit.NoneObjectInfo);
-                    }
-
-                    _objectPickerWindowUIToolkit = objectPickerWindowUIToolkit;
-
-                    if(!_useCache)
-                    {
-                        _useCache = true;
-                        _enumeratorResources = LoadResourcesFromResult(r, curValueObj);
-                    }
-                };
-
-                if (!getByXPathAttribute.KeepOriginalPicker)
+                void ApplyTarget()
                 {
-                    StyleSheet noPickerUss = Util.LoadResource<StyleSheet>("UIToolkit/PropertyFieldHideSelector.uss");
-                    VisualElement fieldTarget = container.Q<VisualElement>(className: ClassFieldUIToolkit(property));
-                    fieldTarget?.styleSheets.Add(noPickerUss);
+                    if (!genericCache.IndexToPropertyCache.TryGetValue(propertyIndex, out GetByXPathUtils.PropertyCache current)
+                        || !current.MisMatch || DoSignPropertyCache(current) == string.Empty)
+                    {
+                        return;
+                    }
+
+                    current.SerializedProperty.serializedObject.ApplyModifiedProperties();
+                    UpdateResignButtons(buttons, current);
+                    onValueChangedCallback.Invoke(current.TargetValue);
                 }
+
+                buttons.RefreshButton.clicked += ApplyTarget;
+                buttons.RemoveButton.clicked += ApplyTarget;
             }
+
+            GetByXPathButtons.ShowButton(buttons.SelectorButton, true);
+            buttons.SelectorButton.clicked += () =>
+            {
+                object updatedParent = SerializedUtils.GetFieldInfoAndDirectParent(property).parent;
+                if (updatedParent == null)
+                {
+                    Debug.LogWarning($"{property.propertyPath} parent disposed unexpectedly");
+                    return;
+                }
+
+                (string getValueError, object curValue) = GetCurValue(property, info, updatedParent);
+
+                // ReSharper disable once UseNegatedPatternInIsExpression
+                if (!(curValue is Object) && curValue != null)
+                {
+                    Debug.LogError($"targetValue is not Object: {curValue}");
+                    return;
+                }
+                Object curValueObj = (Object)curValue;
+                bool curValueObjIsNull = RuntimeUtil.IsNull(curValueObj);
+
+                if (getValueError != "")
+                {
+                    Debug.LogError(getValueError);
+                    return;
+                }
+
+                GetByXPathUtils.GetXPathValuesResult r = GetXPathValues(genericCache.GetByXPathAttributes
+                        .Select(xPathAttribute => new XPathResourceInfo
+                        {
+                            OptimizationPayload = xPathAttribute.OptimizationPayload,
+                            OrXPathInfoList = xPathAttribute.XPathInfoAndList.SelectMany(each => each).ToArray(),
+                        })
+                        .ToArray(),
+                    genericCache.ExpectedType, genericCache.ExpectedInterface, property, info, updatedParent);
+                if (r.XPathError != "")
+                {
+                    Debug.LogError(r.XPathError);
+                    return;
+                }
+
+                SaintsObjectPickerWindowUIToolkit objectPickerWindowUIToolkit = EditorWindow.GetWindow<SaintsObjectPickerWindowUIToolkit>();
+                // objectPickerWindowUIToolkit.ResetClose();
+                objectPickerWindowUIToolkit.titleContent = new GUIContent($"Select {genericCache.ExpectedType}" + (genericCache.ExpectedInterface == null? "": $"({genericCache.ExpectedInterface})"));
+
+                if(_useCache)
+                {
+                    objectPickerWindowUIToolkit.AssetsObjects =
+                        new List<SaintsObjectPickerWindowUIToolkit.ObjectInfo>(_assetsObjectInfos);
+                    objectPickerWindowUIToolkit.SceneObjects =
+                        new List<SaintsObjectPickerWindowUIToolkit.ObjectInfo>(_sceneObjectInfos);
+                }
+                _assetsObjectInfos.Clear();
+                _sceneObjectInfos.Clear();
+
+                objectPickerWindowUIToolkit.OnSelectedEvent.AddListener(objInfo =>
+                {
+                    Object newValue = objInfo.BaseInfo.Target;
+                    (string error, object currentValue) = GetCurValue(property, info, updatedParent);
+                    if (error != "" || Util.GetIsEqual(newValue, currentValue))
+                    {
+                        return;
+                    }
+
+                    // A manual selection must not replace the expected XPath result.
+                    GetByXPathUtils.PropertyCache selection = new GetByXPathUtils.PropertyCache
+                    {
+                        SerializedProperty = property,
+                        MemberInfo = propertyCache.MemberInfo,
+                        Parent = updatedParent,
+                        OriginalValue = currentValue,
+                        TargetValue = newValue,
+                        TargetIsNull = RuntimeUtil.IsNull(newValue),
+                    };
+                    if (DoSignPropertyCache(selection) != string.Empty)
+                    {
+                        property.serializedObject.ApplyModifiedProperties();
+                        onValueChangedCallback.Invoke(newValue);
+                    }
+                });
+                objectPickerWindowUIToolkit.OnDestroyEvent.AddListener(() =>
+                {
+                    _objectPickerWindowUIToolkit = null;
+                    _assetsObjectInfos = new List<SaintsObjectPickerWindowUIToolkit.ObjectInfo>(objectPickerWindowUIToolkit.AssetsObjects);
+                    _sceneObjectInfos = new List<SaintsObjectPickerWindowUIToolkit.ObjectInfo>(objectPickerWindowUIToolkit.SceneObjects);
+                });
+                objectPickerWindowUIToolkit.PleaseCloseMeEvent.AddListener(() =>
+                {
+                    if (_objectPickerWindowUIToolkit)
+                    {
+                        _objectPickerWindowUIToolkit.Close();
+                    }
+                    else
+                    {
+                        objectPickerWindowUIToolkit.Close();
+                    }
+                });
+
+                objectPickerWindowUIToolkit.ShowAuxWindow();
+                if (curValueObjIsNull)
+                {
+                    objectPickerWindowUIToolkit.SetInitDetailPanel(SaintsObjectPickerWindowUIToolkit.NoneObjectInfo);
+                }
+                else
+                {
+                    objectPickerWindowUIToolkit.SetInitDetailPanel(new SaintsObjectPickerWindowUIToolkit.ObjectBaseInfo(
+                        curValueObj,
+                        // ReSharper disable once PossibleNullReferenceException
+                        curValueObj.name,
+                        curValueObj.GetType().Name,
+                        AssetDatabase.GetAssetPath(curValueObj)
+                    ));
+                }
+
+                objectPickerWindowUIToolkit.RefreshDisplay();
+                if(_useCache)
+                {
+                    objectPickerWindowUIToolkit.EnqueueAssetsObjects(_assetsObjectBaseInfos);
+                    objectPickerWindowUIToolkit.EnqueueSceneObjects(_sceneObjectBaseInfos);
+                }
+                _assetsObjectBaseInfos.Clear();
+                _sceneObjectBaseInfos.Clear();
+                // objectPickerWindowUIToolkit.Show();
+                // objectPickerWindowUIToolkit.SetLoadingImage(true);
+
+                if (_useCache)
+                {
+                    objectPickerWindowUIToolkit.SetItemActive(new SaintsObjectPickerWindowUIToolkit.ObjectBaseInfo(
+                        curValueObj,
+                        curValueObj?.name ?? "",
+                        curValueObj?.GetType().Name ?? "",
+                        ""
+                    ));
+                }
+                else
+                {
+                    objectPickerWindowUIToolkit.SetItemActive(SaintsObjectPickerWindowUIToolkit.NoneObjectInfo);
+                }
+
+                _objectPickerWindowUIToolkit = objectPickerWindowUIToolkit;
+
+                if(!_useCache)
+                {
+                    _useCache = true;
+                    _enumeratorResources = LoadResourcesFromResult(r, curValueObj);
+                }
+            };
+
+            VisualElement fieldTarget = container.Q<VisualElement>(className: ClassFieldUIToolkit(property));
+            fieldTarget?.styleSheets.Add(Util.LoadResource<StyleSheet>("UIToolkit/PropertyFieldHideSelector.uss"));
 
             container.schedule.Execute(() =>
             {
@@ -562,6 +472,22 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
             }
         }
 
+        private static void UpdateResignButtons(GetByXPathButtons buttons, GetByXPathUtils.PropertyCache cache)
+        {
+            bool show = cache is { Error: "", MisMatch: true };
+            bool showRefresh = show && !cache.TargetIsNull;
+            GetByXPathButtons.ShowButton(buttons.RefreshButton, showRefresh);
+            if (showRefresh)
+            {
+                string tooltip = $"Set to {cache.TargetValue}";
+                if(buttons.RefreshButton.tooltip != tooltip)
+                {
+                    buttons.RefreshButton.tooltip = tooltip;
+                }
+            }
+            GetByXPathButtons.ShowButton(buttons.RemoveButton, show && cache.TargetIsNull);
+        }
+
         protected override void OnUpdateUIToolkit(SerializedProperty property, ISaintsAttribute saintsAttribute,
             int index,
             IReadOnlyList<Attribute> allAttributes,
@@ -573,8 +499,8 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 return;
             }
 
-            // timeout, update now
-            if(target.UpdateResourceAfterTime > EditorApplication.timeSinceStartup)
+            // A delayed editor tick must still consume a pending refresh.
+            if (target.UpdateResourceAfterTime != double.MinValue)
             {
                 UpdateSharedCacheBase(target, property, info);
                 UpdateSharedCacheSource(target, property, info);
@@ -584,7 +510,15 @@ namespace SaintsField.Editor.Drawers.XPathDrawers.GetByXPathDrawer
                 {
                     Toast.Success(msg, element: container);
                 }
-                // UpdateSharedCacheSetValue(target, false, property);
+            }
+
+            if (saintsAttribute is GetByXPathAttribute { UseResignButton: true } &&
+                ReferenceEquals(saintsAttribute, allAttributes.OfType<GetByXPathAttribute>().First()))
+            {
+                GetByXPathButtons buttons = container.Q<GetByXPathButtons>(NameContainer(property, index));
+                int propertyIndex = SerializedUtils.PropertyPathIndex(property.propertyPath);
+                target.IndexToPropertyCache.TryGetValue(propertyIndex, out GetByXPathUtils.PropertyCache current);
+                UpdateResignButtons(buttons, target.Error == "" ? current : null);
             }
         }
 

@@ -593,7 +593,21 @@ namespace SaintsField.Editor.Utils.IMGUIPlainDrawer
                         ? rawType
                         : typeof(UnityEngine.Object);
                     using EditorGUI.ChangeCheckScope changed = new EditorGUI.ChangeCheckScope();
-                    UnityEngine.Object result = IMGUIObject.DrawField(position, label, property.objectReferenceValue, objectType, true, inHorizontalLayout, labelGrayColor);
+                    UnityEngine.Object result;
+                    if (!EditorApplication.isPlayingOrWillChangePlaymode &&
+                        allAttributes.Any(attr => attr is GetByXPathAttribute))
+                    {
+                        // IMGUI draws its selector inside ObjectField. Clip that edge when SaintsField supplies the picker.
+                        using (new GUI.GroupScope(position))
+                        {
+                            Rect field = new Rect(0, 0, position.width + EditorGUIUtility.singleLineHeight, position.height);
+                            result = IMGUIObject.DrawField(field, label, property.objectReferenceValue, objectType, true, inHorizontalLayout, labelGrayColor);
+                        }
+                    }
+                    else
+                    {
+                        result = IMGUIObject.DrawField(position, label, property.objectReferenceValue, objectType, true, inHorizontalLayout, labelGrayColor);
+                    }
                     DrawSingleLineRichText(position, label, richTextChunks, inHorizontalLayout);
 
                     if (changed.changed)

@@ -14,7 +14,7 @@ namespace SaintsField
     public class FindObjectsByTypeAttribute: GetByXPathAttribute
     {
         // ReSharper disable once InconsistentNaming
-        public new const EXP DefaultEXP = EXP.NoPicker | EXP.NoAutoResignToNull;
+        public new const EXP DefaultEXP = GetByXPathAttribute.DefaultEXP;
         public override string GroupBy { get; }
 
         // ReSharper disable once NotAccessedField.Global
@@ -22,15 +22,19 @@ namespace SaintsField
         // ReSharper disable once NotAccessedField.Global
         public readonly bool FindObjectsInactive;
 
-        public FindObjectsByTypeAttribute(Type type = null, bool findObjectsInactive = false, string groupBy = ""): this(DefaultEXP, type, findObjectsInactive, groupBy)
+        public FindObjectsByTypeAttribute(Type type = null, bool findObjectsInactive = false, string groupBy = ""): this(
+#if UNITY_EDITOR
+            SaintsFieldConfigUtil.GetComponentInSceneExp(DefaultEXP),
+#else
+            DefaultEXP,
+#endif
+            type, findObjectsInactive, groupBy)
         {
         }
 
         public FindObjectsByTypeAttribute(EXP exp, Type type = null, bool findObjectsInactive = false, string groupBy = "")
         {
-#if UNITY_EDITOR
-            ParseOptions(SaintsFieldConfigUtil.GetComponentInSceneExp(exp));
-#endif
+            ParseOptions(exp);
             ParseArguments(type, findObjectsInactive);
             GroupBy = groupBy;
 

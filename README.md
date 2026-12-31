@@ -113,11 +113,16 @@ namespace: `SaintsField`
 
 ## Change Log ##
 
-**5.33.5**
+**5.34.0**
 
-1.  Fix: Auto Getter Toast got the wrong window when clicking from hierarchy window
-2.  Fix: `ReferencePicker`/`TypeReference` failed if the target type is nested under a class/struct
-3.  Fix: `Expandable` foldout overlap in Unity 7k
+> [!WARNING]
+> Contains breaking changes
+
+1. Add: `LayoutStart` now can omit the group name and will auto gives a random string for group name. Useful if you just want to group some field together
+2. Add: `[LayoutPop]` as an alias of `[LayoutEnd(".")]` for quick upwalk. Useful for tab scope
+3. Fix: Auto getters refresh/clean button now shows as expected
+4. Fix: `FindObjectsByType` / `GetInScene` now accepts `EXP`
+5. **Breaking Change**: Auto getters now default to `EXP.NoAutoResign`. Use Saints Field Config to override the default. The SaintsField picker replaces Unity's picker. The deprecated flags `NoPicker`, `KeepOriginalPicker`, `Message`, `NoMessage`, are ignored. Mismatches no longer show an info box. `EXP.Silent` is deprecated and should be `NoAutoResign`.
 
 Check the [Full Changelog](https://github.com/TylerTemp/SaintsField/blob/master/CHANGELOG.md)
 
