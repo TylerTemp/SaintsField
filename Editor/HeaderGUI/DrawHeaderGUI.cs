@@ -130,7 +130,7 @@ namespace SaintsField.Editor.HeaderGUI
             }
             if (_sEditorHeaderItemsMethods == null)
             {
-                return false;  // API is changed internally, and it's now gone
+                return InitPerTypeHeaders();
             }
 
             IList value = (IList)_sEditorHeaderItemsMethods.GetValue(null);
@@ -163,6 +163,58 @@ namespace SaintsField.Editor.HeaderGUI
             return true;
         }
 
+        private static IDictionary _headersByType;
+        private static Delegate _headerItem;
+        private static int _registeredTypeCount;
+
+        // Unity 7 fix
+        private static bool InitPerTypeHeaders()
+        {
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+            FieldInfo field = typeof(EditorGUIUtility).GetField("s_EditorHeaderItemsByTargetType", flags);
+            Type delegateType = typeof(EditorGUIUtility).GetNestedType("HeaderItemDelegate", BindingFlags.NonPublic);
+            if (field?.GetValue(null) is not IDictionary headers || delegateType == null)
+            {
+                return false;
+            }
+
+            MethodInfo method = typeof(DrawHeaderGUI).GetMethod(nameof(DrawTypedHeader), flags)!;
+            _headerItem = Delegate.CreateDelegate(delegateType, method, false);
+            if (_headerItem == null)
+            {
+                return false;
+            }
+
+            _headersByType = headers;
+            _initLoad = true;
+            EditorApplication.update += RegisterNewHeaderTypes;
+            RegisterNewHeaderTypes();
+            return true;
+        }
+
+        private static void RegisterNewHeaderTypes()
+        {
+            if (_headersByType.Count == _registeredTypeCount)
+            {
+                return;
+            }
+
+            foreach (IList items in _headersByType.Values)
+            {
+                if (!items.Contains(_headerItem))
+                {
+                    items.Add(_headerItem);
+                }
+            }
+            _registeredTypeCount = _headersByType.Count;
+            InternalEditorUtility.RepaintAllViews();
+        }
+
+        private static bool DrawTypedHeader(Rect rectangle, Object[] targets)
+        {
+            return targets is { Length: > 0 } && targets[0] && DrawMethod(rectangle, targets);
+        }
+
         public enum MemberType
         {
             Method,
@@ -178,6 +230,7 @@ namespace SaintsField.Editor.HeaderGUI
             public readonly MemberInfo MemberInfo;
             public readonly int SortOrder;
 
+            // ReSharper disable once ConvertToPrimaryConstructor
             public RenderTargetInfo(AbsComponentHeaderAttribute attribute, MemberType memberType, MemberInfo memberInfo, int sortOrder)
             {
                 Attribute = attribute;
